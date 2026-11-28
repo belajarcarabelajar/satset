@@ -1,0 +1,56 @@
+Satset Notetaking
+Copyright the Satset Notetaking contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, version 3 of the License only (AGPL-3.0-only). See the
+LICENSE file.
+
+Client packages published from their own repositories are licensed under the
+MIT License there: the Obsidian plugin
+(https://github.com/belajarcarabelajar/satset-obsidian-sync) and the future
+CLI, MCP server and SDK packages.
+
+The AGPL does not grant rights to the name "Satset Notetaking". See
+TRADEMARKS.md.
+
+
+Third-party material in this repository
+=======================================
+
+Twemoji memo emoji (U+1F4DD)
+----------------------------
+Used for the logo, favicons, app icons and Open Graph images under
+apps/web/public/, rendered from the Twemoji graphic at several sizes and
+formats (PNG, WebP, ICO). Satset Notetaking claims no rights in it.
+
+Copyright Twitter, Inc and other contributors.
+Graphics licensed under CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Source: https://github.com/twitter/twemoji
+
+
+@cloudflare/workers-types
+-------------------------
+functions/cloudflare.d.ts holds type declarations copied from
+@cloudflare/workers-types 5.20261109.1 (index.d.ts) and trimmed. The package
+is published under "MIT OR Apache-2.0"; it is used here under the MIT License.
+
+Copyright (c) Cloudflare, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

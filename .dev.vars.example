@@ -1,0 +1,27 @@
+# Local secrets for `wrangler pages dev`. Copy this file to .dev.vars (gitignored)
+# and fill in what you need. Only JWT_SECRET is required; every other key is
+# optional and turns on one feature. In production these are Pages secrets:
+# `wrangler pages secret put <NAME>`.
+
+# Required. HMAC secret that signs session JWTs. There is no fallback value.
+JWT_SECRET=replace-with-a-long-random-string
+
+# Optional. Claude API key for AI writing tools and image OCR; unset means AI calls fail.
+# ANTHROPIC_API_KEY=your-anthropic-api-key
+
+# Optional. Telegram bot capture; the webhook also needs TELEGRAM_WEBHOOK_SECRET.
+# TELEGRAM_BOT_TOKEN=your-telegram-bot-token
+# TELEGRAM_WEBHOOK_SECRET=your-webhook-secret
+
+# Optional. Creem payments; set CREEM_TEST_MODE=true to use the sandbox keys.
+# CREEM_API_KEY=your-creem-live-api-key
+# CREEM_API_KEY_TEST=your-creem-test-api-key
+# CREEM_WEBHOOK_SECRET=your-creem-live-webhook-secret
+# CREEM_WEBHOOK_SECRET_TEST=your-creem-test-webhook-secret
+# CREEM_TEST_MODE=true
+
+# Optional. Resend key for verification and invite emails; password signup needs it.
+# RESEND_API_KEY=your-resend-api-key
+
+# Optional, hosted service only. User id of the owner account (the creator flag); leave unset.
+# CREATOR_USER_ID=

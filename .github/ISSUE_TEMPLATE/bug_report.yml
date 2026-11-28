@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Satset does not work as expected.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security vulnerabilities here; use the private vulnerability report link instead.
+        Do not paste note contents, tokens, email addresses, or other personal data.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Describe the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser, operating system, and app version or commit, if known.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or console output
+      description: Remove anything personal before pasting.
+      render: text

@@ -1,0 +1,70 @@
+{
+  "command": "bun x tsc --noEmit -p apps/web/tsconfig.app.json",
+  "errors": {
+    "apps/web/src/api/forumApi.ts": {
+      "TS2305": 1
+    },
+    "apps/web/src/api/onboardingApi.ts": {
+      "TS2305": 1
+    },
+    "apps/web/src/api/sharedNoteApi.ts": {
+      "TS2578": 2
+    },
+    "apps/web/src/components/demo/InteractiveDemo.tsx": {
+      "TS2554": 1
+    },
+    "apps/web/src/components/note-editor/RichTextEditor.tsx": {
+      "TS2322": 1
+    },
+    "apps/web/src/components/note-editor/ShareNoteDialog.tsx": {
+      "TS2339": 2,
+      "TS2345": 1,
+      "TS2554": 1
+    },
+    "apps/web/src/components/pricing/PricingData.ts": {
+      "TS2304": 1
+    },
+    "apps/web/src/contexts/ThemeContext.tsx": {
+      "TS2503": 1
+    },
+    "apps/web/src/hooks/useOnboarding.ts": {
+      "TS2339": 3
+    },
+    "apps/web/src/hooks/useRealtimeNotes.ts": {
+      "TS2345": 2
+    },
+    "apps/web/src/hooks/useTour.ts": {
+      "TS2339": 2
+    },
+    "apps/web/src/lib/encryption.ts": {
+      "TS2322": 1
+    },
+    "apps/web/src/lib/fileImport.ts": {
+      "TS2339": 1
+    },
+    "apps/web/src/pages/Community.tsx": {
+      "TS2558": 1
+    },
+    "apps/web/src/pages/Profile.tsx": {
+      "TS2339": 3
+    },
+    "apps/web/src/pages/SharedNoteView.tsx": {
+      "TS2339": 1
+    },
+    "apps/web/src/pages/Usage.tsx": {
+      "TS2322": 1
+    },
+    "apps/web/src/services/ForumService.ts": {
+      "TS2353": 2
+    },
+    "apps/web/src/utils/realtimeUtils.ts": {
+      "TS2304": 7,
+      "TS2740": 1
+    },
+    "apps/web/src/utils/sharedNoteCrypto.ts": {
+      "TS2322": 1,
+      "TS2769": 1
+    }
+  },
+  "total": 39
+}

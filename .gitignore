@@ -1,0 +1,185 @@
+# ============================================
+# Dependencies
+# ============================================
+node_modules
+
+# ============================================
+# Build output
+# ============================================
+dist
+dist-ssr
+k6-bin/
+
+# ============================================
+# Environment variables (SECURITY-CRITICAL)
+# All .env variants must be ignored to prevent
+# accidental credential exposure.
+# ============================================
+.env
+.env.local
+.env.development
+.env.development.local
+.env.test
+.env.test.local
+.env.production
+.env.production.local
+.env.staging
+.env.*.local
+
+# Wrangler local secrets for `wrangler pages dev` (ANTHROPIC_API_KEY, JWT_SECRET, ...)
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# Google Cloud Service Account credentials (SECURITY-CRITICAL)
+gsc-credentials.json
+gsc-key.json
+gen-lang-client-*.json
+*.gserviceaccount.json
+
+# ============================================
+# Supabase local/temp files
+# supabase/.temp/ contains pooler-url and other
+# connection strings that MUST NOT be committed.
+# ============================================
+supabase/.temp/
+
+# ============================================
+# Supabase seed file
+# seed.sql can grow very large (currently 19 MB+)
+# and should not be tracked in git.
+# Export manually when needed.
+# ============================================
+supabase/seed.sql
+
+# ============================================
+# Test coverage reports
+# ============================================
+coverage/
+playwright-report/
+test-results/
+
+# ============================================
+# Temporary & scratch files
+# ============================================
+temp_*.txt
+*.tmp
+*.bak
+*.swp
+
+# ============================================
+# Logs
+# ============================================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ============================================
+# Editor directories and files
+# ============================================
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ============================================
+# OS files
+# ============================================
+.DS_Store
+Thumbs.db
+*.local
+
+# Debug files
+docs/debug/
+
+# Database dumps & debug artifacts
+*.sql
+!supabase/migrations/*.sql
+!migrations/*.sql
+!server/test/*.sql
+!docs/archive/migrations-legacy/*.sql
+db_push_err.txt
+db_push_out.txt
+git_log.txt
+deleted_migrations.txt
+
+# Debug/error/output text files
+push_err*.txt
+push_debug.txt
+supabase_push_error.txt
+eslint-output.txt
+lhci_output.txt
+hook_test_out.txt
+profile_test_out.txt
+status.txt
+output.txt
+lint.txt
+live-links.txt
+migrations.txt
+test-and-admin-links.txt
+unused.txt
+git_history_oneline.txt
+git_log_recent.txt
+diff.txt
+diffs.txt
+webhook-diff.txt
+git-log.txt
+
+# Old/deprecated code files
+old-*.ts
+old-*.js
+
+# Temporary one-off scripts at root
+tmp_*.mjs
+tmp_*.ts
+fix_seed*.cjs
+fix_seed*.js
+remove_bom.cjs
+test-*.ts
+test-*.js
+
+# Backup migrations (not tracked by Supabase)
+supabase/migrations_backup/
+
+# Claude Code settings (contain permissions, never commit)
+.claude/
+
+# Debug/report JSON files
+debug.json
+eslint-report.json
+lh-report*.json
+lint.json
+lint_output.json
+.wrangler/
+db_tail*.txt
+tail_output.txt
+
+# Local developer guides
+CLAUDE.md
+AGENTS.md
+
+# ============================================
+# Private working files kept out of the public repo
+# (owner notes, plans, the real Cloudflare config, agent folders)
+# ============================================
+MEMORY.md
+docs/code-plan/
+wrangler.toml
+.agent/
+.agents/
+tasks/
+scratch/
+drafts/
+# changelog:save output; generated working notes, not part of the public tree
+release-notes/NEXT.md
+.git-rewrite/
+.lighthouseci/
+*.tsbuildinfo

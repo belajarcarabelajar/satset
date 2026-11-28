@@ -1,0 +1,15 @@
+# Copy this file to wrangler.toml (cp wrangler.example.toml wrangler.toml) and put your own D1 database_id.
+# wrangler.toml is gitignored; scripts/predeploy-check.sh refuses to deploy with the all-zero placeholder.
+name = "satset-notetaking"
+pages_build_output_dir = "dist"
+# Same date the production Pages project already uses, so a deploy from this file keeps the runtime.
+compatibility_date = "2026-02-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "satset-notetaking-db"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+# Workers AI, used by transcribe-audio (Whisper).
+[ai]
+binding = "AI"

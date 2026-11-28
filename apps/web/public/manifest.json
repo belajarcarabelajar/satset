@@ -1,0 +1,31 @@
+{
+  "name": "Satset Note-taking",
+  "short_name": "Satset",
+  "description": "Aplikasi pencatatan super cepat dengan judul dan isi catatan terenkripsi di perangkat, fokus pada kecepatan dan kesederhanaan",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
+  "lang": "id",
+  "dir": "ltr"
+}

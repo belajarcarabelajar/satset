@@ -1,0 +1,32 @@
+# <type>(<scope>): <description>
+#
+# [optional body]
+#
+# [optional footer(s)]
+#
+# ─── Types ────────────────────────────────────────────────
+# feat     ✨  New feature            → Changelog: Feature
+# fix      🐛  Bug fix                → Changelog: Bugfix
+# security 🔐  Security improvement   → Changelog: Security
+# perf     ⚡  Performance            → Changelog: Improvement
+# docs     📝  Documentation          → Changelog: Improvement
+# refactor ♻️   Code refactoring       → Changelog: Improvement
+# style    🎨  UI/styling changes     → Changelog: Improvement
+# test     🧪  Tests                  → Excluded from changelog
+# chore    🔧  Maintenance            → Excluded from changelog
+# ci       🏗️   CI/CD                  → Excluded from changelog
+#
+# ─── Scopes (optional) ───────────────────────────────────
+# telegram, obsidian, editor, sidebar, auth, encryption,
+# api, ui, mobile, db, security, i18n
+#
+# ─── Breaking Changes ────────────────────────────────────
+# Add ! after type: feat!: or fix!:
+# Or add footer: BREAKING CHANGE: description
+#
+# ─── Examples ─────────────────────────────────────────────
+# feat(telegram): add photo OCR support
+# fix(sidebar): resolve text truncation on mobile
+# security(api): hash API keys with bcrypt
+# perf(sidebar): optimize virtual scrolling
+# docs: update README with feature documentation

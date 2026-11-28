@@ -1,0 +1,6 @@
+# Planted values for server/test/leak-scan.test.ts: invented, or public infrastructure addresses.
+contact: planted.person@leak-fixture.dev
+phone: +62 812-0000-1111
+server: 8.8.8.8
+resolver: 2606:4700:4700::1111
+user: 3f2c9e1a-7b4d-4c8e-9a1f-5d6e7f8a9b0c

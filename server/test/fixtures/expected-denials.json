@@ -1,0 +1,39 @@
+{
+  "denials": [
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "create_team",
+      "action": "rpc",
+      "status": 403,
+      "reason": "Creating a team requires the Team plan and the seeded actor A is on Free, so it is refused with team_plan_required; create-team.test.ts covers the Team-plan 200 case."
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "invite_user_to_team",
+      "action": "rpc",
+      "status": 403,
+      "reason": "No server implementation; the base returned a fake success."
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "transfer_team_ownership",
+      "action": "rpc",
+      "status": 403,
+      "reason": "No server implementation; the base returned a fake success."
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "update_team_member_role",
+      "action": "rpc",
+      "status": 403,
+      "reason": "No server implementation; the base returned a fake success."
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "rpc": "e2ee_complete_migration",
+      "action": "rpc",
+      "status": 409,
+      "reason": "The seeded actor A still has plain notes (note-1), so finishing the migration is refused with legacy_notes_remaining; e2ee-guard.test.ts covers the 200 case."
+    }
+  ]
+}

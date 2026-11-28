@@ -1,0 +1,47 @@
+{
+  "name": "satset-notetaking-monorepo",
+  "private": true,
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "bun --filter web dev",
+    "build": "bun --filter web build",
+    "build:dev": "bun --filter web build:dev",
+    "lint": "eslint .",
+    "preview": "bun --filter web preview",
+    "test": "bun --filter web test",
+    "test:watch": "bun --filter web test:watch",
+    "test:coverage": "bun --filter web test:coverage",
+    "test:coverage:ci": "bun --filter web test:coverage:ci",
+    "test:server": "bun test server/test",
+    "test:e2e": "playwright test",
+    "audit:local": "bun run build && bun x lhci autorun",
+    "audit:api": "bun scripts/api-load-test.ts",
+    "db:migrate:local": "wrangler d1 migrations apply satset-notetaking-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply satset-notetaking-db --remote",
+    "changelog": "bun scripts/generate-changelog.ts",
+    "changelog:preview": "bun scripts/generate-changelog.ts --dry-run",
+    "changelog:tsx": "bun scripts/generate-changelog.ts --format tsx --dry-run",
+    "changelog:save": "bun scripts/generate-changelog.ts --format md --output release-notes/NEXT.md"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.14.0",
+    "jiti": "^2.7.0",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "typescript": "^6.0.2",
+    "typescript-eslint": "^8.72.2",
+    "globals": "^17.14.0",
+    "knip": "^6.45.1",
+    "wrangler": "4.162.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.8.0"
+  },
+  "overrides": {
+    "basic-ftp": "^6.2.6"
+  }
+}

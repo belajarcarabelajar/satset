@@ -1,0 +1,88 @@
+{
+  "values": {
+    "email": [
+      "iwan@belajarcarabelajar.com",
+      "user@email.com",
+      "a@b.co",
+      "name+tag@domain.org",
+      "user.name@sub.domain.com",
+      "hello@world.com",
+      "user@test.com",
+      "your@email.com",
+      "teman@email.com",
+      "user@satset.com",
+      "creator@satset.com",
+      "subscriber@satset.com",
+      "test@satset.com",
+      "admin@test.com",
+      "beta@satset.app",
+      "support@satset.app",
+      "security@satset.app",
+      "noreply@belajarcarabelajar.com",
+      "owner@x.com",
+      "victim@x.com",
+      "your-service-account@your-project.iam.gserviceaccount.com"
+    ],
+    "uuid": [
+      "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c"
+    ],
+    "id-phone": [
+      "081234567890",
+      "+6281234567890",
+      "0812345678",
+      "+62-821-2926-7114",
+      "+6282129267114",
+      "+62 821-2926-7114",
+      "+62812345678"
+    ]
+  },
+  "paths": {
+    "*": [
+      "server/test/fixtures/leak-scan/**"
+    ]
+  },
+  "reasons": {
+    "email": {
+      "iwan@belajarcarabelajar.com": "already public on the live About/Terms/Privacy pages",
+      "user@email.com": "input placeholder text in the UI, not in production data",
+      "a@b.co": "test fixture, not in production data",
+      "name+tag@domain.org": "test fixture, not in production data",
+      "user.name@sub.domain.com": "test fixture, not in production data",
+      "hello@world.com": "test fixture, not in production data",
+      "user@test.com": "test fixture, not in production data",
+      "your@email.com": "input placeholder text in the UI, not in production data",
+      "teman@email.com": "input placeholder text in the UI, not in production data",
+      "user@satset.com": "test fixture, not in production data",
+      "creator@satset.com": "test fixture, not in production data",
+      "subscriber@satset.com": "test fixture, not in production data",
+      "test@satset.com": "test fixture, not in production data",
+      "admin@test.com": "test fixture, not in production data",
+      "beta@satset.app": "fictitious example address in a published release note, not in production data",
+      "support@satset.app": "fictitious example address in a published release note, not in production data",
+      "security@satset.app": "fictitious example address in a published release note, not in production data",
+      "noreply@belajarcarabelajar.com": "transactional sender role address of the service domain, not a person",
+      "owner@x.com": "test fixture, not in production data",
+      "victim@x.com": "test fixture, not in production data",
+      "your-service-account@your-project.iam.gserviceaccount.com": "placeholder in .env.example, not a real account"
+    },
+    "uuid": {
+      "0f8fad5b-d9cb-469f-a165-70867728950e": "test fixture, not in production data",
+      "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "sequential sample id used in tests",
+      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c": "test fixture, not in production data"
+    },
+    "id-phone": {
+      "081234567890": "test fixture with sequential digits, not in production data",
+      "+6281234567890": "test fixture with sequential digits, not in production data",
+      "0812345678": "test fixture with sequential digits, not in production data",
+      "+62-821-2926-7114": "already public on the live About/Terms/Privacy pages",
+      "+6282129267114": "already public on the live About/Terms/Privacy pages",
+      "+62 821-2926-7114": "already public on the live About/Terms/Privacy pages",
+      "+62812345678": "test fixture with sequential digits, not in production data"
+    },
+    "*": {
+      "server/test/fixtures/leak-scan/**": "planted values for the leak-scan test itself"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+
+  <!-- Font Preloading for Faster LCP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    as="style">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+  <!-- Anti-flicker theme script - MUST run before any stylesheet loads -->
+  <script>
+    (function () {
+      var stored = localStorage.getItem('satset-theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      // 'dark' = user eksplisit pilih dark
+      // 'light' = user eksplisit pilih light
+      // 'system' atau null = ikut OS
+      var shouldDark = stored === 'dark' || (stored !== 'light' && prefersDark);
+      if (shouldDark) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      // Reinforce color-scheme declaration for forced-dark-mode opt-out
+      document.documentElement.style.colorScheme = shouldDark ? 'dark' : 'light';
+    })();
+  </script>
+
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="author" content="Iwan Kurniawan - Belajar Cara Belajar">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="keywords"
+    content="aplikasi catatan, note-taking app, catatan terenkripsi, productivity app, satset, second brain, enkripsi passphrase, aplikasi produktivitas">
+  <link rel="canonical" href="https://satset.belajarcarabelajar.com/">
+
+  <title>Satset Note-taking - Aplikasi Pencatat Super Cepat dengan Catatan Terenkripsi</title>
+  <meta name="description"
+    content="Aplikasi pencatatan super cepat dengan judul dan isi catatan terenkripsi di perangkat, fokus pada kecepatan dan kesederhanaan.">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://satset.belajarcarabelajar.com/">
+  <meta property="og:title" content="Satset Note-taking - Aplikasi Pencatat Super Cepat dengan Catatan Terenkripsi">
+  <meta property="og:description"
+    content="Aplikasi pencatatan super cepat dengan judul dan isi catatan terenkripsi di perangkat, fokus pada kecepatan dan kesederhanaan.">
+  <meta property="og:image" content="https://satset.belajarcarabelajar.com/og-image.webp">
+  <meta property="og:locale" content="id_ID">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://satset.belajarcarabelajar.com/">
+  <meta name="twitter:title" content="Satset Note-taking - Aplikasi Pencatat Super Cepat dengan Catatan Terenkripsi">
+  <meta name="twitter:description"
+    content="Aplikasi pencatatan super cepat dengan judul dan isi catatan terenkripsi di perangkat, fokus pada kecepatan dan kesederhanaan.">
+  <meta name="twitter:image" content="https://satset.belajarcarabelajar.com/og-image.webp">
+  <meta name="twitter:site" content="@belajarcarabelajar">
+  <meta name="twitter:creator" content="@belajarcarabelajar">
+
+  <!-- Favicon -->
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/webp" href="/favicon.webp">
+
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Satset">
+
+  <!-- Preconnect for performance -->
+  <link rel="dns-prefetch" href="https://storage.googleapis.com">
+  <link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Satset Note-taking",
+      "url": "https://satset.belajarcarabelajar.com/",
+      "description": "Aplikasi pencatatan super cepat dengan judul dan isi catatan terenkripsi di perangkat, fokus pada kecepatan dan kesederhanaan.",
+      "applicationCategory": "ProductivityApplication",
+      "operatingSystem": "Web",
+      "browserRequirements": "Requires a modern web browser",
+      "inLanguage": "id",
+      "image": "https://satset.belajarcarabelajar.com/og-image.webp",
+      "author": {
+        "@type": "Person",
+        "name": "Iwan Kurniawan"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "Belajar Cara Belajar",
+        "url": "https://belajarcarabelajar.com",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://satset.belajarcarabelajar.com/logo-512.png",
+          "width": 512,
+          "height": 512
+        }
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "IDR"
+      }
+    }
+    </script>
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

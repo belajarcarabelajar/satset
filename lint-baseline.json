@@ -1,0 +1,5 @@
+{
+  "command": "bun x eslint . -f json",
+  "errors": {},
+  "total": 0
+}

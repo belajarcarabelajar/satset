@@ -1,0 +1,11 @@
+# Values the leak-scan must accept with the repository allowlist.
+reserved mail: someone@example.com, A.User@Sub.Example.org, x@test.invalid, dev@app.test, lh3@evil.example
+github noreply: 12345+octocat@users.noreply.github.com
+nil uuid: 00000000-0000-0000-0000-000000000000
+sample uuid: a1b2c3d4-e5f6-7890-abcd-ef1234567890
+loopback and private: 127.0.0.1 10.1.2.3 172.16.5.4 172.31.255.254 192.168.1.1 0.0.0.0 169.254.1.1 100.64.0.1
+documentation and netmask: 192.0.2.10 198.51.100.7 203.0.113.5 255.255.255.0
+versions: 1.2.3 v1.2.3.4 2.0.0-beta.1
+ipv6 non-global: ::1 fe80::1 fd00::1 2001:db8::1 2001:0db8:85a3:0000:0000:8a2e:0370:7334
+not ipv6: 12:30:45 2024:12:01 a:b:c
+not a phone: order 2026081200001111 build 1.08123456789

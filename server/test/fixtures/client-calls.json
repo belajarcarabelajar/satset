@@ -1,0 +1,1643 @@
+{
+  "calls": [
+    {
+      "file": "apps/web/src/api/apiKeysApi.ts",
+      "table": "api_keys",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/apiKeysApi.ts",
+      "table": "api_keys",
+      "action": "insert",
+      "columns": [
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/apiKeysApi.ts",
+      "table": "api_keys",
+      "action": "select",
+      "columns": [
+        "created_at",
+        "expires_at",
+        "id",
+        "last_used_at",
+        "name",
+        "revoked",
+        "token:token_preview",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/apiKeysApi.ts",
+      "table": "api_keys",
+      "action": "update",
+      "columns": [
+        "id",
+        "revoked",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/forumApi.ts",
+      "table": "forum_read_status",
+      "action": "upsert",
+      "columns": [
+        "last_read_at",
+        "thread_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/forumApi.ts",
+      "table": "forum_replies",
+      "action": "insert",
+      "columns": [
+        "attachments",
+        "content",
+        "thread_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "count",
+      "columns": [
+        "*",
+        "archived",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "archived",
+        "content",
+        "encrypted",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "archived",
+        "content",
+        "encrypted",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "archived",
+        "encrypted",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "update",
+      "columns": [
+        "<dynamic>",
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "update",
+      "columns": [
+        "id",
+        "pinned",
+        "timestamp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "upsert",
+      "columns": [
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/notesApi.ts",
+      "table": "notes",
+      "action": "upsert",
+      "columns": [
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/onboardingApi.ts",
+      "table": "onboarding_surveys",
+      "action": "upsert",
+      "columns": [
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/onboardingApi.ts",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "id",
+        "onboarding_completed"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/onboardingApi.ts",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "id",
+        "onboarding_completed",
+        "onboarding_completed_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "team_audit_logs",
+      "action": "select",
+      "columns": [
+        "action",
+        "actor_id",
+        "created_at",
+        "details",
+        "id",
+        "target_user_id",
+        "team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "team_members",
+      "action": "count",
+      "columns": [
+        "*",
+        "team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "team_members",
+      "action": "delete",
+      "columns": [
+        "team_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "team_members",
+      "action": "select",
+      "columns": [
+        "team_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "teams",
+      "action": "select",
+      "columns": [
+        "*",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "teams",
+      "action": "select",
+      "columns": [
+        "id",
+        "owner_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "table": "teams",
+      "action": "update",
+      "columns": [
+        "*",
+        "id",
+        "name"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "notes",
+      "action": "insert",
+      "columns": [
+        "archived",
+        "content",
+        "encrypted",
+        "encryption_version",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_inbox",
+      "action": "delete",
+      "columns": [
+        "id",
+        "processed",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_inbox",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_inbox",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "processed",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_integrations",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_integrations",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/telegramApi.ts",
+      "table": "telegram_integrations",
+      "action": "update",
+      "columns": [
+        "id",
+        "photo_ocr_consent"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/ProfileMenu.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "avatar_url",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/forum/ForumNav.tsx",
+      "table": "forum_categories",
+      "action": "select",
+      "columns": [
+        "color",
+        "icon",
+        "id",
+        "name",
+        "slug",
+        "sort_order",
+        "thread_count"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/forum/ForumSearch.tsx",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "<dynamic>",
+        "content",
+        "created_at",
+        "forum_categories(name, slug, color, icon)",
+        "id",
+        "title"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/note-editor/ShareNoteDialog.tsx",
+      "table": "shared_notes",
+      "action": "delete",
+      "columns": [
+        "*",
+        "note_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/note-editor/ShareNoteDialog.tsx",
+      "table": "shared_notes",
+      "action": "upsert",
+      "columns": [
+        "<dynamic>",
+        "note_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/note-editor/ShareNoteDialog.tsx",
+      "table": "team_members",
+      "action": "select",
+      "columns": [
+        "team_id",
+        "teams(id, name)",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "content",
+        "encrypted",
+        "encryption_version",
+        "id",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "notes",
+      "action": "update",
+      "columns": [
+        "<dynamic>",
+        "content",
+        "encrypted",
+        "encryption_version",
+        "id",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "encryption_salt",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "user_keys",
+      "action": "insert",
+      "columns": [
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "*",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "user_keys",
+      "action": "update",
+      "columns": [
+        "<dynamic>",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "table": "user_keys",
+      "action": "update",
+      "columns": [
+        "<dynamic>",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useEncryption.ts",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "encryption_salt",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "count",
+      "columns": [
+        "id",
+        "is_read",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "select",
+      "columns": [
+        "body",
+        "created_at",
+        "id",
+        "is_read",
+        "reference_id",
+        "reference_type",
+        "title",
+        "type",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "update",
+      "columns": [
+        "id",
+        "is_read",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "update",
+      "columns": [
+        "id",
+        "reference_id",
+        "reference_type",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useNotifications.ts",
+      "table": "notifications",
+      "action": "update",
+      "columns": [
+        "is_read",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useSubscription.ts",
+      "table": "subscriptions",
+      "action": "count",
+      "columns": [
+        "*",
+        "mode",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useSubscription.ts",
+      "table": "subscriptions",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "mode",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useSupabaseAuth.ts",
+      "table": "profiles",
+      "action": "insert",
+      "columns": [
+        "display_name",
+        "id",
+        "phone_number"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useTour.ts",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "id",
+        "tour_completed"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useTour.ts",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "id",
+        "tour_completed"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/challengeCharacters.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "content",
+        "encrypted",
+        "id",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/challengeCharacters.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "created_at",
+        "id",
+        "updated_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/offlineCleanup.ts",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "key_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/syncManager.ts",
+      "table": "notes",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/syncManager.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "archived",
+        "content",
+        "encrypted",
+        "encryption_version",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/syncManager.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "id",
+        "timestamp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/syncManager.ts",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "id",
+        "timestamp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/lib/syncManager.ts",
+      "table": "notes",
+      "action": "upsert",
+      "columns": [
+        "<dynamic>",
+        "archived",
+        "content",
+        "encrypted",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "achievements",
+      "action": "select",
+      "columns": [
+        "*",
+        "category",
+        "threshold"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "notes",
+      "action": "count",
+      "columns": [
+        "*",
+        "created_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "created_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "avatar_url",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "user_achievements",
+      "action": "select",
+      "columns": [
+        "achievement_id",
+        "unlocked_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "user_stats",
+      "action": "count",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "last_active_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "user_stats",
+      "action": "select",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "last_active_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "user_stats",
+      "action": "select",
+      "columns": [
+        "*",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "user_stats",
+      "action": "select",
+      "columns": [
+        "streak_days",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Community.tsx",
+      "table": "weekly_challenges",
+      "action": "select",
+      "columns": [
+        "*",
+        "ends_at",
+        "is_active"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Notifications.tsx",
+      "table": "notifications",
+      "action": "delete",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Notifications.tsx",
+      "table": "notifications",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Notifications.tsx",
+      "table": "notifications",
+      "action": "update",
+      "columns": [
+        "id",
+        "is_read",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Notifications.tsx",
+      "table": "notifications",
+      "action": "update",
+      "columns": [
+        "id",
+        "is_read",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Profile.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "avatar_url",
+        "display_name",
+        "id",
+        "phone_number"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Profile.tsx",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "avatar_url",
+        "id",
+        "updated_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Profile.tsx",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "display_name",
+        "id",
+        "phone_number",
+        "updated_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/SharedNoteView.tsx",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "key_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Stats.tsx",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "labels",
+        "timestamp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Stats.tsx",
+      "table": "user_stats",
+      "action": "select",
+      "columns": [
+        "current_level",
+        "streak_days",
+        "total_notes",
+        "total_words",
+        "total_xp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Usage.tsx",
+      "table": "notes",
+      "action": "count",
+      "columns": [
+        "*",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/Usage.tsx",
+      "table": "user_usage",
+      "action": "select",
+      "columns": [
+        "*",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumCategory.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "forum_role",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumNewThread.tsx",
+      "table": "forum_categories",
+      "action": "select",
+      "columns": [
+        "icon",
+        "id",
+        "is_restricted",
+        "name",
+        "slug",
+        "sort_order"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumNewThread.tsx",
+      "table": "forum_threads",
+      "action": "insert",
+      "columns": [
+        "attachments",
+        "category_id",
+        "content",
+        "id",
+        "title",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumNewThread.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "forum_role",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumSearchResults.tsx",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "created_at",
+        "forum_categories(name, slug, color, icon)",
+        "profiles(display_name, avatar_url)"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_replies",
+      "action": "delete",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_replies",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)",
+        "thread_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_replies",
+      "action": "select",
+      "columns": [
+        "*",
+        "id",
+        "profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_replies",
+      "action": "update",
+      "columns": [
+        "content",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_threads",
+      "action": "delete",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "forum_categories(id, name, slug, color, icon)",
+        "id",
+        "profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_threads",
+      "action": "update",
+      "columns": [
+        "id",
+        "is_locked"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "forum_threads",
+      "action": "update",
+      "columns": [
+        "id",
+        "is_pinned"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/forum/ForumThread.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "avatar_url",
+        "display_name",
+        "forum_role",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_categories",
+      "action": "delete",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_categories",
+      "action": "insert",
+      "columns": [
+        "*",
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_categories",
+      "action": "select",
+      "columns": [
+        "*",
+        "slug"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_categories",
+      "action": "select",
+      "columns": [
+        "*",
+        "sort_order"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_categories",
+      "action": "update",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "count",
+      "columns": [
+        "category_id",
+        "deleted_at",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "delete",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "insert",
+      "columns": [
+        "*",
+        "<dynamic>"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "blog_categories(*)",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "published_at",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "blog_categories(*)",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "status",
+        "title"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "blog_categories(*)",
+        "blog_post_tags!inner(tag_id)",
+        "blog_post_tags.tag_id",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "published_at",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "blog_categories(*)",
+        "blog_post_tags(blog_tags(*))",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "published_at",
+        "slug",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "blog_categories(*)",
+        "category_id",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "published_at",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "blog_categories(*)",
+        "deleted_at",
+        "profiles!author_id(display_name, avatar_url)",
+        "published_at",
+        "status"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "select",
+      "columns": [
+        "*",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "update",
+      "columns": [
+        "*",
+        "<dynamic>",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "update",
+      "columns": [
+        "deleted_at",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_posts",
+      "action": "update",
+      "columns": [
+        "deleted_at",
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_tags",
+      "action": "insert",
+      "columns": [
+        "*",
+        "name",
+        "slug"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_tags",
+      "action": "select",
+      "columns": [
+        "*",
+        "name"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "table": "blog_tags",
+      "action": "select",
+      "columns": [
+        "*",
+        "slug"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_categories",
+      "action": "select",
+      "columns": [
+        "color",
+        "description",
+        "icon",
+        "id",
+        "is_restricted",
+        "name",
+        "slug",
+        "sort_order",
+        "thread_count"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_categories",
+      "action": "select",
+      "columns": [
+        "color",
+        "description",
+        "icon",
+        "id",
+        "is_restricted",
+        "name",
+        "slug",
+        "sort_order",
+        "thread_count"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "category_id",
+        "created_at",
+        "is_pinned",
+        "last_reply_at",
+        "profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)",
+        "view_count"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "forum_categories(name, slug, color, icon, is_restricted)",
+        "is_pinned",
+        "last_reply_at",
+        "profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)",
+        "view_count"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "created_at",
+        "forum_categories(name, slug, color, icon, is_restricted)",
+        "profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/ForumService.ts",
+      "table": "forum_threads",
+      "action": "select",
+      "columns": [
+        "*",
+        "forum_categories(name, slug, color, icon)",
+        "id",
+        "profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)"
+      ]
+    }
+  ],
+  "rpc": [
+    {
+      "file": "apps/web/src/api/communityApi.ts",
+      "rpc": "check_my_achievements",
+      "action": "rpc",
+      "columns": []
+    },
+    {
+      "file": "apps/web/src/api/forumApi.ts",
+      "rpc": "increment_thread_view",
+      "action": "rpc",
+      "columns": [
+        "p_thread_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/sharedNoteApi.ts",
+      "rpc": "get_my_shared_link",
+      "action": "rpc",
+      "columns": [
+        "p_note_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/sharedNoteApi.ts",
+      "rpc": "get_shared_note_by_token",
+      "action": "rpc",
+      "columns": [
+        "token_val"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/sharedNoteApi.ts",
+      "rpc": "import_shared_note",
+      "action": "rpc",
+      "columns": [
+        "p_content",
+        "p_title",
+        "p_token"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "create_team",
+      "action": "rpc",
+      "columns": [
+        "p_name"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "get_team_activity",
+      "action": "rpc",
+      "columns": [
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "get_team_analytics",
+      "action": "rpc",
+      "columns": [
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "get_team_contributors",
+      "action": "rpc",
+      "columns": [
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "get_team_members_with_profiles",
+      "action": "rpc",
+      "columns": [
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "invite_user_to_team",
+      "action": "rpc",
+      "columns": [
+        "p_email",
+        "p_is_creator",
+        "p_role",
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "transfer_team_ownership",
+      "action": "rpc",
+      "columns": [
+        "p_new_owner_id",
+        "p_team_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/teamApi.ts",
+      "rpc": "update_team_member_role",
+      "action": "rpc",
+      "columns": [
+        "p_new_role",
+        "p_team_id",
+        "p_user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useE2ee.ts",
+      "rpc": "e2ee_complete_migration",
+      "action": "rpc",
+      "columns": []
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "rpc": "get_related_posts",
+      "action": "rpc",
+      "columns": [
+        "p_limit",
+        "p_post_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/services/BlogService.ts",
+      "rpc": "set_post_tags",
+      "action": "rpc",
+      "columns": [
+        "p_post_id",
+        "p_tag_ids"
+      ]
+    }
+  ],
+  "dynamic": [],
+  "counts": {
+    "calls": 128,
+    "rpc": 16,
+    "dynamic": 0,
+    "tables": 25,
+    "callsWithDynamicColumns": 21,
+    "byAction": {
+      "count": 8,
+      "delete": 14,
+      "insert": 9,
+      "select": 67,
+      "update": 24,
+      "upsert": 6
+    },
+    "byTable": {
+      "achievements": {
+        "select": 1
+      },
+      "api_keys": {
+        "delete": 1,
+        "insert": 1,
+        "select": 1,
+        "update": 1
+      },
+      "blog_categories": {
+        "delete": 1,
+        "insert": 1,
+        "select": 2,
+        "update": 1
+      },
+      "blog_posts": {
+        "count": 1,
+        "delete": 1,
+        "insert": 1,
+        "select": 7,
+        "update": 3
+      },
+      "blog_tags": {
+        "insert": 1,
+        "select": 2
+      },
+      "forum_categories": {
+        "select": 4
+      },
+      "forum_read_status": {
+        "upsert": 1
+      },
+      "forum_replies": {
+        "delete": 1,
+        "insert": 1,
+        "select": 2,
+        "update": 1
+      },
+      "forum_threads": {
+        "delete": 1,
+        "insert": 1,
+        "select": 7,
+        "update": 2
+      },
+      "notes": {
+        "count": 3,
+        "delete": 2,
+        "insert": 1,
+        "select": 11,
+        "update": 3,
+        "upsert": 3
+      },
+      "notifications": {
+        "count": 1,
+        "delete": 2,
+        "select": 2,
+        "update": 5
+      },
+      "onboarding_surveys": {
+        "upsert": 1
+      },
+      "profiles": {
+        "insert": 1,
+        "select": 10,
+        "update": 4
+      },
+      "shared_notes": {
+        "delete": 1,
+        "upsert": 1
+      },
+      "subscriptions": {
+        "count": 1,
+        "select": 1
+      },
+      "team_audit_logs": {
+        "select": 1
+      },
+      "team_members": {
+        "count": 1,
+        "delete": 1,
+        "select": 2
+      },
+      "teams": {
+        "select": 2,
+        "update": 1
+      },
+      "telegram_inbox": {
+        "delete": 2,
+        "select": 1
+      },
+      "telegram_integrations": {
+        "delete": 1,
+        "select": 1,
+        "update": 1
+      },
+      "user_achievements": {
+        "select": 1
+      },
+      "user_keys": {
+        "insert": 1,
+        "select": 3,
+        "update": 2
+      },
+      "user_stats": {
+        "count": 1,
+        "select": 4
+      },
+      "user_usage": {
+        "select": 1
+      },
+      "weekly_challenges": {
+        "select": 1
+      }
+    },
+    "rpcByName": {
+      "check_my_achievements": 1,
+      "create_team": 1,
+      "e2ee_complete_migration": 1,
+      "get_my_shared_link": 1,
+      "get_related_posts": 1,
+      "get_shared_note_by_token": 1,
+      "get_team_activity": 1,
+      "get_team_analytics": 1,
+      "get_team_contributors": 1,
+      "get_team_members_with_profiles": 1,
+      "import_shared_note": 1,
+      "increment_thread_view": 1,
+      "invite_user_to_team": 1,
+      "set_post_tags": 1,
+      "transfer_team_ownership": 1,
+      "update_team_member_role": 1
+    }
+  }
+}
