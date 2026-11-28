@@ -108,10 +108,14 @@ describe('Terms Page - Robust Functional, Accessibility & SEO Metadata Tests', (
     expect(page).toContain('maks. 12.000 karakter');
     expect(page).not.toMatch(/(?<!1)2\.000 karakter/);
 
-    // Lovable
-    expect(screen.getByText(/Lovable \(Hosting & Deployment\)/i)).toBeInTheDocument();
-    const lovablePrivacyLink = screen.getByRole('link', { name: /Privacy Policy Lovable →/i });
-    expect(lovablePrivacyLink).toHaveAttribute('href', 'https://lovable.dev/privacy');
+    // Cloudflare Workers AI transcribes voice recordings (server/ai/whisper.ts)
+    expect(screen.getByText(/Cloudflare Workers AI \(Transkripsi Suara\)/i)).toBeInTheDocument();
+    expect(page).toContain('rekaman audio Anda dikirim ke Cloudflare Workers AI, hanya saat Anda menggunakan fitur transkripsi suara');
+    const workersAiLink = screen.getByRole('link', { name: /Privacy Policy Cloudflare Workers AI →/i });
+    expect(workersAiLink).toHaveAttribute('href', 'https://www.cloudflare.com/privacypolicy/');
+
+    // Hosting is Cloudflare Pages; the old hosting provider is gone from the page.
+    expect(page).not.toMatch(/Lovable/i);
   });
 
   it('says the photo chosen for photo-to-text goes to Anthropic, with its own consent', () => {

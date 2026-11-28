@@ -376,11 +376,11 @@ const Terms = () => {
                     </p>
                   </div>
                   <div className="border-l-4 border-green-500 pl-4">
-                    <h4 className="font-semibold">Lovable (Hosting & Deployment)</h4>
+                    <h4 className="font-semibold">Cloudflare Workers AI (Transkripsi Suara)</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Platform hosting untuk build dan deployment aplikasi web kami.{" "}
-                      <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                        Privacy Policy Lovable →
+                      Mengubah rekaman suara menjadi teks dengan model Whisper: rekaman audio Anda dikirim ke Cloudflare Workers AI, hanya saat Anda menggunakan fitur transkripsi suara.{" "}
+                      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                        Privacy Policy Cloudflare Workers AI →
                       </a>
                     </p>
                   </div>
