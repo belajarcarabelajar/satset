@@ -46,7 +46,7 @@ export function assertPairing(value: unknown): Pairing {
   assertBaseUrl(p.base_url);
   if (v.expires_at !== undefined) {
     if (v.expires_at !== null && (typeof v.expires_at !== "string" || Number.isNaN(Date.parse(v.expires_at)))) throw new Error("bad_pairing");
-    p.expires_at = v.expires_at;
+    p.expires_at = v.expires_at as string | null;
   }
   return p;
 }

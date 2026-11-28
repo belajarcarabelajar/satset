@@ -71,7 +71,35 @@ const fakeServer = (opts: { row: Row; pending: number }) => {
       return new Response(JSON.stringify({ error: 'unexpected' }), { status: 403 });
     }),
   );
-  return { calls, bodies, row: () => row };
+  return {
+    calls,
+    bodies,
+    row: () => row,
+    // Another tab writing the row after this tab rendered.
+    setRow: (next: Row) => {
+      row = { ...next };
+    },
+  };
+};
+
+/** A stored inbox key for a fresh keypair, built with plain WebCrypto like vectorRow. */
+const otherStoredKey = async (keyId: string): Promise<{ row: Row; pub: Uint8Array }> => {
+  const pair = (await crypto.subtle.generateKey(P256, true, ['deriveBits'])) as CryptoKeyPair;
+  const pkcs8 = new Uint8Array(await crypto.subtle.exportKey('pkcs8', pair.privateKey));
+  const pub = new Uint8Array(await crypto.subtle.exportKey('raw', pair.publicKey));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, dek, pkcs8));
+  return {
+    pub,
+    row: {
+      user_id: USER_ID,
+      key_id: 'k1',
+      inbox_public_key: b64u(pub),
+      inbox_private_key_enc: `${b64(iv)}.${b64(ct)}`,
+      inbox_key_id: keyId,
+      inbox_key_created_at: '2026-11-28T01:00:00.000Z',
+    },
+  };
 };
 
 const writes = (calls: Call[]) => calls.filter((c) => ['insert', 'update', 'upsert', 'delete'].includes(c.action));
@@ -174,6 +202,77 @@ describe('AgentPairingCard', () => {
     await waitFor(() => expect(screen.queryByTestId('pairing-string')).not.toBeInTheDocument());
     expect(document.body.textContent).not.toContain(shown);
     expect(screen.getByText(fp)).toBeInTheDocument();
+  });
+
+  it('the pairing string carries the expires_at the API key was created with', async () => {
+    const server = fakeServer({ row: vectorRow, pending: 0 });
+    renderCard(e2ee({}));
+    const button = await screen.findByRole('button', { name: /Hubungkan agen/i });
+    await waitFor(() => expect(button).toBeEnabled());
+    fireEvent.click(button);
+    await screen.findByRole('dialog', {}, { timeout: 5000 });
+    const minted = server.calls.find((c) => c.table === 'api_keys' && c.action === 'insert')?.data as Row;
+    expect(typeof minted.expires_at).toBe('string');
+    const pairing = parsePairing(screen.getByTestId('pairing-string').textContent ?? '');
+    expect(pairing.expires_at).toBe(minted.expires_at);
+  });
+
+  it('pairing reloads the inbox key first: a key another tab created is reused, not overwritten', async () => {
+    const server = fakeServer({ row: noKeyRow, pending: 0 });
+    renderCard(e2ee({}));
+    const button = await screen.findByRole('button', { name: /Hubungkan agen/i });
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(screen.getByText(/Belum ada kunci inbox/i)).toBeInTheDocument();
+
+    const other = await otherStoredKey('ik-other-tab');
+    server.setRow(other.row);
+    fireEvent.click(button);
+    await screen.findByRole('dialog', {}, { timeout: 5000 });
+
+    expect(server.calls.some((c) => c.table === 'user_keys' && c.action === 'update')).toBe(false);
+    const pairing = parsePairing(screen.getByTestId('pairing-string').textContent ?? '');
+    expect(pairing.inbox_key_id).toBe('ik-other-tab');
+    expect(pairing.inbox_pub).toBe(other.row.inbox_public_key);
+    expect(screen.getAllByText(await fingerprint(other.pub)).length).toBeGreaterThan(0);
+  });
+
+  it('rotation reloads the inbox key first: a key another tab rotated is shown, not rotated again', async () => {
+    const server = fakeServer({ row: vectorRow, pending: 0 });
+    renderCard(e2ee({}));
+    const oldFp = await fingerprint(vectorPub());
+    expect(await screen.findByText(oldFp)).toBeInTheDocument();
+    const rotate = await screen.findByRole('button', { name: /Ganti kunci inbox/i });
+    await waitFor(() => expect(rotate).toBeEnabled());
+
+    const other = await otherStoredKey('ik-other-tab');
+    server.setRow(other.row);
+    fireEvent.click(rotate);
+
+    expect(await screen.findByText(await fingerprint(other.pub), {}, { timeout: 5000 })).toBeInTheDocument();
+    await settle();
+    expect(server.calls.some((c) => c.table === 'user_keys' && c.action === 'update')).toBe(false);
+    expect(screen.queryByText(oldFp)).not.toBeInTheDocument();
+    expect(server.row().inbox_key_id).toBe('ik-other-tab');
+  });
+
+  it('rotation still replaces the key when the reloaded state is unchanged', async () => {
+    const server = fakeServer({ row: vectorRow, pending: 0 });
+    renderCard(e2ee({}));
+    const rotate = await screen.findByRole('button', { name: /Ganti kunci inbox/i });
+    await waitFor(() => expect(rotate).toBeEnabled());
+    fireEvent.click(rotate);
+    await waitFor(() => expect(server.calls.some((c) => c.table === 'user_keys' && c.action === 'update')).toBe(true), {
+      timeout: 5000,
+    });
+    expect(server.row().inbox_key_id).not.toBe('ik-vector');
+  });
+
+  it('says agent notes wait in the agent inbox and are imported from the notification bell', async () => {
+    fakeServer({ row: vectorRow, pending: 0 });
+    renderCard(e2ee({}));
+    await settle();
+    expect(screen.getByText(/menunggu di inbox agen/i)).toHaveTextContent(/lonceng notifikasi/i);
+    expect(document.body.textContent).not.toMatch(/berikutnya/i);
   });
 
   it('no request body carries private key material', async () => {

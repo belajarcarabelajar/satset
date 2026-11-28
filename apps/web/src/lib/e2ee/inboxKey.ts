@@ -104,12 +104,16 @@ export const describeInboxKey = async (
   return { fingerprint: await fingerprint(publicRaw), matches: publicB64u === row.inbox_public_key, publicB64u };
 };
 
-/** The pairing string, or a mismatch warning (and no pairing string) when the stored public key was swapped. */
+/**
+ * The pairing string, or a mismatch warning (and no pairing string) when the stored public key was swapped.
+ * `expiresAt` is the API key's expiry: null for a key that never expires, left out for an unknown expiry.
+ */
 export const pairingView = async (
   row: InboxKeyRow,
   dek: CryptoKey,
   apiKey: string,
   baseUrl: string,
+  expiresAt?: string | null,
 ): Promise<PairingView> => {
   const view = await describeInboxKey(row, dek);
   if (!view.matches || !row.inbox_key_id) {
@@ -117,7 +121,13 @@ export const pairingView = async (
   }
   return {
     ok: true,
-    pairing: encodePairing({ base_url: baseUrl, api_key: apiKey, inbox_pub: view.publicB64u, inbox_key_id: row.inbox_key_id }),
+    pairing: encodePairing({
+      base_url: baseUrl,
+      api_key: apiKey,
+      inbox_pub: view.publicB64u,
+      inbox_key_id: row.inbox_key_id,
+      expires_at: expiresAt,
+    }),
     fingerprint: view.fingerprint,
   };
 };

@@ -3,12 +3,12 @@
  * keypair exists (created only while notes are unlocked), shows the pairing string once
  * and the inbox key fingerprint always.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { AlertTriangle, Bot, Check, Copy, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/api/client';
-import { useApiKeys } from '@/hooks/useApiKeys';
+import { apiKeysApi } from '@/api/apiKeysApi';
 import { useAuth } from '@/hooks/useAuth';
 import { useE2ee } from '@/hooks/useE2ee';
 import {
@@ -19,6 +19,7 @@ import {
   type InboxKeyFields,
   type InboxKeyRow,
 } from '@/lib/e2ee/inboxKey';
+import { createExpiryDate, generateToken, getTokenPreview, hashToken } from '@/utils/apiKeyUtils';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -37,7 +38,15 @@ type KeyState =
   | { kind: 'error' }
   | { kind: 'none' }
   | { kind: 'ok'; row: InboxKeyRow; fingerprint: string }
-  | { kind: 'mismatch'; fingerprint: string };
+  | { kind: 'mismatch'; row: InboxKeyRow; fingerprint: string };
+
+interface CardState {
+  keyState: KeyState;
+  pending: number | null;
+}
+
+const storedKeyId = (state: KeyState): string | null =>
+  state.kind === 'ok' || state.kind === 'mismatch' ? state.row.inbox_key_id : null;
 
 const loadInboxRow = async (userId: string): Promise<InboxKeyRow | null> => {
   const { data, error } = await api
@@ -72,6 +81,46 @@ const storeInboxKey = async (userId: string, fields: InboxKeyFields): Promise<vo
   if (error) throw new Error(error.message);
 };
 
+const loadCardState = async (userId: string, dek: CryptoKey): Promise<CardState> => {
+  let keyState: KeyState;
+  try {
+    const row = await loadInboxRow(userId);
+    if (!row?.inbox_private_key_enc) {
+      keyState = { kind: 'none' };
+    } else {
+      const view = await describeInboxKey(row, dek);
+      keyState = view.matches
+        ? { kind: 'ok', row, fingerprint: view.fingerprint }
+        : { kind: 'mismatch', row, fingerprint: view.fingerprint };
+    }
+  } catch (error: unknown) {
+    if (import.meta.env.DEV) console.log('[WARN]', '[AgentPairing] inbox key load failed:', error instanceof Error ? error.name : 'unknown');
+    keyState = { kind: 'error' };
+  }
+  let pending: number | null;
+  try {
+    pending = await countAgentInbox(userId);
+  } catch {
+    pending = null;
+  }
+  return { keyState, pending };
+};
+
+/** Minted here rather than through useApiKeys, because the pairing string needs the expiry the key was stored with. */
+const mintAgentApiKey = async (userId: string): Promise<{ token: string; expiresAt: string }> => {
+  const token = generateToken();
+  const expiresAt = createExpiryDate();
+  const { error } = await apiKeysApi.insertApiKey({
+    user_id: userId,
+    token_hash: await hashToken(token),
+    token_preview: getTokenPreview(token),
+    name: AGENT_KEY_NAME,
+    expires_at: expiresAt,
+  });
+  if (error) throw new Error(error.message);
+  return { token, expiresAt };
+};
+
 const MismatchWarning = () => (
   <div className="flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/30 dark:text-red-200">
     <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
@@ -99,7 +148,6 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { status, dek } = useE2ee();
-  const { generateApiKey, generating } = useApiKeys();
   const userId = user?.id ?? null;
   const unlocked = status === 'ready' && dek !== null;
   const active = hasPlanAccess && unlocked && userId !== null;
@@ -110,55 +158,50 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const refresh = useCallback(async () => {
-    if (!active || !dek || !userId) return;
-    try {
-      const row = await loadInboxRow(userId);
-      if (!row?.inbox_private_key_enc) {
-        setKeyState({ kind: 'none' });
-      } else {
-        const view = await describeInboxKey(row, dek);
-        setKeyState(
-          view.matches ? { kind: 'ok', row, fingerprint: view.fingerprint } : { kind: 'mismatch', fingerprint: view.fingerprint },
-        );
-      }
-    } catch (error: unknown) {
-      if (import.meta.env.DEV) console.log('[WARN]', '[AgentPairing] inbox key load failed:', error instanceof Error ? error.name : 'unknown');
-      setKeyState({ kind: 'error' });
-    }
-    try {
-      setPending(await countAgentInbox(userId));
-    } catch {
-      setPending(null);
-    }
-  }, [active, dek, userId]);
+  const apply = (next: CardState) => {
+    setKeyState(next.keyState);
+    setPending(next.pending);
+  };
 
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (!active || !dek || !userId) return;
+    let cancelled = false;
+    void loadCardState(userId, dek).then((next) => {
+      if (cancelled) return;
+      setKeyState(next.keyState);
+      setPending(next.pending);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [active, dek, userId]);
 
   const handlePair = async () => {
     if (!dek || !userId || keyState.kind === 'loading' || keyState.kind === 'mismatch' || keyState.kind === 'error') return;
     setBusy(true);
     try {
+      // Another tab may have created or rotated the key since this one rendered; act on what the server holds now.
+      const fresh = await loadCardState(userId, dek);
+      apply(fresh);
       let row: InboxKeyRow;
-      if (keyState.kind === 'none') {
+      if (fresh.keyState.kind === 'none') {
         const fields = await createInboxKey(dek);
         await storeInboxKey(userId, fields);
         row = fields;
         // Recorded before the API key is minted, so a failed mint never leads to a second, overwriting key.
         setKeyState({ kind: 'ok', row, fingerprint: (await describeInboxKey(row, dek)).fingerprint });
+      } else if (fresh.keyState.kind === 'ok') {
+        row = fresh.keyState.row;
       } else {
-        row = keyState.row;
+        return;
       }
-      const token = await generateApiKey(AGENT_KEY_NAME);
-      if (!token) return;
-      const view = await pairingView(row, dek, token, window.location.origin);
+      const { token, expiresAt } = await mintAgentApiKey(userId);
+      const view = await pairingView(row, dek, token, window.location.origin, expiresAt);
       if (view.ok) {
         setKeyState({ kind: 'ok', row, fingerprint: view.fingerprint });
         setPairing(view.pairing);
       } else {
-        setKeyState({ kind: 'mismatch', fingerprint: view.fingerprint });
+        setKeyState({ kind: 'mismatch', row, fingerprint: view.fingerprint });
       }
     } catch {
       toast.error('Gagal menyiapkan kunci inbox agen.');
@@ -171,10 +214,22 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
     if (!dek || !userId || pending === null || !canRotateInboxKey(pending)) return;
     setBusy(true);
     try {
+      // Rotating on a stale view would replace a key another tab just made, and an agent paired to it would break.
+      const fresh = await loadCardState(userId, dek);
+      const freshKeyId = storedKeyId(fresh.keyState);
+      if (freshKeyId === null || freshKeyId !== storedKeyId(keyState)) {
+        apply(fresh);
+        toast.info('Kunci inbox baru saja berubah di tab lain. Periksa sidik jari terbaru.');
+        return;
+      }
+      if (fresh.pending === null || !canRotateInboxKey(fresh.pending)) {
+        apply(fresh);
+        return;
+      }
       const fields = await createInboxKey(dek);
       await storeInboxKey(userId, fields);
       toast.success('Kunci inbox diganti. Hubungkan ulang setiap agen.');
-      await refresh();
+      apply(await loadCardState(userId, dek));
     } catch {
       toast.error('Gagal mengganti kunci inbox.');
     } finally {
@@ -205,7 +260,8 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
       </CardTitle>
       <CardDescription>
         Agen seperti Claude Code, Codex, atau OpenCode bisa menyimpan catatan ke inbox Anda. Catatan disegel di mesin
-        agen, jadi server hanya menyimpan data terenkripsi. Catatan masuk saat Anda membuka Satset berikutnya.
+        agen, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen sampai Anda mengimpornya dari
+        lonceng notifikasi.
       </CardDescription>
     </CardHeader>
   );
@@ -262,7 +318,7 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={handlePair}
-            disabled={busy || generating || (keyState.kind !== 'ok' && keyState.kind !== 'none')}
+            disabled={busy || (keyState.kind !== 'ok' && keyState.kind !== 'none')}
             className="gap-2"
           >
             {busy ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />}

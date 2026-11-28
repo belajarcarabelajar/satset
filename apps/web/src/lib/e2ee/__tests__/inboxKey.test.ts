@@ -116,6 +116,24 @@ describe('pairingView', () => {
     });
   });
 
+  it('carries the API key expiry in the pairing string', async () => {
+    const created = await createInboxKey(dek);
+    const view = await pairingView(created, dek, API_KEY, BASE_URL, '2027-02-26T10:00:00.000Z');
+    expect(view.ok).toBe(true);
+    if (!view.ok) return;
+    expect(parsePairing(view.pairing).expires_at).toBe('2027-02-26T10:00:00.000Z');
+  });
+
+  it('records expires_at null for an API key with no expiry', async () => {
+    const created = await createInboxKey(dek);
+    const view = await pairingView(created, dek, API_KEY, BASE_URL, null);
+    expect(view.ok).toBe(true);
+    if (!view.ok) return;
+    const pairing = parsePairing(view.pairing);
+    expect('expires_at' in pairing).toBe(true);
+    expect(pairing.expires_at).toBeNull();
+  });
+
   it('gives the @satset/core fingerprint of the derived public key', async () => {
     const enc = await storeKnownKey(vector.recipientPrivateJwk, dek);
     const row = { inbox_public_key: b64u(vectorPublicRaw()), inbox_private_key_enc: enc, inbox_key_id: 'ik-vector' };
