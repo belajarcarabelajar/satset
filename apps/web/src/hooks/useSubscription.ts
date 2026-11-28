@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { api } from "@/api/client";
+import { useAuth } from "@/hooks/useAuth";
 import { usePlanStatus } from "@/hooks/usePlanStatus";
 import { queryKeys } from "@/lib/queryKeys";
 import type { PlanTier, SubscriptionStatus, SubscriptionMode, Subscription, UsageLimit, CancelOptions, UseSubscriptionOptions } from '@/types/subscription';
@@ -151,7 +151,7 @@ export function getStatusLabel(status: SubscriptionStatus, cancelAtPeriodEnd?: b
 export function useSubscription(options: UseSubscriptionOptions = {}) {
   const { mode = "live" } = options;
   const queryClient = useQueryClient();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
 
   // ─── Fetch subscription (filtered by mode) ───
   const {
@@ -163,7 +163,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
     queryKey: queryKeys.subscription(mode),
     queryFn: async (): Promise<Subscription | null> => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.from("subscriptions") as any)
+      const { data, error } = await (api.from("subscriptions") as any)
         .select("*")
         .eq("mode", mode)
         .in("status", ["active", "trialing", "paused", "past_due"])
@@ -189,7 +189,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
     queryKey: ["subscription-history", mode, user?.id],
     queryFn: async (): Promise<boolean> => {
       if (!user) return false;
-      const { count, error } = await supabase
+      const { count, error } = await api
         .from("subscriptions")
         .select('*', { count: 'exact', head: true })
         .eq("mode", mode)
@@ -250,7 +250,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Create checkout ───
   const checkoutMutation = useMutation({
     mutationFn: async ({ productId, units, discountCode }: { productId: string; units?: number; discountCode?: string }) => {
-      const { data, error } = await supabase.functions.invoke("creem-checkout", {
+      const { data, error } = await api.functions.invoke("creem-checkout", {
         body: { product_id: productId, units, discount_code: discountCode },
       });
       if (error) throw error;
@@ -267,7 +267,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Cancel (supports immediate & scheduled modes) ───
   const cancelMutation = useMutation({
     mutationFn: async (cancelOptions?: CancelOptions) => {
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: {
           action: "cancel",
           mode,
@@ -285,7 +285,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Pause ───
   const pauseMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: { action: "pause", mode },
       });
       if (error) throw error;
@@ -298,7 +298,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Resume ───
   const resumeMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: { action: "resume", mode },
       });
       if (error) throw error;
@@ -315,7 +315,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
         ? { action: "update", items: [{ product_id: productId, units }], mode, update_behavior: prorationBehavior }
         : { action: "upgrade", product_id: productId, mode, update_behavior: prorationBehavior };
         
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: bodyPayload,
       });
       if (error) throw error;
@@ -344,7 +344,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
         );
       }
 
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: {
           action: "get_customer_portal",
           customer_id: subscription.creem_customer_id,
@@ -366,7 +366,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Get Creem status ───
   const statusMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: { action: "get_status", mode },
       });
       if (error) throw error;
@@ -377,7 +377,7 @@ export function useSubscription(options: UseSubscriptionOptions = {}) {
   // ─── Get products from Creem ───
   const productsMutation = useMutation({
     mutationFn: async () => {
-      const { data, error } = await supabase.functions.invoke("creem-manage", {
+      const { data, error } = await api.functions.invoke("creem-manage", {
         body: { action: "get_products" },
       });
       if (error) throw error;

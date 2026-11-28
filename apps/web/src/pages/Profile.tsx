@@ -4,14 +4,14 @@
  * @route /app/profile
  * @access Protected — requires authentication.
  * @exports Profile — Default page component for managing display name, avatar, email, password, and account deletion.
- * @see src/hooks/useSupabaseAuth.ts for auth state and mutation helpers.
- * @see src/hooks/useSupabaseNotes.ts for note export functionality.
+ * @see src/hooks/useAuth.ts for auth state and mutation helpers.
+ * @see src/hooks/useCloudNotes.ts for note export functionality.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/accordion";
 
 import { toast } from 'sonner';
-import { useSupabaseNotes } from '@/hooks/useSupabaseNotes';
+import { useCloudNotes } from '@/hooks/useCloudNotes';
 import { getFormattedDate } from '@/hooks/useNotes';
 import { Helmet } from "react-helmet-async";
 import { ReauthDialog } from '@/components/ReauthDialog';
@@ -55,7 +55,7 @@ import {
 import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator';
 import { FormFieldError } from '@/components/ui/form-field-error';
 import { CharacterCount } from '@/components/ui/character-count';
-import { functionErrorCode, getSupabaseFunctionError } from '@/utils/errorUtils';
+import { functionErrorCode, getFunctionError } from '@/utils/errorUtils';
 import { toMediaUrl } from '@/lib/storageUrl';
 import { clearAllLocalUserData } from '@/lib/offlineCleanup';
 import { queryClient } from '@/lib/queryClient';
@@ -92,10 +92,10 @@ interface ProfileData {
  * @returns The Profile page UI.
  */
 const Profile = () => {
-  const { user, isLoading: authLoading } = useSupabaseAuth();
+  const { user, isLoading: authLoading } = useAuth();
   useSubscription();
   const navigate = useNavigate();
-  const { notes, getAllNotesForExport } = useSupabaseNotes();
+  const { notes, getAllNotesForExport } = useCloudNotes();
   const { status: e2eeStatus } = useE2ee();
   const [showPassphraseDialog, setShowPassphraseDialog] = useState(false);
   const [profileData, setProfileData] = useState<ProfileData>({
@@ -145,7 +145,7 @@ const Profile = () => {
     if (!user?.id) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('profiles')
         .select('display_name, phone_number, avatar_url')
         .eq('id', user.id)
@@ -295,9 +295,9 @@ const Profile = () => {
         }
       }
 
-      // Upload file to Supabase Storage as raw binary
+      // Upload file to the avatars bucket (/api/storage) as raw binary
       const arrayBuffer = await fileToUpload.arrayBuffer();
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await api.storage
         .from('avatars')
         .upload(filePath, arrayBuffer, {
           contentType: fileToUpload.type || 'image/webp',
@@ -312,7 +312,7 @@ const Profile = () => {
       }
 
       // Get public URL and remap to CDN domain
-      const { data: { publicUrl: rawUrl } } = supabase.storage
+      const { data: { publicUrl: rawUrl } } = api.storage
         .from('avatars')
         .getPublicUrl(filePath);
 
@@ -321,7 +321,7 @@ const Profile = () => {
 
       // profiles.avatar_url wins on the next load, so it is written first and a failure stops here.
       const { error: profileError } = user?.id
-        ? await supabase
+        ? await api
             .from('profiles')
             .update({
               avatar_url: publicUrl,
@@ -334,13 +334,13 @@ const Profile = () => {
         if (import.meta.env.DEV) {
           console.log("[ERROR]", '[Profile] Error saving avatar to profiles:', profileError);
         }
-        await supabase.storage.from('avatars').remove([filePath]);
+        await api.storage.from('avatars').remove([filePath]);
         toast.error('Could not save the new avatar. Please try again.');
         return;
       }
 
       // Update user metadata
-      const { error: updateError } = await supabase.auth.updateUser({
+      const { error: updateError } = await api.auth.updateUser({
         data: { avatar_url: publicUrl }
       });
 
@@ -350,7 +350,7 @@ const Profile = () => {
       toast.success('Avatar updated successfully!');
 
       if (previousPath && previousPath !== filePath) {
-        const { error: removeError } = await supabase.storage.from('avatars').remove([previousPath]);
+        const { error: removeError } = await api.storage.from('avatars').remove([previousPath]);
         if (removeError && import.meta.env.DEV) {
           console.log("[ERROR]", '[Profile] Error removing previous avatar:', removeError);
         }
@@ -378,7 +378,7 @@ const Profile = () => {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('profiles')
         .update({
           display_name: profileData.display_name.trim(),
@@ -456,7 +456,7 @@ const Profile = () => {
 
     try {
       // First verify current password by attempting to sign in
-      const { error: signInError } = await supabase.auth.signInWithPassword({
+      const { error: signInError } = await api.auth.signInWithPassword({
         email: user?.email || '',
         password: passwordData.currentPassword
       });
@@ -468,7 +468,7 @@ const Profile = () => {
       }
 
       // Current password verified, now update to new password
-      const { error } = await supabase.auth.updateUser({
+      const { error } = await api.auth.updateUser({
         password: passwordData.newPassword
       });
 
@@ -543,7 +543,7 @@ const Profile = () => {
       setIsLoading(true);
 
       try {
-        const { error } = await supabase.auth.updateUser({
+        const { error } = await api.auth.updateUser({
           email: emailData.newEmail.trim()
         });
 
@@ -574,7 +574,7 @@ const Profile = () => {
     setIsLoading(true);
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(user.email);
+      const { error } = await api.auth.resetPasswordForEmail(user.email);
 
       if (error) throw error;
 
@@ -599,14 +599,14 @@ const Profile = () => {
     setIsInviting(true);
 
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await api.auth.getSession();
 
       if (!session) {
         toast.error('Session expired. Please re-login.');
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('invite-user', {
+      const { data, error } = await api.functions.invoke('invite-user', {
         body: { email: trimmedEmail }
       });
 
@@ -616,7 +616,7 @@ const Profile = () => {
           console.log("[ERROR]", '[Profile] Invite user function error:', error);
         }
 
-        const errorMessage = await getSupabaseFunctionError(error, 'Gagal mengirim undangan');
+        const errorMessage = await getFunctionError(error, 'Gagal mengirim undangan');
         throw new Error(errorMessage);
       }
 
@@ -711,13 +711,13 @@ const Profile = () => {
   const handleDeleteAccount = async () => {
     setIsDeleting(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await api.auth.getSession();
       if (!session) {
         toast.error('Session expired. Please re-login.');
         return;
       }
 
-      const { data, error } = await supabase.functions.invoke('delete-account', {
+      const { data, error } = await api.functions.invoke('delete-account', {
         body: needsEmailConfirm ? { confirmEmail: deleteConfirmEmail.trim() } : {},
       });
 
@@ -742,7 +742,7 @@ const Profile = () => {
       }
 
       if (error) {
-        const errorMessage = await getSupabaseFunctionError(error, 'Failed to delete account');
+        const errorMessage = await getFunctionError(error, 'Failed to delete account');
         throw new Error(errorMessage);
       }
 
@@ -758,7 +758,7 @@ const Profile = () => {
       }
 
       // Attempt to sign out locally
-      await supabase.auth.signOut();
+      await api.auth.signOut();
       navigate('/auth');
 
     } catch (error: unknown) {

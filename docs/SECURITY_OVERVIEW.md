@@ -3,7 +3,7 @@
 Keadaan setelah Fase A dan Fase B rencana keamanan E2EE (November 2026).
 Dokumen ini hanya
 memuat hal yang bisa dicek di kode dan tes repo ini. Versi sebelumnya masih
-menggambarkan RLS Supabase dan Edge Function yang sudah tidak dipakai.
+menggambarkan kebijakan database dan Edge Function dari backend lama yang sudah tidak dipakai.
 
 ## Status
 

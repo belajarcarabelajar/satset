@@ -2,7 +2,7 @@
  * @file InteractiveDemo.tsx
  * @description Fully functional in-browser demo of the Satset note-taking app.
  * Operates on ephemeral in-memory notes managed by {@link useDemoNotes} —
- * no authentication or Supabase connection required. Demonstrates core
+ * no authentication or API connection required. Demonstrates core
  * features: note creation/deletion, pinning, AI title generation, AI label
  * generation, and label filtering.
  *

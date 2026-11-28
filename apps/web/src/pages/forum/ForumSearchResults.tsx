@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import { ArrowLeft, Search as SearchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { safeOrIlike } from '@/lib/queryUtils';
 import { useToast } from '@/hooks/use-toast';
 import ForumSearch from '@/components/forum/ForumSearch';
@@ -69,7 +69,7 @@ const ForumSearchResults = () => {
       const currentOffset = reset ? 0 : offset;
 
       // Build query
-      let queryBuilder = supabase
+      let queryBuilder = api
         .from('forum_threads')
         .select('*, forum_categories(name, slug, color, icon), profiles(display_name, avatar_url)', { count: 'exact' })
         .or(`${safeOrIlike('title', query)},${safeOrIlike('content', query)}`)

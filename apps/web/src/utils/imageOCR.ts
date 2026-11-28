@@ -3,8 +3,8 @@
  * process-image function, which sends the photo to Claude Haiku 5.5 (Anthropic). The photo
  * leaves the device only after the separate per-device photo consent, shrunk to JPEG.
  */
-import { supabase } from "@/integrations/supabase/client";
-import { getSupabaseFunctionError } from '@/utils/errorUtils';
+import { api } from "@/api/client";
+import { getFunctionError } from '@/utils/errorUtils';
 import { aiCodeMessage, requestAiPhotoConsent } from '@/utils/aiContentUtils';
 import { browserCodec, prepareImageForOcr, type ImageCodec } from '@/utils/imagePrep';
 
@@ -68,7 +68,7 @@ export async function extractTextFromImage(file: File, codec: ImageCodec = brows
 
     const { base64, mimeType } = await prepareImageForOcr(file, codec);
 
-    const { data, error } = await supabase.functions.invoke("process-image", {
+    const { data, error } = await api.functions.invoke("process-image", {
         // The marker tells the server this client asked the photo consent first.
         body: { imageBase64: base64, mimeType, photoConsent: 'v1' },
     });
@@ -76,7 +76,7 @@ export async function extractTextFromImage(file: File, codec: ImageCodec = brows
     if (error) {
         const known = ocrErrorMessage(typeof error.message === 'string' ? error.message : '');
         if (known) throw new Error(known);
-        const errorMessage = await getSupabaseFunctionError(error, "Gagal memproses gambar. Silakan coba lagi.");
+        const errorMessage = await getFunctionError(error, "Gagal memproses gambar. Silakan coba lagi.");
         throw new Error(errorMessage);
     }
 

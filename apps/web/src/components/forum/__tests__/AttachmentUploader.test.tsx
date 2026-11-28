@@ -38,8 +38,8 @@ const mockUpload = vi.fn();
 const mockGetPublicUrl = vi.fn();
 const mockRemove = vi.fn();
 const mockFrom = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     storage: {
       from: (bucket: string) => {
         mockFrom(bucket);

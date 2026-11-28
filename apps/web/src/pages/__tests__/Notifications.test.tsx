@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Notifications from '../Notifications';
 import { MemoryRouter } from 'react-router';
-import * as authHook from '@/hooks/useSupabaseAuth';
+import * as authHook from '@/hooks/useAuth';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
@@ -11,8 +11,8 @@ import React from 'react';
 expect.extend(matchers);
 
 // Mock the auth hook
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
 // Mock the toast hook
@@ -23,7 +23,7 @@ vi.mock('@/hooks/use-toast', () => ({
   }),
 }));
 
-// Setup chainable mock for Supabase
+// Setup chainable mock for the api client
 let dbResolveValue: { data: unknown; error: unknown } = { data: [], error: null };
 const mockDbCall = vi.fn().mockImplementation(() => Promise.resolve(dbResolveValue));
 
@@ -38,8 +38,8 @@ const mockChain = {
   then: (onfulfilled?: (value: unknown) => unknown) => mockDbCall().then(onfulfilled),
 };
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: vi.fn(() => mockChain),
   },
 }));
@@ -81,11 +81,11 @@ describe('Notifications Page - Comprehensive Test Suite', () => {
     dbResolveValue = { data: [], error: null };
 
     // Default auth state (Authenticated)
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com', user_metadata: {} },
       isLoading: false,
       session: { user: { id: 'user-123' } },
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
   });
 
   afterEach(() => {
@@ -103,11 +103,11 @@ describe('Notifications Page - Comprehensive Test Suite', () => {
   };
 
   it('should redirect unauthenticated users back to /auth', () => {
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: null,
       isLoading: false,
       session: null,
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     renderNotifications();
     expect(mockNavigate).toHaveBeenCalledWith('/auth');

@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { onboardingApi } from '@/api/onboardingApi';
 
 export interface SurveyData {
@@ -31,7 +31,7 @@ export function useOnboarding() {
   useEffect(() => {
     const checkOnboardingStatus = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { user } } = await api.auth.getUser();
         if (!user) {
           setIsLoading(false);
           return;
@@ -65,7 +65,7 @@ export function useOnboarding() {
 
   const submitSurvey = useCallback(async (surveyData: SurveyData, version: number) => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await api.auth.getUser();
       if (!user) return;
 
       await onboardingApi.upsertOnboardingSurvey({
@@ -102,7 +102,7 @@ export function useOnboarding() {
 
   const skipOnboarding = useCallback(async () => {
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await api.auth.getUser();
       if (!user) return;
 
       await onboardingApi.upsertOnboardingSurvey({

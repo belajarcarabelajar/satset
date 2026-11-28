@@ -27,7 +27,7 @@ import {
 
 /** Props for the {@link ReplyItem} component. */
 interface ReplyItemProps {
-  /** The reply data object fetched from Supabase. */
+  /** The reply data object fetched from the API. */
   reply: {
     id: string;
     content: string;

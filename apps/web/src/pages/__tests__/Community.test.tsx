@@ -2,11 +2,11 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Community from '../Community';
 import { MemoryRouter } from 'react-router';
-import * as authHook from '@/hooks/useSupabaseAuth';
+import * as authHook from '@/hooks/useAuth';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { E2eeContext, type E2eeValue } from '@/hooks/useE2ee';
 import { generateDek, encryptV3 } from '@/lib/e2ee/keys';
 import { resetChallengeCharactersMemo } from '@/lib/challengeCharacters';
@@ -29,8 +29,8 @@ const unlockedE2ee: E2eeValue = {
 expect.extend(matchers);
 
 // Mock the auth hook
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
 // Mock the toast hook
@@ -51,7 +51,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Setup dynamic chainable mock for Supabase
+// Setup dynamic chainable mock for the api client
 let mockProfilesData: unknown = { avatar_url: 'http://avatar.url' };
 let mockUserStatsData: unknown[] = [];
 let mockAchievementsData: unknown[] = [];
@@ -152,8 +152,8 @@ const mockChannel = {
   subscribe: vi.fn().mockReturnThis(),
 };
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: vi.fn((tableName) => createMockChain(tableName)),
     channel: vi.fn(() => mockChannel),
     removeChannel: vi.fn(),
@@ -200,11 +200,11 @@ describe('Community Leaderboard Page - Comprehensive Test Suite', () => {
     localStorage.clear();
 
     // Default auth state (Authenticated)
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com', user_metadata: {} },
       isLoading: false,
       session: { user: { id: 'user-123' } },
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     // Setup default mock responses
     mockProfilesData = { avatar_url: 'http://avatar.url' };
@@ -242,11 +242,11 @@ describe('Community Leaderboard Page - Comprehensive Test Suite', () => {
   };
 
   it('should redirect unauthenticated users back to /auth', () => {
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: null,
       isLoading: false,
       session: null,
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     renderCommunity();
     expect(mockNavigate).toHaveBeenCalledWith('/auth', { replace: true });
@@ -453,13 +453,13 @@ describe('Community Leaderboard Page - Comprehensive Test Suite', () => {
     });
 
     // Check that channel was subscribed
-    expect(supabase.channel).toHaveBeenCalledWith('community_updates');
+    expect(api.channel).toHaveBeenCalledWith('community_updates');
     expect(mockChannel.on).toHaveBeenCalled();
     expect(mockChannel.subscribe).toHaveBeenCalled();
 
     // Unmount and verify cleanup
     unmount();
-    expect(supabase.removeChannel).toHaveBeenCalledWith(mockChannel);
+    expect(api.removeChannel).toHaveBeenCalledWith(mockChannel);
   });
 
   it('should configure Helmet SEO and tag structures correctly', async () => {
@@ -479,11 +479,11 @@ describe('characters_count challenge progress', () => {
     selectCalls.length = 0;
     inCallSizes.length = 0;
     resetChallengeCharactersMemo();
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com', user_metadata: {} },
       isLoading: false,
       session: { user: { id: 'user-123' } },
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
     mockProfilesData = { avatar_url: null };
     mockUserStatsData = [];
     mockAchievementsData = [];

@@ -12,7 +12,7 @@ import { useNavigate, useLocation } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/api/client";
 
 type Status = "idle" | "verifying" | "verified" | "failed";
 
@@ -34,7 +34,7 @@ const AuthConfirm = () => {
   const verify = async () => {
     setStatus("verifying");
     setPasswordError(null);
-    const { error } = await supabase.auth.verifyEmail(token, password);
+    const { error } = await api.auth.verifyEmail(token, password);
     if (error?.code === "wrong_password") {
       setPasswordError(WRONG_PASSWORD);
       setStatus("idle");

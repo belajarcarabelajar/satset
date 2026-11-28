@@ -7,8 +7,8 @@
  *
  * The editor surface is paired with a fully custom toolbar (`Toolbar`) that
  * provides formatting, alignment, list, link, image, table, and embed controls.
- * Images uploaded via the toolbar are stored in the `blog-images` Supabase
- * Storage bucket.
+ * Images uploaded via the toolbar are stored in the `blog-images`
+ * bucket through `/api/storage`.
  *
  * Key exports:
  * - `BlogWysiwygEditor` — controlled Tiptap editor with toolbar
@@ -21,7 +21,7 @@
  * Related modules:
  * - `BlogMarkdown` — renders the HTML produced by this editor on the public site
  * - `BlogFeaturedImage` — companion upload field in the same editor form
- * - `@/integrations/supabase/client` — storage upload for inline images
+ * - `@/api/client` — storage upload for inline images
  */
 
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';

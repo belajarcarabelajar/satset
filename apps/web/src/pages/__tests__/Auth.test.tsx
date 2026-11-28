@@ -35,8 +35,8 @@ vi.mock('@marsidev/react-turnstile', async () => {
 
 const mockSignIn = vi.fn();
 const mockSignUp = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: null,
     isLoading: false,
     signIn: mockSignIn,
@@ -47,8 +47,8 @@ vi.mock('@/hooks/useSupabaseAuth', () => ({
 }));
 
 const mockResend = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { auth: { signInWithOAuth: vi.fn(), resendVerification: (...args: unknown[]) => mockResend(...args) } },
+vi.mock('@/api/client', () => ({
+  api: { auth: { signInWithOAuth: vi.fn(), resendVerification: (...args: unknown[]) => mockResend(...args) } },
 }));
 
 vi.mock('sonner', () => ({

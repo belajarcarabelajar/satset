@@ -3,15 +3,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import React from 'react';
 import { useTeam } from '../useTeam';
-import { supabase } from '@/api/client';
+import { api } from '@/api/client';
 
 vi.mock('@/api/client', () => ({
-  supabase: { from: vi.fn(), rpc: vi.fn() },
+  api: { from: vi.fn(), rpc: vi.fn() },
 }));
 
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 const mockUseSubscription = vi.fn();
@@ -26,10 +26,10 @@ vi.mock('@/hooks/usePlanStatus', () => ({
 
 const SEATS_FULL = 'All seats are in use. Please purchase more seats to invite additional members.';
 
-// A stand-in for the supabase query builder: every filter call returns the same
+// A stand-in for the api query builder: every filter call returns the same
 // builder, and the result depends only on the table and the terminal call.
 function fakeDb({ loadedTeamId, seatsTaken }: { loadedTeamId: string; seatsTaken: number }): void {
-  vi.mocked(supabase.from).mockImplementation(((table: string) => {
+  vi.mocked(api.from).mockImplementation(((table: string) => {
     let head = false;
     const builder = {
       select: (_cols?: string, opts?: { head?: boolean }) => {
@@ -45,12 +45,12 @@ function fakeDb({ loadedTeamId, seatsTaken }: { loadedTeamId: string; seatsTaken
     };
     return builder;
   }) as never);
-  vi.mocked(supabase.rpc).mockImplementation((async (name: string) =>
+  vi.mocked(api.rpc).mockImplementation((async (name: string) =>
     name === 'invite_user_to_team' ? { data: true, error: null } : { data: [], error: null }) as never);
 }
 
 function inviteCalls() {
-  return vi.mocked(supabase.rpc).mock.calls.filter(([name]) => name === 'invite_user_to_team');
+  return vi.mocked(api.rpc).mock.calls.filter(([name]) => name === 'invite_user_to_team');
 }
 
 const wrapper = () => {
@@ -67,7 +67,7 @@ async function renderLoaded(loadedTeamId: string) {
 describe('useTeam inviteMember seat limit', () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    mockUseSupabaseAuth.mockReturnValue({ user: { id: 'user-x' } });
+    mockUseAuth.mockReturnValue({ user: { id: 'user-x' } });
     mockUseSubscription.mockReturnValue({ isCreatorBypass: false, isTeam: false });
   });
 

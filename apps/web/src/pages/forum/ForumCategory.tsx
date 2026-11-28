@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Plus, AlertCircle } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { api } from '@/api/client';
+import { useAuth } from '@/hooks/useAuth';
 import ThreadCard from '@/components/forum/ThreadCard';
 import ForumBreadcrumb from '@/components/forum/ForumBreadcrumb';
 import ForumSkeleton from '@/components/forum/ForumSkeleton';
@@ -16,7 +16,7 @@ import { forumService, ForumCategory, ForumThread, SortOption } from '@/services
 const ForumCategoryPage = () => {
   const { categorySlug } = useParams<{ categorySlug: string }>();
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const [category, setCategory] = useState<ForumCategory | null>(null);
@@ -28,13 +28,13 @@ const ForumCategoryPage = () => {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [userForumRole, setUserForumRole] = useState<string>('member');
-  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
   const THREADS_PER_PAGE = 10;
 
   // Fetch user forum role
   useEffect(() => {
     if (!user) return;
-    supabase
+    api
       .from('profiles')
       .select('forum_role')
       .eq('id', user.id)
@@ -118,7 +118,7 @@ const ForumCategoryPage = () => {
   useEffect(() => {
     if (!category?.id) return;
 
-    const channel = supabase.channel(`forum-threads-category-${category.id}`)
+    const channel = api.channel(`forum-threads-category-${category.id}`)
       .on(
         'postgres_changes',
         {
@@ -147,7 +147,7 @@ const ForumCategoryPage = () => {
 
     return () => {
       if (realtimeChannelRef.current) {
-        supabase.removeChannel(realtimeChannelRef.current);
+        api.removeChannel(realtimeChannelRef.current);
         realtimeChannelRef.current = null;
       }
     };

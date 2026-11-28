@@ -20,9 +20,9 @@ import {
   Flame, BookOpen, Type, Crown, Star, Zap, Clock,
   Calendar, Lock, Sparkles, Check, Home
 } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/api/client";
 import { communityApi } from "@/api/communityApi";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
 import { getLevel, getRankTitle, formatValue, RANK_TITLES, XP_SOURCES } from "@/utils/levelUtils";
@@ -858,7 +858,7 @@ function ProgressSection({
 const Community = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
-  const { user, isLoading: authLoading } = useSupabaseAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const { dek } = useE2ee();
   const [activeTab, setActiveTab] = useState("leaderboard");
   const [leaderboard, setLeaderboard] = useState<UserStats[]>([]);
@@ -895,7 +895,7 @@ const Community = () => {
     if (!user?.id) return;
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('profiles')
         .select('avatar_url')
         .eq('id', user.id)
@@ -928,7 +928,7 @@ const Community = () => {
         streak: "streak_days",
       }[leaderboardCategory] || "total_xp";
 
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from("user_stats")
         .select("*")
         .order(orderColumn, { ascending: false })
@@ -962,7 +962,7 @@ const Community = () => {
             setMyRank(myIndex + 1);
             setMyStats(enrichedData[myIndex]);
           } else {
-            const { data: myData, error: myDataError } = await supabase
+            const { data: myData, error: myDataError } = await api
               .from("user_stats")
               .select("*")
               .eq("user_id", user.id)
@@ -971,7 +971,7 @@ const Community = () => {
             if (!myDataError && myData) {
               setMyStats(myData);
 
-              const { count, error: rankError } = await supabase
+              const { count, error: rankError } = await api
                 .from("user_stats")
                 .select("*", { count: 'exact', head: true })
                 .or(`${orderColumn}.gt.${myData[orderColumn as keyof UserStats]},and(${orderColumn}.eq.${myData[orderColumn as keyof UserStats]},last_active_at.gt.${myData.last_active_at})`);
@@ -1020,7 +1020,7 @@ const Community = () => {
         }
       }
 
-      const { data: allAchievements, error: achError } = await supabase
+      const { data: allAchievements, error: achError } = await api
         .from("achievements")
         .select("*")
         .order("category")
@@ -1034,7 +1034,7 @@ const Community = () => {
         return;
       }
 
-      const { data: userAchievements, error: uaError } = await supabase
+      const { data: userAchievements, error: uaError } = await api
         .from("user_achievements")
         .select("achievement_id, unlocked_at")
         .eq("user_id", user.id);
@@ -1113,7 +1113,7 @@ const Community = () => {
       const ninetyDaysAgo = new Date();
       ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
 
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('notes')
         .select('created_at')
         .eq('user_id', user.id)
@@ -1160,7 +1160,7 @@ const Community = () => {
     setLoadingChallenges(true);
 
     try {
-      const { data: challengesData, error } = await supabase
+      const { data: challengesData, error } = await api
         .from("weekly_challenges")
         .select("*")
         .eq("is_active", true)
@@ -1185,7 +1185,7 @@ const Community = () => {
 
         // DB constraint: target_type IN ('notes_count', 'characters_count', 'streak')
         if (challenge.target_type === 'notes_count') {
-          const { count } = await supabase
+          const { count } = await api
             .from('notes')
             .select('*', { count: 'exact', head: true })
             .eq('user_id', user.id)
@@ -1205,7 +1205,7 @@ const Community = () => {
           }
         } else if (challenge.target_type === 'streak') {
           // Streak: read current streak_days from user_stats
-          const { data: statsData } = await supabase
+          const { data: statsData } = await api
             .from('user_stats')
             .select('streak_days')
             .eq('user_id', user.id)
@@ -1263,7 +1263,7 @@ const Community = () => {
 
   // Realtime subscription for updates
   useEffect(() => {
-    const channel = supabase
+    const channel = api
       .channel("community_updates")
       .on(
         "postgres_changes",
@@ -1298,7 +1298,7 @@ const Community = () => {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      api.removeChannel(channel);
     };
   }, [fetchLeaderboard, fetchAchievements, fetchChallenges, fetchHeatmap]);
 

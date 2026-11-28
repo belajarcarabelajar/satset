@@ -1,6 +1,6 @@
 import { db } from '@/lib/db';
 import type { LocalNote, SyncOperation, SyncQueueItem, ConflictResolution } from '@/lib/db';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { detectConflict, resolveConflict, logConflict } from '@/lib/conflictResolver';
 import { isV3 } from '@/lib/e2ee/keys';
 export interface SyncSchedulerOptions {
@@ -199,7 +199,7 @@ export class SyncManager {
 
       try {
         if (item.operation === 'delete') {
-          const { error } = await supabase
+          const { error } = await api
             .from('notes')
             .delete()
             .eq('id', item.note_id)
@@ -229,7 +229,7 @@ export class SyncManager {
           // OCC Guard: Check if remote note is newer before upserting
           // This prevents TOCTOU race conditions where an older offline
           // edit overwrites a newer edit from another device.
-          const { data: remoteCheck } = await supabase
+          const { data: remoteCheck } = await api
             .from('notes')
             .select('timestamp')
             .eq('id', localNote.id)
@@ -248,7 +248,7 @@ export class SyncManager {
             continue;
           }
 
-          const { error } = await supabase
+          const { error } = await api
             .from('notes')
             .upsert({
               id: localNote.id,
@@ -320,7 +320,7 @@ export class SyncManager {
       const allRemoteMeta: Array<{ id: string; timestamp: number }> = [];
 
       while (true) {
-        const { data: batch, error } = await supabase
+        const { data: batch, error } = await api
           .from('notes')
           .select('id,timestamp')
           .eq('user_id', userId)
@@ -378,7 +378,7 @@ export class SyncManager {
 
       for (let i = 0; i < idsToFetch.length; i += CONTENT_BATCH_SIZE) {
         const batchIds = idsToFetch.slice(i, i + CONTENT_BATCH_SIZE);
-        const { data: batch, error } = await supabase
+        const { data: batch, error } = await api
           .from('notes')
           .select('id,title,content,timestamp,pinned,labels,archived,encrypted,encryption_version')
           .eq('user_id', userId)

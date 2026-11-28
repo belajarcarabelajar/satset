@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { telegramApi } from "@/api/telegramApi";
 
@@ -14,7 +14,7 @@ interface TelegramIntegration {
 }
 
 export function useTelegramIntegration() {
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
     const [integration, setIntegration] = useState<TelegramIntegration | null>(null);
     const [loading, setLoading] = useState(true);
     const [pairing, setPairing] = useState(false);

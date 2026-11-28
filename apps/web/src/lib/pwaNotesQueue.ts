@@ -5,7 +5,7 @@
  * Now backed by Dexie (src/lib/db.ts) for reliable, transactional storage.
  *
  * The public API — queueNoteForSync() — is unchanged so existing call-sites
- * in useSupabaseNotes.ts continue to work without modification.
+ * in useCloudNotes.ts continue to work without modification.
  *
  * The queue is processed by flushQueue() in src/lib/offline-store.ts,
  * which is triggered automatically by useOfflineSync when the device
@@ -25,9 +25,9 @@ export interface QueuePayload {
 }
 
 /**
- * Queue a failed note update for later sync with Supabase.
+ * Queue a failed note update for later sync with the server.
  *
- * Called from useSupabaseNotes whenever a network request fails inside
+ * Called from useCloudNotes whenever a network request fails inside
  * the updateNote handler. The item is persisted in IndexedDB and flushed
  * automatically when the device reconnects (via useOfflineSync).
  */

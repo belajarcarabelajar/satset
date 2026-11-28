@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { apiKeysApi } from "@/api/apiKeysApi";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { generateToken, hashToken, getTokenPreview, createExpiryDate, isExpired } from "@/utils/apiKeyUtils";
 
@@ -18,7 +18,7 @@ interface ApiKey {
 }
 
 export function useApiKeys() {
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
     const [apiKeys, setApiKeys] = useState<ApiKey[]>([]);
     const [loading, setLoading] = useState(true);
     const [generating, setGenerating] = useState(false);

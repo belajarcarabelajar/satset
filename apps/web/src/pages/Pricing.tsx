@@ -22,7 +22,7 @@ import {
   PRICING_TIERS,
 } from "../components/pricing/PricingData";
 import { PricingToggle } from "../components/pricing/PricingToggle";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useSubscription, PLAN_PRODUCTS } from "@/hooks/useSubscription";
 import { useToast } from "@/hooks/use-toast";
 
@@ -44,7 +44,7 @@ const Pricing = () => {
   const [currency, setCurrency] = useState<Currency>("USD");
   const [loadingTier, setLoadingTier] = useState<string | null>(null);
   const [upgradingTier, setUpgradingTier] = useState<string | null>(null);
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
 

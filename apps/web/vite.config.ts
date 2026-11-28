@@ -69,13 +69,13 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         runtimeCaching: [
           {
-            // Supabase REST API — NetworkFirst with 5s timeout.
+            // Legacy REST API host (/rest/v1/) — NetworkFirst with 5s timeout.
             // Serves cached responses when the device is offline or the
             // backend is slow.
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/rest\/v1\/.*/i,
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'supabase-api',
+              cacheName: 'rest-api',
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 5, // 5 min
@@ -85,12 +85,12 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // Supabase Storage (avatars, attachments) — CacheFirst because
+            // Legacy storage host (/storage/v1/: avatars, attachments) — CacheFirst because
             // these blobs rarely change once uploaded.
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/storage\/v1\/.*/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'supabase-storage',
+              cacheName: 'storage-files',
               expiration: {
                 maxEntries: 100,
                 maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
@@ -183,10 +183,6 @@ export default defineConfig(({ mode }) => ({
           // React Router
           if (id.includes("node_modules/react-router")) {
             return "vendor-router";
-          }
-          // Supabase
-          if (id.includes("node_modules/@supabase/")) {
-            return "vendor-supabase";
           }
           // TanStack Query
           if (id.includes("node_modules/@tanstack/")) {

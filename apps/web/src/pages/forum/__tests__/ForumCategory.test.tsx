@@ -21,9 +21,9 @@ vi.mock('react-router', async () => {
 });
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
@@ -44,14 +44,14 @@ vi.mock('@/services/ForumService', () => ({
   },
 }));
 
-// ─── Supabase ─────────────────────────────────────────────────────────────────
+// ─── API client ───────────────────────────────────────────────────────────────
 const mockRemoveChannel = vi.fn();
 const mockSubscribe = vi.fn().mockReturnValue({});
 const mockOn = vi.fn();
 const mockChannel = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     channel: (...args: unknown[]) => mockChannel(...args),
     removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
     from: () => ({
@@ -155,7 +155,7 @@ describe('ForumCategory Page — TDD Test Suite', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-1', email: 'user@example.com' },
     });
 
@@ -266,7 +266,7 @@ describe('ForumCategory Page — TDD Test Suite', () => {
   });
 
   it('should navigate to /auth when unauthenticated user clicks Buat Thread Baru', async () => {
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
 
     renderForumCategory();
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const calls: Array<[string, unknown[]]> = [];
 
-vi.mock('@/integrations/supabase/client', () => {
+vi.mock('@/api/client', () => {
   const chain: Record<string, unknown> = {};
   for (const method of ['select', 'delete', 'eq', 'in', 'order', 'limit']) {
     chain[method] = (...args: unknown[]) => {
@@ -13,7 +13,7 @@ vi.mock('@/integrations/supabase/client', () => {
   chain.then = (onfulfilled?: (value: unknown) => unknown) =>
     Promise.resolve({ data: null, error: null }).then(onfulfilled);
   return {
-    supabase: {
+    api: {
       from: (table: string) => {
         calls.push(['from', [table]]);
         return chain;

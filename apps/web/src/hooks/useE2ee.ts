@@ -4,7 +4,7 @@
  * one provider (`E2eeGate`), so every `useE2ee()` caller sees the same unlock and migration.
  */
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { db } from '@/lib/db';
 import {
   deriveEncryptionKey,
@@ -187,7 +187,7 @@ export const deriveLegacyKeys = async (userId: string, email: string, salt: Uint
 };
 
 const loadLegacyKeyring = async (userId: string, email: string): Promise<Record<string, CryptoKey>> => {
-  const { data, error } = await supabase.from('profiles').select('encryption_salt').eq('id', userId).maybeSingle();
+  const { data, error } = await api.from('profiles').select('encryption_salt').eq('id', userId).maybeSingle();
   if (error) throw new Error(error.message);
   const salt = (data as { encryption_salt?: string | null } | null)?.encryption_salt;
   // Without a salt no legacy key ever existed, so only plaintext notes can be left.
@@ -198,7 +198,7 @@ const loadLegacyKeyring = async (userId: string, email: string): Promise<Record<
 const listNotesPage =
   (userId: string): ListNotesPage =>
   async ({ offset, limit }) => {
-    const { data, count, error } = await supabase
+    const { data, count, error } = await api
       .from('notes')
       .select('id,title,content,encrypted,encryption_version', { count: 'exact' })
       .eq('user_id', userId)
@@ -215,7 +215,7 @@ const listNotesPage =
 const saveNote =
   (userId: string): SaveNote =>
   async (note) => {
-    let query = supabase
+    let query = api
       .from('notes')
       .update({
         title: note.title,
@@ -369,7 +369,7 @@ export const useE2eeController = (
     void (async () => {
       let row: UserKeysRow | null;
       try {
-        const { data, error } = await supabase.from('user_keys').select('*').eq('user_id', userId).maybeSingle();
+        const { data, error } = await api.from('user_keys').select('*').eq('user_id', userId).maybeSingle();
         if (error) throw new Error(error.message);
         row = (data as UserKeysRow | null) ?? null;
       } catch (error: unknown) {
@@ -430,7 +430,7 @@ export const useE2eeController = (
         });
         setMigration((m) => ({ done: 0, total: 0, error: null, ...m, failed: result.failed }));
         // The shim drops the 409 body, so any error means "notes remain": retry next session.
-        const { error } = await supabase.rpc('e2ee_complete_migration');
+        const { error } = await api.rpc('e2ee_complete_migration');
         if (error) {
           setMigration((m) => ({
             done: 0,
@@ -509,7 +509,7 @@ export const useE2eeController = (
         recoveryKey: recovery.display,
         commit: async () => {
           // insert, never upsert: a second device must not replace the DEK the first one uses.
-          const { error } = await supabase.from('user_keys').insert(insertable);
+          const { error } = await api.from('user_keys').insert(insertable);
           if (error) {
             reload();
             throw new Error(error.message);
@@ -571,7 +571,7 @@ export const useE2eeController = (
       return {
         recoveryKey: nextRecovery.display,
         commit: async () => {
-          const { error } = await supabase.from('user_keys').update(update).eq('user_id', id);
+          const { error } = await api.from('user_keys').update(update).eq('user_id', id);
           if (error) throw new Error(error.message);
           const nextRow = { ...row, ...update };
           const dek = await unwrapDek(nextRow.wrapped_dek_pass, passKek);
@@ -599,7 +599,7 @@ export const useE2eeController = (
         throw new WrongPassphraseError();
       }
       const update = { wrapped_dek_pass: wrapped, pass_salt: bytesToBase64(salt), kdf: KDF_NAME, kdf_iterations: PBKDF2_ITERATIONS };
-      const { error } = await supabase.from('user_keys').update(update).eq('user_id', id);
+      const { error } = await api.from('user_keys').update(update).eq('user_id', id);
       if (error) throw new Error(error.message);
       // The DEK is unchanged, so the stored key and every note stay valid.
       setState((s) => (s.userId === id && s.row ? { ...s, row: { ...s.row, ...update } } : s));

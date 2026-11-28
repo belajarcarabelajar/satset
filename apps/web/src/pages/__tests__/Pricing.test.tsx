@@ -22,8 +22,8 @@ vi.mock('react-router', async () => {
 
 // Mock custom hooks
 const mockUser = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: mockUser(),
   }),
 }));

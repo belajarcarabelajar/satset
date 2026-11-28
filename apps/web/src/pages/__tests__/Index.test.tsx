@@ -149,8 +149,8 @@ vi.mock('react-router', async () => {
 const mockUser = vi.fn();
 const mockAuthLoading = vi.fn().mockReturnValue(false);
 const mockSignOut = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: mockUser(),
     isLoading: mockAuthLoading(),
     signOut: mockSignOut,
@@ -172,8 +172,8 @@ const mockIsLoadingMore = vi.fn().mockReturnValue(false);
 const mockLoadMoreNotes = vi.fn();
 const mockSearchNotes = vi.fn();
 
-vi.mock('@/hooks/useSupabaseNotes', () => ({
-  useSupabaseNotes: () => ({
+vi.mock('@/hooks/useCloudNotes', () => ({
+  useCloudNotes: () => ({
     notes: mockNotes(),
     activeNoteId: mockActiveNoteId(),
     setActiveNoteId: mockSetActiveNoteId,
@@ -250,9 +250,9 @@ vi.mock('@/hooks/useSearchShortcut', () => ({
   useSearchShortcut: vi.fn(),
 }));
 
-// Mock Supabase client to prevent missing env variable check errors
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+// Mock the api client so the test makes no network calls
+vi.mock('@/api/client', () => ({
+  api: {
     from: vi.fn(() => ({
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),

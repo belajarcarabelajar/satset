@@ -19,9 +19,9 @@ const mockUser = {
 };
 
 // Mock authentication hook
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // Mock subscription state hook
@@ -49,7 +49,7 @@ describe('Billing Page - Comprehensive Functional, Access Gate, Subscription & S
     vi.clearAllMocks();
 
     // Default authenticated & unsubscribed state
-    mockUseSupabaseAuth.mockReturnValue({ user: mockUser });
+    mockUseAuth.mockReturnValue({ user: mockUser });
     mockUseSubscription.mockReturnValue({ subscription: null, isCreatorBypass: false });
   });
 
@@ -65,7 +65,7 @@ describe('Billing Page - Comprehensive Functional, Access Gate, Subscription & S
 
   it('should render Sign in Required message and block billing features for unauthenticated users', () => {
     // Simulate unauthenticated user
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
 
     renderBilling();
 

@@ -30,7 +30,7 @@ function BlogTagContent() {
       setTotalCount(result.count);
       setTag(result.tag);
     } catch (error: unknown) {
-      // Supabase returns PGRST116 when .single() finds no rows
+      // PGRST116 is the legacy PostgREST code for .single() with no rows
       const supaError = error as { code?: string };
       if (supaError.code === 'PGRST116') {
         setNotFound(true);

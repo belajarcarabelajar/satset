@@ -14,7 +14,7 @@ const offlineCleanup = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/offlineCleanup', () => offlineCleanup);
 
-import { supabase } from '../client';
+import { api } from '../client';
 
 const originalFetch = globalThis.fetch;
 let fetchMock: ReturnType<typeof vi.fn>;
@@ -40,7 +40,7 @@ afterEach(() => {
 
 describe('select() after a write', () => {
   it('insert().select() sends the insert with fields and returning', async () => {
-    await supabase.from('teams').insert({ name: 'Tim' }).select();
+    await api.from('teams').insert({ name: 'Tim' }).select();
     const body = sentBody();
     expect(body.action).toBe('insert');
     expect(body.data).toEqual({ name: 'Tim' });
@@ -49,7 +49,7 @@ describe('select() after a write', () => {
   });
 
   it('insert().select(cols) sends the requested columns', async () => {
-    await supabase.from('forum_threads').insert({ title: 'x' }).select('id').single();
+    await api.from('forum_threads').insert({ title: 'x' }).select('id').single();
     const body = sentBody();
     expect(body.action).toBe('insert');
     expect(body.fields).toBe('id');
@@ -57,7 +57,7 @@ describe('select() after a write', () => {
   });
 
   it('update().eq().select().single() sends the update and resolves to one row', async () => {
-    const result = await supabase.from('teams').update({ name: 'Tim' }).eq('id', 1).select().single();
+    const result = await api.from('teams').update({ name: 'Tim' }).eq('id', 1).select().single();
     const body = sentBody();
     expect(body.action).toBe('update');
     expect(body.filters).toEqual([{ col: 'id', op: 'eq', val: 1 }]);
@@ -66,7 +66,7 @@ describe('select() after a write', () => {
   });
 
   it('delete().eq().select() sends the delete', async () => {
-    const result = await supabase.from('shared_notes').delete().eq('id', 1).select();
+    const result = await api.from('shared_notes').delete().eq('id', 1).select();
     const body = sentBody();
     expect(body.action).toBe('delete');
     expect(body.returning).toBe(true);
@@ -74,14 +74,14 @@ describe('select() after a write', () => {
   });
 
   it('a write without select() does not ask for rows', async () => {
-    await supabase.from('teams').update({ name: 'Tim' }).eq('id', 1);
+    await api.from('teams').update({ name: 'Tim' }).eq('id', 1);
     const body = sentBody();
     expect(body.action).toBe('update');
     expect(body).not.toHaveProperty('returning');
   });
 
   it('select() on a fresh builder is still a select', async () => {
-    await supabase.from('teams').select('id');
+    await api.from('teams').select('id');
     const body = sentBody();
     expect(body.action).toBe('select');
     expect(body.fields).toBe('id');

@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import { ShareNoteDialog } from '../ShareNoteDialog';
 import { sharedNoteApi } from '@/api/sharedNoteApi';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toast } from 'sonner';
 
 expect.extend(matchers);
@@ -24,15 +24,15 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Mock Supabase client query builder
+// Mock the api client query builder
 const mockSelect = vi.fn();
 const mockEq = vi.fn();
 const mockUpsert = vi.fn();
 const mockDelete = vi.fn();
 const mockFrom = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     auth: {
       getUser: vi.fn(),
     },
@@ -53,10 +53,10 @@ describe('ShareNoteDialog Component', () => {
       configurable: true,
     });
 
-    // Default mock behavior for Supabase client
-    vi.mocked(supabase.auth.getUser).mockResolvedValue({
+    // Default mock behavior for the api client
+    vi.mocked(api.auth.getUser).mockResolvedValue({
       data: { user: { id: 'user-123' } },
-    } as unknown as Awaited<ReturnType<typeof supabase.auth.getUser>>);
+    } as unknown as Awaited<ReturnType<typeof api.auth.getUser>>);
 
     mockFrom.mockImplementation((table: string) => {
       if (table === 'team_members') {

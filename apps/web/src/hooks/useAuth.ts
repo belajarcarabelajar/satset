@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { api } from "@/api/client";
+import type { User, Session } from "@/api/types";
 
-// Track how many useSupabaseAuth instances are mounted.
-// Supabase auto-refresh and the visibility-change listener are global —
+// Track how many useAuth instances are mounted.
+// `api.auth` auto-refresh and the visibility-change listener are global —
 // reference counting ensures they are started once (first hook) and stopped
 // once (last hook unmounts).
 let activeAuthHooksCount = 0;
@@ -14,22 +14,22 @@ let isListenerAttached = false;
 
 const handleVisibilityChange = () => {
   if (document.visibilityState === 'visible') {
-    void supabase.auth
+    void api.auth
       .getSession()
       .catch(() => {
         // Ignore getSession errors; startAutoRefresh will still resume below.
       })
       .finally(() => {
         if (activeAuthHooksCount > 0) {
-          supabase.auth.startAutoRefresh();
+          api.auth.startAutoRefresh();
         }
       });
   } else {
-    supabase.auth.stopAutoRefresh();
+    api.auth.stopAutoRefresh();
   }
 };
 
-export function useSupabaseAuth() {
+export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -46,7 +46,7 @@ export function useSupabaseAuth() {
 
     // Step 1: Restore session from localStorage first.
     // This ensures isLoading is not false prematurely before the session is restored.
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    api.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
       setIsLoading(false);
@@ -54,7 +54,7 @@ export function useSupabaseAuth() {
     });
 
     // Step 2: Listen for subsequent session changes (login, logout, token refresh).
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    const { data: authListener } = api.auth.onAuthStateChange(
       (_event, session) => {
         // Skip the first event if initial check hasn't finished yet —
         // getSession() already set the initial state.
@@ -71,12 +71,12 @@ export function useSupabaseAuth() {
       // clean up the stale state before re-attaching.
       if (isListenerAttached) {
         document.removeEventListener('visibilitychange', handleVisibilityChange);
-        supabase.auth.stopAutoRefresh();
+        api.auth.stopAutoRefresh();
         isListenerAttached = false;
       }
 
       document.addEventListener('visibilitychange', handleVisibilityChange);
-      supabase.auth.startAutoRefresh();
+      api.auth.startAutoRefresh();
       isListenerAttached = true;
     }
 
@@ -95,7 +95,7 @@ export function useSupabaseAuth() {
         activeAuthHooksCount = 0;
         if (isListenerAttached) {
           document.removeEventListener('visibilitychange', handleVisibilityChange);
-          supabase.auth.stopAutoRefresh();
+          api.auth.stopAutoRefresh();
           isListenerAttached = false;
         }
       }
@@ -104,7 +104,7 @@ export function useSupabaseAuth() {
 
   const signIn = useCallback(async (email: string, password: string, captchaToken?: string) => {
     setIsLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
+    const { error } = await api.auth.signInWithPassword({
       email,
       password,
       options: { captchaToken }
@@ -116,7 +116,7 @@ export function useSupabaseAuth() {
   const signUp = useCallback(async (email: string, password: string, userData?: { display_name: string; phone_number: string }, captchaToken?: string) => {
     setIsLoading(true);
 
-    const { data, error } = await supabase.auth.signUp({
+    const { data, error } = await api.auth.signUp({
       email,
       password,
       options: {
@@ -125,7 +125,7 @@ export function useSupabaseAuth() {
         data: {
           display_name: userData?.display_name || '',
           phone_number: userData?.phone_number || '',
-          phone: userData?.phone_number || '' // Supabase also uses 'phone' field
+          phone: userData?.phone_number || '' // also sent as the legacy 'phone' field
         }
       }
     });
@@ -133,7 +133,7 @@ export function useSupabaseAuth() {
     // If signup is successful and we have user data, also insert into profiles table
     if (!error && data.user && userData) {
       try {
-        const { error: profileError } = await supabase
+        const { error: profileError } = await api
           .from('profiles')
           .insert({
             id: data.user.id,
@@ -143,12 +143,12 @@ export function useSupabaseAuth() {
 
         if (profileError) {
           if (import.meta.env.DEV) {
-            console.log("[ERROR]",'[useSupabaseAuth] Error creating profile:', profileError);
+            console.log("[ERROR]",'[useAuth] Error creating profile:', profileError);
           }
         }
       } catch (profileError) {
         if (import.meta.env.DEV) {
-          console.log("[ERROR]",'[useSupabaseAuth] Error inserting profile:', profileError);
+          console.log("[ERROR]",'[useAuth] Error inserting profile:', profileError);
         }
       }
     }
@@ -159,14 +159,14 @@ export function useSupabaseAuth() {
 
   const signOut = useCallback(async () => {
     setIsLoading(true);
-    const { error } = await supabase.auth.signOut();
+    const { error } = await api.auth.signOut();
     setIsLoading(false);
     return { error };
   }, []);
 
   const resetPassword = useCallback(async (email: string) => {
     setIsLoading(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    const { error } = await api.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/auth/confirm`
     });
     setIsLoading(false);
@@ -175,7 +175,7 @@ export function useSupabaseAuth() {
 
   const sendMagicLink = useCallback(async (email: string, captchaToken?: string) => {
     setIsLoading(true);
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await api.auth.signInWithOtp({
       email,
       options: {
         emailRedirectTo: `${window.location.origin}/app`,

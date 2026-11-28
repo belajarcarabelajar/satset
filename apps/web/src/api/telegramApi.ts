@@ -1,4 +1,4 @@
-import { supabase } from "./client";
+import { api } from "./client";
 import { encryptV3 } from "@/lib/e2ee/keys";
 
 // /api/db answers a UNIQUE conflict with 409 "Record already exists"; the client shim
@@ -67,7 +67,7 @@ export interface TelegramIntegration {
 
 export const telegramApi = {
     async getTelegramInbox(userId: string) {
-        return await supabase
+        return await api
             .from("telegram_inbox")
             .select("*")
             .eq("user_id", userId)
@@ -76,7 +76,7 @@ export const telegramApi = {
     },
 
     async deleteTelegramInboxItem(id: string, userId: string) {
-        return await supabase
+        return await api
             .from("telegram_inbox")
             .delete()
             .eq("id", id)
@@ -106,7 +106,7 @@ export const telegramApi = {
 
             // Plain insert, not upsert: upsert is INSERT OR REPLACE on the server and
             // would overwrite a note the user already edited after the first import.
-            const { error: saveError } = await supabase.from("notes").insert({
+            const { error: saveError } = await api.from("notes").insert({
                 id: noteId,
                 user_id: note.userId,
                 title,
@@ -133,7 +133,7 @@ export const telegramApi = {
     // was shown survives "delete all".
     async deleteAllTelegramInboxItems(userId: string, ids: string[]) {
         if (ids.length === 0) return { data: null, error: null };
-        return await supabase
+        return await api
             .from("telegram_inbox")
             .delete()
             .in("id", ids)
@@ -142,7 +142,7 @@ export const telegramApi = {
     },
 
     async getTelegramIntegration(userId: string) {
-        return await supabase
+        return await api
             .from("telegram_integrations")
             .select("*")
             .eq("user_id", userId)
@@ -156,7 +156,7 @@ export const telegramApi = {
      * and inserts a new one; clients cannot write telegram_integrations codes or pairing.
      */
     async requestPairingCode(): Promise<{ data: { pairing_code: string } | null; error: Error | null }> {
-        const { data, error } = await supabase.functions.invoke("telegram-pairing-code", { body: {} });
+        const { data, error } = await api.functions.invoke("telegram-pairing-code", { body: {} });
         if (error) return { data: null, error: error instanceof Error ? error : new Error(String(error)) };
         const code = (data as { pairing_code?: unknown } | null)?.pairing_code;
         return typeof code === "string" ? { data: { pairing_code: code }, error: null } : { data: null, error: new Error("No pairing code") };
@@ -164,14 +164,14 @@ export const telegramApi = {
 
     /** Turns Telegram photo OCR on or off for the account (the only column a client may write). */
     async setPhotoOcrConsent(id: string, enabled: boolean) {
-        return await supabase
+        return await api
             .from("telegram_integrations")
             .update({ photo_ocr_consent: enabled ? 1 : 0 })
             .eq("id", id);
     },
 
     async deleteTelegramIntegration(id: string, userId: string) {
-        return await supabase
+        return await api
             .from("telegram_integrations")
             .delete()
             .eq("id", id)

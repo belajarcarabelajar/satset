@@ -1,20 +1,11 @@
 {
   "command": "bun x tsc --noEmit -p apps/web/tsconfig.app.json",
   "errors": {
-    "apps/web/src/api/forumApi.ts": {
-      "TS2305": 1
-    },
-    "apps/web/src/api/onboardingApi.ts": {
-      "TS2305": 1
-    },
     "apps/web/src/api/sharedNoteApi.ts": {
       "TS2578": 2
     },
     "apps/web/src/components/demo/InteractiveDemo.tsx": {
       "TS2554": 1
-    },
-    "apps/web/src/components/note-editor/RichTextEditor.tsx": {
-      "TS2322": 1
     },
     "apps/web/src/components/note-editor/ShareNoteDialog.tsx": {
       "TS2339": 2,
@@ -58,13 +49,12 @@
       "TS2353": 2
     },
     "apps/web/src/utils/realtimeUtils.ts": {
-      "TS2304": 7,
-      "TS2740": 1
+      "TS2304": 7
     },
     "apps/web/src/utils/sharedNoteCrypto.ts": {
       "TS2322": 1,
       "TS2769": 1
     }
   },
-  "total": 39
+  "total": 35
 }

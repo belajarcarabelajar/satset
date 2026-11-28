@@ -18,8 +18,8 @@ vi.mock('@/api/telegramApi', () => ({
   },
 }));
 
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: { id: 'test-user-id' },
   }),
 }));
@@ -35,15 +35,15 @@ vi.mock('sonner', () => ({
   },
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     functions: {
       invoke: vi.fn(),
     },
   },
 }));
 
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toast } from 'sonner';
 
 describe('TelegramIntegrationCard Component Tests', () => {
@@ -63,7 +63,7 @@ describe('TelegramIntegrationCard Component Tests', () => {
     mockCheckPairingStatus.mockReset();
     mockUseTelegramIntegration.mockReturnValue(defaultIntegrationMock);
     // Default mock implementation for admin check (not admin by default)
-    vi.mocked(supabase.functions.invoke).mockResolvedValue({
+    vi.mocked(api.functions.invoke).mockResolvedValue({
       data: { success: true, is_admin: false },
       error: null,
     } as never);
@@ -194,7 +194,7 @@ describe('TelegramIntegrationCard Component Tests', () => {
 
   it('renders admin-only sections when webhook is active', async () => {
     // Return admin status as true, and webhook as active
-    vi.mocked(supabase.functions.invoke).mockImplementation(async (fnName, options) => {
+    vi.mocked(api.functions.invoke).mockImplementation(async (fnName, options) => {
       if (fnName === 'telegram-setup-webhook') {
         if (options?.body?.action === 'check_admin') {
           return { data: { success: true, is_admin: true }, error: null } as never;
@@ -216,7 +216,7 @@ describe('TelegramIntegrationCard Component Tests', () => {
 
   it('supports webhook setup when webhook is inactive', async () => {
     // Return admin status as true, webhook as inactive initially, then setup succeeds
-    vi.mocked(supabase.functions.invoke).mockImplementation(async (fnName, options) => {
+    vi.mocked(api.functions.invoke).mockImplementation(async (fnName, options) => {
       if (fnName === 'telegram-setup-webhook') {
         if (options?.body?.action === 'check_admin') {
           return { data: { success: true, is_admin: true }, error: null } as never;

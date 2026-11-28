@@ -82,7 +82,7 @@ const Security = () => {
                 "name": "Apakah kode sumber terbuka (open source)?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Project ini dikembangkan di GitHub. Check repository untuk detail implementasi encryption di src/lib/encryption.ts."
+                  "text": "Project ini dikembangkan di GitHub. Check repository untuk detail implementasi encryption di src/lib/e2ee/keys.ts."
                 }
               },
               {
@@ -149,7 +149,7 @@ const Security = () => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <p className="text-gray-700 dark:text-gray-300 text-lg">
-                  <strong>Satset Note-taking mengenkripsi semua catatan di browser Anda</strong> sebelum dikirim ke server.
+                  <strong>Satset Note-taking mengenkripsi judul dan isi catatan di browser Anda</strong> sebelum dikirim ke server.
                   Data yang tersimpan di database adalah ciphertext yang tidak bisa dibaca langsung.
                 </p>
                 <div className="grid md:grid-cols-3 gap-4 mt-4">
@@ -171,7 +171,7 @@ const Security = () => {
                     <CheckCircle className="h-5 w-5 text-green-600 mt-0.5 shrink-0" />
                     <div>
                       <p className="font-semibold text-sm">Non-Extractable Keys</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Key hanya di memori browser, tidak bisa diekspor</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">Key disimpan di perangkat dan tidak bisa diekspor</p>
                     </div>
                   </div>
                 </div>
@@ -256,7 +256,7 @@ const Security = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge variant="outline" className="bg-white dark:bg-gray-700">Step 5</Badge>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">Ciphertext dikirim ke Supabase database via HTTPS</p>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">Ciphertext dikirim ke database Cloudflare D1 via HTTPS</p>
                       </div>
                     </div>
                   </div>
@@ -363,7 +363,7 @@ const Security = () => {
                     <div className="border-2 border-orange-500 rounded-lg p-4">
                       <h4 className="font-bold text-orange-600 mb-3 flex items-center gap-2">
                         <Database className="h-5 w-5" />
-                        SERVER SIDE (Supabase)
+                        SERVER SIDE (Cloudflare D1)
                       </h4>
                       <div className="space-y-2 text-sm">
                         <div className="bg-white dark:bg-gray-700 p-3 rounded">
@@ -418,20 +418,20 @@ const Security = () => {
                   <div className="border rounded-lg p-4">
                     <h4 className="font-semibold mb-2 flex items-center gap-2">
                       <Shield className="h-4 w-4 text-purple-600" />
-                      Row Level Security (RLS)
+                      Kebijakan Akses di Server
                     </h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Database policies Supabase memastikan user hanya bisa akses data mereka sendiri.
+                      Semua akses database lewat gateway Pages Functions yang menolak secara default: tabel tanpa kebijakan di server ditolak, dan user hanya bisa mengakses data miliknya sendiri atau data tim tempat ia bergabung.
                     </p>
                   </div>
                   <div className="border rounded-lg p-4">
                     <h4 className="font-semibold mb-2 flex items-center gap-2">
                       <Database className="h-4 w-4 text-red-600" />
-                      In-Memory Key Storage
+                      Penyimpanan Kunci di Perangkat
                     </h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Key disimpan di React state (memori). Tidak ada key di localStorage atau sessionStorage.
-                      Key otomatis hilang saat tab/browser ditutup.
+                      DEK disimpan di IndexedDB perangkat sebagai CryptoKey yang tidak bisa diekspor, jadi tetap ada setelah tab atau browser ditutup.
+                      Selama aplikasi terbuka dan kunci aktif, catatan yang sudah didekripsi disimpan sementara di sessionStorage; cache itu dikosongkan saat logout.
                     </p>
                   </div>
                 </div>
@@ -489,7 +489,7 @@ const Security = () => {
                     <div>
                       <p className="font-semibold">Casual Hosting Provider Access</p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Staff hosting tanpa akses kode derivasi hanya melihat ciphertext di database
+                        Staff hosting yang membuka database hanya melihat ciphertext dan kunci terbungkus
                       </p>
                     </div>
                   </div>
@@ -531,7 +531,7 @@ const Security = () => {
                     <div>
                       <p className="font-semibold">Physical Access Attack</p>
                       <p className="text-sm text-gray-600 dark:text-gray-400">
-                        Jika orang lain akses device Anda saat logged in, mereka bisa baca notes (key aktif di memori browser)
+                        Jika orang lain akses device Anda saat logged in, mereka bisa baca notes (DEK tersimpan di perangkat)
                       </p>
                     </div>
                   </div>
@@ -661,11 +661,11 @@ const Security = () => {
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Authentication</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Supabase Auth (JWT tokens)</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">JWT HS256 dari Pages Functions, berlaku 30 hari</p>
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Database Security</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Row Level Security (RLS) policies</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">Gateway /api/db dengan kebijakan per tabel, tolak secara default</p>
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Key Rotation</p>
@@ -707,11 +707,11 @@ const Security = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="font-semibold mb-1">Q: Apakah data saya aman dari Supabase/hosting provider?</p>
+                  <p className="font-semibold mb-1">Q: Apakah data saya aman dari Cloudflare/hosting provider?</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
-                    A: Staff hosting yang hanya melihat database akan melihat ciphertext.
-                    Namun, secara teori pihak dengan akses database + kode derivasi bisa merekonstruksi key.
-                    Kami jujur tentang limitasi ini.
+                    A: Ya, untuk judul dan isi catatan. Database hanya menyimpan ciphertext dan dua salinan kunci data (DEK) yang terbungkus:
+                    satu dengan passphrase enkripsi (PBKDF2-SHA256, 600.000 iterasi) dan satu dengan kunci pemulihan. Passphrase, kunci pemulihan, dan DEK tidak pernah dikirim ke server, jadi akses database ditambah kode sumber tidak cukup untuk membuka catatan.
+                    Tanpa passphrase dan kunci pemulihan, catatan tidak bisa dipulihkan oleh siapa pun, termasuk kami. Batasannya: pihak yang bisa mengubah kode aplikasi web yang dimuat browser Anda tetap bisa membaca passphrase atau catatan yang sedang terbuka.
                   </p>
                 </div>
                 <div>

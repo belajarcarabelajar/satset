@@ -17,9 +17,9 @@ vi.mock('react-router', async () => {
 });
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
@@ -40,14 +40,14 @@ vi.mock('@/services/ForumService', () => ({
   },
 }));
 
-// ─── Supabase ─────────────────────────────────────────────────────────────────
+// ─── API client ───────────────────────────────────────────────────────────────
 const mockRemoveChannel = vi.fn();
 const mockSubscribe = vi.fn();
 const mockOn = vi.fn();
 const mockChannel = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     channel: (...args: unknown[]) => mockChannel(...args),
     removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
   },
@@ -146,7 +146,7 @@ describe('ForumHome Page — TDD Test Suite', () => {
     vi.clearAllMocks();
 
     // Default: authenticated user with confirmed email
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-1', email: 'user@example.com', email_confirmed_at: '2024-01-01T00:00:00Z' },
     });
 
@@ -271,7 +271,7 @@ describe('ForumHome Page — TDD Test Suite', () => {
   });
 
   it('should navigate to /auth when unauthenticated user clicks Buat Thread Baru', async () => {
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
     mockGetCategories.mockResolvedValue([]);
     mockGetLatestThreads.mockResolvedValue([]);
 
@@ -283,7 +283,7 @@ describe('ForumHome Page — TDD Test Suite', () => {
   });
 
   it('should show toast when user has unconfirmed email and tries to create thread', async () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-1', email: 'unverified@example.com', email_confirmed_at: null },
     });
     renderForumHome();

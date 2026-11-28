@@ -6,7 +6,7 @@
  * @exports Index — Default page component containing the full note-taking workspace.
  * @see src/components/Sidebar.tsx for the note list sidebar.
  * @see src/components/NoteEditor.tsx for the note editor panel.
- * @see src/hooks/useSupabaseNotes.ts for note CRUD operations.
+ * @see src/hooks/useCloudNotes.ts for note CRUD operations.
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -14,9 +14,9 @@ import Sidebar from '@/components/Sidebar';
 import NoteEditor from '@/components/NoteEditor';
 import EmptyState from '@/components/EmptyState';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useNavigate, useSearchParams } from 'react-router';
-import { useSupabaseNotes } from "@/hooks/useSupabaseNotes";
+import { useCloudNotes } from "@/hooks/useCloudNotes";
 import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import OnboardingSurveyDialog from "@/components/OnboardingSurveyDialog";
 import { useTheme } from '@/contexts/ThemeContext';
@@ -63,7 +63,7 @@ const Index = () => {
     loadMoreNotes,
     loadAllNotes: _loadAllNotes,
     searchNotes,
-  } = useSupabaseNotes();
+  } = useCloudNotes();
 
   const isMobile = useIsMobile();
   const { isPro, isCreatorBypass } = useSubscription();
@@ -309,14 +309,14 @@ const Index = () => {
   }, [handleEmptyStateFileImport, handleEmptyStateImageText]);
 
 
-  const { user, session: _session, isLoading, signOut } = useSupabaseAuth();
+  const { user, session: _session, isLoading, signOut } = useAuth();
   const navigate = useNavigate();
 
   // Phase 4: Offline sync engine — runs silently in background (no visible UI)
   const { isSyncing, lastPullResult } = useOfflineSync(user?.id ?? null);
   useSyncToast(lastPullResult, isSyncing);
 
-  // Session security: token refresh via supabase implicitly
+  // Session security: token refresh via api implicitly
 
 
   // Logout and redirect to auth

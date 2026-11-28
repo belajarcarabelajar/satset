@@ -60,7 +60,7 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 #### 📱 **Integrasi Telegram** *(Opsional)*
 
 - **Telegram Bot** untuk mengirim catatan, gambar, dan file langsung ke inbox
-- **OCR otomatis** menggunakan OpenAI Vision API untuk ekstraksi teks dari gambar
+- **OCR otomatis** menggunakan Claude Haiku 5.5 (Anthropic) untuk ekstraksi teks dari gambar
 - Dukungan berbagai format file: `.txt`, `.md`, `.csv`, `.json`, `.pdf`, `.docx`, `.xlsx`, `.pptx`
 - Pairing mudah dengan kode verifikasi 6 karakter
 - Notifikasi real-time untuk catatan baru di inbox
@@ -127,7 +127,7 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - Drag-and-drop file upload (gambar, dokumen)
 - Input dari Telegram (text, foto, file)
 - Paste gambar langsung dari clipboard
-- **Audio Memos** dengan transkripsi otomatis (OpenAI Whisper)
+- **Audio Memos** dengan transkripsi otomatis (Whisper large-v3-turbo di Cloudflare Workers AI)
 
 #### 🔑 **Autentikasi Multi-Channel**
 
@@ -231,18 +231,16 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 ### **Integrasi & API**
 
 - **Telegram Bot API** - Messaging integration
-- **OpenAI API** (GPT-4o-mini Vision) - OCR untuk gambar
-- **OpenAI Whisper** - Audio transcription
-- **Google Gemini** - AI-powered title generation & label suggestions
+- **Anthropic Claude API** (Claude Haiku 5.5, `claude-haiku-5-5`) - OCR gambar, judul, label, ringkasan, dan asisten menulis (`server/ai/claude.ts`, `server/ai/ocr.ts`)
+- **Cloudflare Workers AI** (Whisper large-v3-turbo, `@cf/openai/whisper-large-v3-turbo`) - Transkripsi audio (`server/ai/whisper.ts`)
 - **Web Crypto API** - Enkripsi browser-native (AES-GCM, PBKDF2)
 
-> **ℹ️ Catatan Migrasi Backend**: Aplikasi ini pernah berjalan di Supabase
-> (PostgreSQL + Edge Functions). Runtime sekarang sepenuhnya di Cloudflare
-> (Pages + Functions + D1). Supabase SDK call shape
-> (`from('table').select(...)`, `auth.signInWithPassword(...)`, dll.)
-> dipertahankan melalui shim di `src/integrations/supabase/client.ts` yang
-> meneruskan request ke Pages Functions — jadi kode aplikasi tidak perlu
-> diubah, dan tidak ada panggilan runtime ke `@supabase/supabase-js`.
+> **Catatan Backend**: Runtime sepenuhnya di Cloudflare (Pages + Pages
+> Functions + D1). Kode aplikasi memanggil `api` dari `src/api/client.ts`
+> (`api.from('table').select(...)`, `api.auth.signInWithPassword(...)`, dll.),
+> yang meneruskan request ke Pages Functions (`/api/db`, `/api/auth/*`,
+> `/api/storage/*`, `/api/functions/*`). Tipe tabel dan respons ada di
+> `src/api/types.ts`.
 
 ### **Testing & Quality**
 
@@ -309,8 +307,8 @@ satset-notetaking/
 │   │       └── ForumThread.tsx    # Thread detail (replies, attachments)
 │   │
 │   ├── hooks/               # Custom React hooks
-│   │   ├── useSupabaseAuth.ts       # Authentication logic
-│   │   ├── useSupabaseNotes.ts      # Notes CRUD + caching
+│   │   ├── useAuth.ts               # Authentication logic
+│   │   ├── useCloudNotes.ts         # Notes CRUD + caching
 │   │   ├── useApiKeys.ts            # API key management
 │   │   ├── useEncryption.ts         # E2EE key management
 │   │   ├── useOnboarding.ts         # Onboarding survey logic
@@ -331,8 +329,9 @@ satset-notetaking/
 │   │   ├── labelGenerator.ts
 │   │   └── validation.ts
 │   │
-│   ├── integrations/        # External service integrations
-│   │   └── supabase/        # Supabase-API shim (proxies to Pages Functions)
+│   ├── api/                 # Klien API ke Pages Functions
+│   │   ├── client.ts        # `api`: query D1, auth, storage, functions
+│   │   └── types.ts         # Tipe tabel dan respons
 │
 ├── functions/               # Cloudflare Pages Functions
 │   ├── [[path]].ts          # SPA catch-all
@@ -384,7 +383,7 @@ Langkah rincinya:
 - **Bun** >= 1.x ([install Bun](https://bun.sh))
 - **Cloudflare Account** + `wrangler` (hanya untuk deploy; jalan lokal tidak butuh akun)
 - **Telegram Bot Token** (opsional, untuk integrasi Telegram)
-- **OpenAI API Key** (opsional, untuk OCR gambar & audio transcription)
+- **Anthropic API Key** (opsional, untuk OCR gambar dan fitur AI catatan; transkripsi audio memakai binding Workers AI `[ai]` di `wrangler.toml`)
 
 ### **1. Clone Repository**
 
@@ -414,8 +413,8 @@ JWT_SECRET=replace-with-a-long-random-string
 # Telegram (untuk Pages Function webhook)
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 
-# OpenAI (untuk OCR & Whisper)
-OPENAI_API_KEY=your_openai_api_key
+# Claude API (untuk OCR gambar dan fitur AI catatan)
+ANTHROPIC_API_KEY=your-anthropic-api-key
 ```
 
 > Contoh lengkapnya ada di `.env.example`. File `.env` hanya untuk deploy dan
@@ -713,7 +712,7 @@ Jangan laporkan kerentanan lewat issue publik. Pakai [GitHub private vulnerabili
 
    ```typescript
    import { Button } from '@/components/ui/button';
-   import { useSupabaseNotes } from '@/hooks/useSupabaseNotes';
+   import { useCloudNotes } from '@/hooks/useCloudNotes';
    ```
 
 2. **Type Safety:** Semua komponen sudah full TypeScript dengan zero `any` types
@@ -734,8 +733,8 @@ Dibangun dengan:
 - [Cloudflare D1](https://developers.cloudflare.com/d1) - Managed SQLite at the edge
 - [shadcn/ui](https://ui.shadcn.com) - Beautifully designed components
 - [Radix UI](https://www.radix-ui.com) - Accessible UI primitives
-- [OpenAI](https://openai.com) - GPT-4 Vision API & Whisper
-- [Google Gemini](https://deepmind.google/technologies/gemini/) - AI title & label generation
+- [Anthropic Claude](https://www.anthropic.com) - OCR gambar dan fitur AI catatan
+- [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) - Transkripsi audio dengan Whisper
 - [Obsidian](https://obsidian.md) - Knowledge base platform
 - [Dexie.js](https://dexie.org) - IndexedDB wrapper for offline support
 - [Workbox](https://developer.chrome.com/docs/workbox/) - Service worker tooling

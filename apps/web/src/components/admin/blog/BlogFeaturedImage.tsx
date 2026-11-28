@@ -10,7 +10,7 @@
  * - `BlogFeaturedImage` — controlled file-upload field with preview and clear button
  *
  * Related modules:
- * - `@/integrations/supabase/client` — storage upload
+ * - `@/api/client` — storage upload
  * - `browser-image-compression` — client-side compression before upload
  * - `BlogWysiwygEditor` / admin blog post form — parent consumers
  */
@@ -19,7 +19,7 @@ import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { X, Upload, Loader2, RefreshCw, Link } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toMediaUrl } from '@/lib/storageUrl';
 import { useToast } from '@/hooks/use-toast';
 import imageCompression from 'browser-image-compression';
@@ -39,7 +39,7 @@ interface BlogFeaturedImageProps {
  * Workflow:
  * 1. User selects an image file via the hidden file input.
  * 2. The file is compressed with `browser-image-compression` (max 1 MB, max 1920 px).
- * 3. The compressed file is uploaded to the `blog-images` Supabase Storage bucket
+ * 3. The compressed file is uploaded to the `blog-images` bucket (`/api/storage`)
  *    under the `covers/` prefix with a timestamp-based unique filename.
  * 4. The resulting public URL is passed to `onChange`.
  *
@@ -81,12 +81,12 @@ export function BlogFeaturedImage({ value, onChange }: BlogFeaturedImageProps) {
             // Nginx static alias serves them correctly.
             const filePath = `covers/${fileName}`;
 
-            // Convert to ArrayBuffer so the Supabase client sends raw binary
+            // Convert to ArrayBuffer so the api client sends raw binary
             // (Content-Type: image/*) instead of multipart/form-data, which
             // the upload proxy can handle directly via express.raw().
             const arrayBuffer = await fileToUpload.arrayBuffer();
 
-            const { error } = await supabase.storage
+            const { error } = await api.storage
                 .from('blog-images')
                 .upload(filePath, arrayBuffer, {
                     contentType: fileToUpload.type || 'image/png',
@@ -95,7 +95,7 @@ export function BlogFeaturedImage({ value, onChange }: BlogFeaturedImageProps) {
 
             if (error) throw error;
 
-            const { data: { publicUrl } } = supabase.storage
+            const { data: { publicUrl } } = api.storage
                 .from('blog-images')
                 .getPublicUrl(filePath);
 

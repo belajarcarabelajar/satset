@@ -28,9 +28,9 @@ import {
   PinOff,
   AlertCircle,
 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { forumApi } from '@/api/forumApi';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { formatRelativeTime } from '@/lib/utils';
 import ForumCategoryBadge from '@/components/forum/ForumCategoryBadge';
@@ -94,7 +94,7 @@ interface UserProfile {
 const ForumThread = () => {
   const { threadId } = useParams<{ threadId: string }>();
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const [thread, setThread] = useState<ForumThread | null>(null);
@@ -104,7 +104,7 @@ const ForumThread = () => {
   const [threadNotFound, setThreadNotFound] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
   // A response for a thread the user already navigated away from must not overwrite the current one.
   const currentThreadIdRef = useRef(threadId);
   currentThreadIdRef.current = threadId;
@@ -130,7 +130,7 @@ const ForumThread = () => {
 
     setLoading(true);
     try {
-      const { data: threadData, error: threadError } = await supabase
+      const { data: threadData, error: threadError } = await api
         .from('forum_threads')
         .select(`
           *,
@@ -150,7 +150,7 @@ const ForumThread = () => {
       }
       setThread(threadData as ForumThread);
 
-      const { data: repliesData, error: repliesError } = await supabase
+      const { data: repliesData, error: repliesError } = await api
         .from('forum_replies')
         .select('*, profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)')
         .eq('thread_id', threadId)
@@ -190,7 +190,7 @@ const ForumThread = () => {
     }
 
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('profiles')
         .select('forum_role, display_name, avatar_url')
         .eq('id', user.id)
@@ -214,7 +214,7 @@ const ForumThread = () => {
   useEffect(() => {
     if (!threadId) return;
 
-    const channel = supabase
+    const channel = api
       .channel(`thread-${threadId}`)
       .on(
         'postgres_changes',
@@ -225,7 +225,7 @@ const ForumThread = () => {
           filter: `thread_id=eq.${threadId}`,
         },
         async (payload) => {
-          const { data: newReply } = await supabase
+          const { data: newReply } = await api
             .from('forum_replies')
             .select('*, profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)')
             .eq('id', payload.new.id)
@@ -242,7 +242,7 @@ const ForumThread = () => {
 
     return () => {
       if (realtimeChannelRef.current) {
-        supabase.removeChannel(realtimeChannelRef.current);
+        api.removeChannel(realtimeChannelRef.current);
         realtimeChannelRef.current = null;
       }
     };
@@ -277,7 +277,7 @@ const ForumThread = () => {
   // Handle reply edit
   const handleReplyEdit = async (replyId: string, newContent: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('forum_replies')
         .update({ content: newContent })
         .eq('id', replyId);
@@ -312,7 +312,7 @@ const ForumThread = () => {
   // Handle reply delete
   const handleReplyDelete = async (replyId: string) => {
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('forum_replies')
         .delete()
         .eq('id', replyId);
@@ -343,7 +343,7 @@ const ForumThread = () => {
     if (!thread || !threadId || thread.id !== threadId) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('forum_threads')
         .update({ is_pinned: !thread.is_pinned })
         .eq('id', threadId);
@@ -374,7 +374,7 @@ const ForumThread = () => {
     if (!thread || !threadId || thread.id !== threadId) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('forum_threads')
         .update({ is_locked: !thread.is_locked })
         .eq('id', threadId);
@@ -406,7 +406,7 @@ const ForumThread = () => {
 
     setIsDeleting(true);
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('forum_threads')
         .delete()
         .eq('id', threadId);

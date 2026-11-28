@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@/api/types';
 
 // IndexedDB is a system boundary and jsdom has none: an in-memory stand-in lets the
 // test read what the app stored locally (notes table and sync queue).

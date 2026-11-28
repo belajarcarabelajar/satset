@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { usePlanStatus } from "@/hooks/usePlanStatus";
 import { useCreemAdmin } from "@/hooks/useCreemAdmin";
 import { AdminOverviewTab } from "@/components/admin/tabs/AdminOverviewTab";
@@ -49,7 +49,7 @@ type Tab = "overview" | "subscriptions" | "customers" | "transactions" | "produc
  * @returns The AdminBilling page UI.
  */
 export default function AdminBilling() {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const planStatus = usePlanStatus();
   const { isLoading } = useCreemAdmin();
 

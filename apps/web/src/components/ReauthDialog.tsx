@@ -2,14 +2,14 @@
  * @file ReauthDialog.tsx
  * @description Re-authentication dialog that requires the user to confirm their
  * password before performing a sensitive action (e.g. changing email, deleting
- * account).  Calls `supabase.auth.signInWithPassword` to verify the credential
+ * account).  Calls `api.auth.signInWithPassword` to verify the credential
  * without invalidating the existing session.
  *
  * Key exports:
  * - `ReauthDialog` — modal dialog with password input and confirm/cancel buttons
  *
  * Related modules:
- * - `@/integrations/supabase/client` — Supabase client for re-authentication
+ * - `@/api/client` — D1 / Pages Functions client for re-authentication
  * - `Profile.tsx` — primary consumer for account-deletion and email-change flows
  */
 
@@ -27,7 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Lock } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toast } from 'sonner';
 
 /** Props for {@link ReauthDialog}. */
@@ -36,7 +36,7 @@ interface ReauthDialogProps {
     open: boolean;
     /** Called when the dialog should open or close. */
     onOpenChange: (open: boolean) => void;
-    /** The authenticated user's email, used to re-authenticate with Supabase. */
+    /** The authenticated user's email, used to re-authenticate through `api.auth`. */
     userEmail: string;
     /** Short label for the action being confirmed (shown in the description). */
     actionLabel: string;
@@ -49,7 +49,7 @@ interface ReauthDialogProps {
 /**
  * Password-confirmation dialog for sensitive account operations.
  *
- * Verifies the user's current password via `supabase.auth.signInWithPassword`
+ * Verifies the user's current password via `api.auth.signInWithPassword`
  * without logging them out.  On success, calls `onSuccess` so the parent can
  * proceed with the protected action.
  *
@@ -84,7 +84,7 @@ export function ReauthDialog({
         setError(null);
 
         try {
-            const { error: signInError } = await supabase.auth.signInWithPassword({
+            const { error: signInError } = await api.auth.signInWithPassword({
                 email: userEmail,
                 password: password,
                 options: { captchaToken: captchaToken ?? undefined },

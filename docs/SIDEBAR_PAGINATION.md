@@ -20,7 +20,7 @@ API Layer (notesApi) → Fetcher Hook (useNotesFetcher) → Sidebar Component �
 getNotesPaginated(userId: string, offset: number, limit: number)
 ```
 
-- Menggunakan Supabase `.range(offset, offset + limit - 1)` untuk offset-based pagination.
+- Menggunakan `.range(offset, offset + limit - 1)` dari `api` (`src/api/client.ts`) untuk offset-based pagination ke D1.
 - Ordering: pinned notes terlebih dahulu (`pinned DESC`), kemudian berdasarkan timestamp terbaru (`timestamp DESC`).
 - Mengembalikan maksimal `limit` notes per request.
 
@@ -339,7 +339,7 @@ User ketik di search bar
 
 | Aspek | Implementasi |
 |---|---|
-| **Strategi paginasi** | Offset-based (`offset`, `limit`) via Supabase `.range()` |
+| **Strategi paginasi** | Offset-based (`offset`, `limit`) via `api` `.range()` ke D1 |
 | **Virtual scrolling** | `@tanstack/react-virtual` (estimateSize 140px, overscan 5) |
 | **Infinite scroll trigger** | IntersectionObserver (rootMargin 100px, threshold 0.1) |
 | **Batch size** | Fixed 10 notes per fetch |

@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/api/client";
 
 /**
  * Hook for admin-only Creem operations.
@@ -14,7 +14,7 @@ export function useCreemAdmin() {
       setIsLoading(true);
       setError(null);
       try {
-        const { data, error: fnError } = await supabase.functions.invoke(
+        const { data, error: fnError } = await api.functions.invoke(
           "creem-admin",
           { body: { action, ...params } }
         );

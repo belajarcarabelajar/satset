@@ -22,7 +22,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Mock useSupabaseAuth hook
+// Mock useAuth hook
 const mockUser = {
   id: 'user-123',
   email: 'test@satset.com',
@@ -31,13 +31,13 @@ const mockUser = {
     avatar_url: 'https://example.com/avatar.png',
   },
 };
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: mockUser,
   }),
 }));
 
-// Mock Supabase client query chains
+// Mock api client query chains
 const mockMaybeSingle = vi.fn();
 const mockLimit = vi.fn();
 const mockOrder = vi.fn();
@@ -81,8 +81,8 @@ const mockChannel = vi.fn((_name: string) => {
   return chan;
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: (table: string) => mockFrom(table),
     channel: (name: string) => mockChannel(name),
     removeChannel: (chan: unknown) => mockRemoveChannel(chan),
@@ -162,7 +162,7 @@ describe('Stats Page - Comprehensive Functional, Analytics, Realtime & SEO Helme
     resolveDb({ data: null, error: null });
   });
 
-  it('should load user stats and frequency trends from Supabase and render metrics correctly', async () => {
+  it('should load user stats and frequency trends from the API and render metrics correctly', async () => {
     renderStats();
 
     // 1. Authoritative totals (user_stats table)

@@ -1,9 +1,9 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach, beforeAll, afterAll } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { BrowserRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
-import React from 'react';
+import Status from '../Status';
 
 // Extend Vitest's expect with jest-dom matchers
 expect.extend(matchers);
@@ -21,33 +21,28 @@ vi.mock('react-router', async () => {
   };
 });
 
+const healthResponse = (status: number, body: unknown) =>
+  Promise.resolve(
+    new Response(JSON.stringify(body), {
+      status,
+      headers: { 'Content-Type': 'application/json' },
+    }),
+  );
+
+const healthyFetch = () => vi.fn().mockImplementation(() => healthResponse(200, { ok: true }));
+
 describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
-  let StatusComponent: React.ComponentType;
-
-  beforeAll(async () => {
-    // Stub environment variables before importing
-    vi.stubEnv('VITE_SUPABASE_URL', 'https://mock-supabase-url.supabase.co');
-    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'mock-anon-key-123');
-
-    // Dynamically import to ensure environment variables are evaluated correctly
-    const module = await import('../Status');
-    StatusComponent = module.default;
-  });
-
   beforeEach(() => {
     vi.clearAllMocks();
     vi.restoreAllMocks();
   });
 
-  afterAll(() => {
-    vi.unstubAllEnvs();
-  });
 
   const renderStatus = () => {
     return render(
       <HelmetProvider>
         <BrowserRouter>
-          <StatusComponent />
+          <Status />
         </BrowserRouter>
       </HelmetProvider>
     );
@@ -72,13 +67,13 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
     // Check initial service indicators list
     expect(screen.getByText('Web Application')).toBeInTheDocument();
     expect(screen.getByText('Database & API')).toBeInTheDocument();
-    expect(screen.getAllByText('Authentication')).toHaveLength(2);
-    expect(screen.getAllByText('Checking…')).toHaveLength(3);
+    expect(screen.getByText('Cloudflare D1 + Pages Functions')).toBeInTheDocument();
+    expect(screen.getAllByText('Checking…')).toHaveLength(2);
 
     // Verify infrastructure details
     expect(screen.getByRole('heading', { name: /Infrastruktur/i })).toBeInTheDocument();
     expect(screen.getByText('Vite + React + TypeScript + Tailwind CSS')).toBeInTheDocument();
-    expect(screen.getByText('Supabase (PostgreSQL)')).toBeInTheDocument();
+    expect(screen.getByText('Cloudflare D1 (SQLite)')).toBeInTheDocument();
     expect(screen.getByText('Anthropic Claude API')).toBeInTheDocument();
 
     // Verify Disclaimer and Notes
@@ -97,11 +92,7 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
 
   it('should navigate back when the back button in the header is clicked', async () => {
     // Mock standard successful fetch
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -120,11 +111,7 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
   });
 
   it('should successfully query and report operational services when fetch requests succeed', async () => {
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -134,11 +121,14 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
       expect(screen.getByText('Semua Layanan Beroperasi Normal')).toBeInTheDocument();
     });
 
+    // Only the app's own health endpoint is probed
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(mockFetch.mock.calls[0][0]).toBe('/api/health');
+
     // Check badges
-    expect(screen.getAllByText('Operational')).toHaveLength(3);
+    expect(screen.getAllByText('Operational')).toHaveLength(2);
 
     // Check details
-    expect(screen.getByText(/Merespons dalam \d+ms \(HTTP 200\)\./i)).toBeInTheDocument();
     expect(screen.getByText(/Merespons dalam \d+ms\./i)).toBeInTheDocument();
     expect(screen.getByText('Halaman berhasil dimuat — frontend berfungsi.')).toBeInTheDocument();
   });
@@ -150,13 +140,12 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
     renderStatus();
 
     await waitFor(() => {
-      expect(screen.getByText('1/3 Layanan Operational')).toBeInTheDocument();
+      expect(screen.getByText('1/2 Layanan Operational')).toBeInTheDocument();
     });
 
-    // Web App is operational (frontend), DB and Auth are down
-    expect(screen.getAllByText('Down')).toHaveLength(2);
-    expect(screen.getByText('Tidak dapat terhubung ke Supabase REST API.')).toBeInTheDocument();
-    expect(screen.getByText('Tidak dapat terhubung ke Supabase Auth.')).toBeInTheDocument();
+    // Web App is operational (frontend), Database & API is down
+    expect(screen.getAllByText('Down')).toHaveLength(1);
+    expect(screen.getByText('Tidak dapat terhubung ke server Satset.')).toBeInTheDocument();
   });
 
   it('should handle timeout errors correctly during health check queries', async () => {
@@ -169,49 +158,41 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
     renderStatus();
 
     await waitFor(() => {
-      expect(screen.getByText('1/3 Layanan Operational')).toBeInTheDocument();
+      expect(screen.getByText('1/2 Layanan Operational')).toBeInTheDocument();
     });
 
-    expect(screen.getAllByText('Down')).toHaveLength(2);
-    expect(screen.getAllByText('Timeout setelah 10 detik.')).toHaveLength(2);
+    expect(screen.getAllByText('Down')).toHaveLength(1);
+    expect(screen.getAllByText('Timeout setelah 10 detik.')).toHaveLength(1);
   });
 
-  it('should handle degraded service response for authentication', async () => {
-    const mockFetch = vi.fn().mockImplementation((url: string) => {
-      if (url.includes('/rest/v1/')) {
-        return Promise.resolve({
-          status: 200,
-          ok: true,
-          headers: new Headers(),
-        } as Response);
-      }
-      if (url.includes('/auth/v1/settings')) {
-        return Promise.resolve({
-          status: 500,
-          ok: false,
-          headers: new Headers(),
-        } as Response);
-      }
-      return Promise.reject(new Error('Unknown'));
-    });
-    vi.stubGlobal('fetch', mockFetch);
+  it('reports Database & API down when /api/health answers 503 {ok: false}', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => healthResponse(503, { ok: false })));
 
     renderStatus();
 
     await waitFor(() => {
-      expect(screen.getByText('2/3 Layanan Operational')).toBeInTheDocument();
+      expect(screen.getByText('1/2 Layanan Operational')).toBeInTheDocument();
     });
 
-    expect(screen.getByText('Degraded')).toBeInTheDocument();
-    expect(screen.getByText('HTTP 500 — layanan mungkin terganggu.')).toBeInTheDocument();
+    expect(screen.getAllByText('Down')).toHaveLength(1);
+    expect(screen.getByText('Database tidak merespons (HTTP 503).')).toBeInTheDocument();
+  });
+
+  it('reports Database & API down when /api/health answers 200 without ok true', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(() => healthResponse(200, { ok: false })));
+
+    renderStatus();
+
+    await waitFor(() => {
+      expect(screen.getByText('1/2 Layanan Operational')).toBeInTheDocument();
+    });
+
+    expect(screen.getAllByText('Down')).toHaveLength(1);
+    expect(screen.getByText('Database tidak merespons (HTTP 200).')).toBeInTheDocument();
   });
 
   it('should trigger health checks on click of refresh button', async () => {
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -229,16 +210,12 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
     fireEvent.click(refreshButton);
 
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(2); // DB API and Auth probed again
+      expect(mockFetch).toHaveBeenCalledTimes(1); // /api/health probed again
     });
   });
 
   it('should display the current version card and support link navigation to changelog', async () => {
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -262,11 +239,7 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
   });
 
   it('should verify troubleshooting and bottom CTA buttons work accurately', async () => {
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -296,11 +269,7 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
   });
 
   it('should inject WebPage JSON-LD schema, canonical, and index robots tags into Helmet', async () => {
-    const mockFetch = vi.fn().mockImplementation(() => Promise.resolve({
-      status: 200,
-      ok: true,
-      headers: new Headers(),
-    } as Response));
+    const mockFetch = healthyFetch();
     vi.stubGlobal('fetch', mockFetch);
 
     renderStatus();
@@ -338,42 +307,5 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
       expect(schemaData.author['@type']).toBe('Person');
       expect(schemaData.author.name).toBe('Iwan Kurniawan');
     });
-  });
-});
-
-describe('Status Page - Missing Environment Variables', () => {
-  let StatusMissingEnv: React.ComponentType;
-
-  beforeAll(async () => {
-    // Reset module registry and stub environment variables to empty
-    vi.resetModules();
-    vi.stubEnv('VITE_SUPABASE_URL', '');
-    vi.stubEnv('VITE_SUPABASE_ANON_KEY', '');
-
-    // Dynamically load to capture empty env vars
-    const module = await import('../Status');
-    StatusMissingEnv = module.default;
-  });
-
-  afterAll(() => {
-    vi.unstubAllEnvs();
-  });
-
-  it('should render degraded state when environment variables are missing', async () => {
-    render(
-      <HelmetProvider>
-        <BrowserRouter>
-          <StatusMissingEnv />
-        </BrowserRouter>
-      </HelmetProvider>
-    );
-
-    // Wait for the checks to resolve to degraded state due to missing env variables
-    await waitFor(() => {
-      expect(screen.getByText('1/3 Layanan Operational')).toBeInTheDocument();
-    });
-
-    expect(screen.getAllByText('Degraded')).toHaveLength(2);
-    expect(screen.getAllByText('Variabel environment Supabase belum dikonfigurasi.')).toHaveLength(2);
   });
 });

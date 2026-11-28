@@ -1,11 +1,11 @@
 /**
  * @file realtimeUtils.ts
- * @description Shared Supabase Realtime channel utilities.
+ * @description Shared realtime channel utilities built on `api.channel`.
  * Reduces boilerplate for common postgres_changes subscription patterns.
  */
 
-import { supabase } from '@/integrations/supabase/client';
-import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@supabase/supabase-js';
+import { api } from '@/api/client';
+import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@/api/types';
 
 export interface RealtimeEventHandlers<T = unknown> {
     onInsert?: (row: T) => void;
@@ -14,7 +14,7 @@ export interface RealtimeEventHandlers<T = unknown> {
 }
 
 export interface CreateUserChannelOptions {
-    /** Supabase user ID to scope the subscription */
+    /** User ID to scope the subscription */
     userId: string;
     /** Channel name prefix (will be suffixed with userId) */
     channelName: string;
@@ -25,7 +25,7 @@ export interface CreateUserChannelOptions {
 }
 
 /**
- * Creates a Supabase Realtime channel scoped to a specific user.
+ * Creates an `api.channel` realtime channel scoped to a specific user.
  * Handles subscribe/unsubscribe lifecycle automatically.
  *
  * Usage:
@@ -52,7 +52,7 @@ export function createUserRealtimeChannel({
     const filter = `user_id=eq.${userId}`;
     const fullChannelName = `${channelName}-${userId}`;
 
-    const channel = supabase
+    const channel = api
         .channel(fullChannelName)
         .on(
             'postgres_changes',

@@ -4,7 +4,7 @@
  * @route /app/subscription/success
  * @access Protected — reached after a successful Creem checkout redirect.
  * @exports SubscriptionSuccess — Default page component shown after a successful subscription purchase.
- * @see supabase/functions/creem-webhook/ for the webhook that activates the subscription.
+ * @see api/functions/creem-webhook/ for the webhook that activates the subscription.
  * @see Billing.tsx for the main subscription management page.
  */
 import { useEffect } from "react";

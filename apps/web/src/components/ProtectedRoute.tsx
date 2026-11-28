@@ -1,6 +1,6 @@
 /**
  * @file ProtectedRoute.tsx
- * @description Route-level authentication guard.  Checks the active Supabase
+ * @description Route-level authentication guard.  Checks the active `api.auth`
  * session and redirects unauthenticated users to `/auth`, preserving the
  * originally requested path in router state so they can be redirected back
  * after a successful login.
@@ -9,12 +9,12 @@
  * - `ProtectedRoute` (default) — wraps any route that requires authentication
  *
  * Related modules:
- * - `@/integrations/supabase/client` — Supabase client for session checks
+ * - `@/api/client` — D1 / Pages Functions client for session checks
  * - `src/App.tsx` — where protected routes are declared
  */
 
 import { Navigate, useLocation } from "react-router";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 
 /** Props for {@link ProtectedRoute}. */
 interface ProtectedRouteProps {
@@ -24,11 +24,11 @@ interface ProtectedRouteProps {
 
 /**
  * Auth guard component for protected routes.
- * Checks Supabase session and redirects unauthenticated users to /auth.
+ * Checks the `api.auth` session and redirects unauthenticated users to /auth.
  * Preserves the intended destination so users can be redirected back after login.
  */
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { user, isLoading } = useSupabaseAuth();
+  const { user, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {

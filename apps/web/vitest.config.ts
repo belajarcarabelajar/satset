@@ -33,7 +33,7 @@ export default defineConfig({
         'src/lib/guideContent.ts',
         'src/lib/appVersion.ts',
         'src/lib/offlineCleanup.ts',
-        // Integration-heavy — depend on Supabase / IndexedDB
+        // Integration-heavy: depend on the API client / IndexedDB
         'src/lib/syncManager.ts',
         'src/lib/sessionGuard.ts',
         'src/lib/pwaNotesQueue.ts',

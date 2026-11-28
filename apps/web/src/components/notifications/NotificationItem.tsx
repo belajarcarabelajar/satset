@@ -15,7 +15,7 @@ import { formatRelativeTime, cn } from '@/lib/utils';
 
 /** Props for the {@link NotificationItem} component. */
 interface NotificationItemProps {
-  /** The notification data from Supabase (via {@link useNotifications}). */
+  /** The notification data from the API (via {@link useNotifications}). */
   notification: Notification;
   /** Called with the notification `id` to mark it as read. */
   onMarkAsRead: (id: string) => Promise<void>;

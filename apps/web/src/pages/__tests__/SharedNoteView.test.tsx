@@ -35,11 +35,11 @@ vi.mock('@/utils/sharedNoteCrypto', () => ({
   importKeyFromHex: (hex: string) => mockImportKeyFromHex(hex),
 }));
 
-// Mock supabase client
+// Mock api client
 const mockGetUser = vi.fn();
 const mockRpc = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     auth: {
       getUser: () => mockGetUser(),
     },

@@ -19,7 +19,7 @@ import AttachmentUploader, { type Attachment } from '@/components/forum/Attachme
 interface ReplyEditorProps {
   /** ID of the thread being replied to (passed through for context). */
   threadId: string;
-  /** Supabase user ID of the current user; forwarded to `AttachmentUploader`. */
+  /** User ID of the current user; forwarded to `AttachmentUploader`. */
   userId: string;
   /** URL of the current user's avatar image. */
   userAvatarUrl: string | null;

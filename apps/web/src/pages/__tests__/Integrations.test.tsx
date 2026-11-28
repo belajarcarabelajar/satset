@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Integrations from '../Integrations';
 import { MemoryRouter } from 'react-router';
-import * as authHook from '@/hooks/useSupabaseAuth';
+import * as authHook from '@/hooks/useAuth';
 import * as subscriptionHook from '@/hooks/useSubscription';
 import * as telegramHook from '@/hooks/useTelegramIntegration';
 import * as apiKeysHook from '@/hooks/useApiKeys';
@@ -17,8 +17,8 @@ expect.extend(matchers);
 vi.setConfig({ testTimeout: 60000 });
 
 // Mock the react hooks
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
 vi.mock('@/hooks/useSubscription', () => ({
@@ -53,10 +53,10 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Mock Supabase client
+// Mock the api client
 const mockFunctionsInvoke = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     functions: {
       invoke: (...args: unknown[]) => mockFunctionsInvoke(...args),
     },
@@ -125,12 +125,12 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     vi.clearAllMocks();
     
     // Default hook behaviors
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue(defaultAuthValue as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    vi.mocked(authHook.useAuth).mockReturnValue(defaultAuthValue as unknown as ReturnType<typeof authHook.useAuth>);
     vi.mocked(subscriptionHook.useSubscription).mockReturnValue(defaultSubscriptionValue as unknown as ReturnType<typeof subscriptionHook.useSubscription>);
     vi.mocked(telegramHook.useTelegramIntegration).mockReturnValue(defaultTelegramValue as unknown as ReturnType<typeof telegramHook.useTelegramIntegration>);
     vi.mocked(apiKeysHook.useApiKeys).mockReturnValue(defaultApiKeysValue as unknown as ReturnType<typeof apiKeysHook.useApiKeys>);
     
-    // Default Supabase edge function checks (non-admin)
+    // Default Pages Function checks (non-admin)
     mockFunctionsInvoke.mockResolvedValue({ data: { success: true, is_admin: false }, error: null });
   });
  
@@ -162,10 +162,10 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
 
   // 1. Test unauthenticated redirect
   it('should redirect unauthenticated users back to /auth', () => {
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: null,
       isLoading: false,
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     renderComponent();
     expect(mockNavigate).toHaveBeenCalledWith('/auth');

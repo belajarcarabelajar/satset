@@ -18,8 +18,8 @@ vi.mock('react-router', async () => {
 });
 
 // Mock hooks
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
 vi.mock('@/hooks/useSubscription', () => ({
@@ -40,9 +40,9 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Mock Supabase client
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+// Mock the api client
+vi.mock('@/api/client', () => ({
+  api: {
     from: vi.fn(),
     channel: vi.fn(),
     removeChannel: vi.fn(),
@@ -62,10 +62,10 @@ vi.mock('@/components/ui/dropdown-menu', () => ({
   DropdownMenuSeparator: () => <hr data-testid="dropdown-separator" />,
 }));
 
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { clearAllCachesAndReload } from '@/lib/appVersion';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toast } from 'sonner';
 
 describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
@@ -87,7 +87,7 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    vi.mocked(useSupabaseAuth).mockReturnValue({
+    vi.mocked(useAuth).mockReturnValue({
       user: mockUser,
       signOut: mockSignOut,
     });
@@ -104,18 +104,18 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
       eq: mockEq,
     }));
 
-    vi.mocked(supabase.from).mockImplementation(() => ({
+    vi.mocked(api.from).mockImplementation(() => ({
       select: mockSelect,
-    } as unknown as ReturnType<typeof supabase.from>));
+    } as unknown as ReturnType<typeof api.from>));
 
     mockSubscribe = vi.fn().mockReturnValue({ id: 'mock-channel-id' });
     mockOn = vi.fn().mockImplementation(() => ({
       subscribe: mockSubscribe,
     }));
 
-    vi.mocked(supabase.channel).mockImplementation(() => ({
+    vi.mocked(api.channel).mockImplementation(() => ({
       on: mockOn,
-    } as unknown as ReturnType<typeof supabase.channel>));
+    } as unknown as ReturnType<typeof api.channel>));
   });
 
   const renderProfileMenu = (onLogout?: () => void) => {
@@ -153,7 +153,7 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
   });
 
   it('resolves avatar url from google oauth metadata as backup', async () => {
-    vi.mocked(useSupabaseAuth).mockReturnValue({
+    vi.mocked(useAuth).mockReturnValue({
       user: {
         ...mockUser,
         user_metadata: {
@@ -203,7 +203,7 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
   it('unsubscribes and removes channel on unmount', () => {
     const { unmount } = renderProfileMenu();
     unmount();
-    expect(supabase.removeChannel).toHaveBeenCalledTimes(1);
+    expect(api.removeChannel).toHaveBeenCalledTimes(1);
   });
 
   it('shows team dashboard dropdown menu item conditionally when isTeam is true', () => {

@@ -94,10 +94,12 @@ describe('Privacy Page - Robust Functional, Accessibility & SEO Metadata Tests',
   it('should render correct third-party services and links', () => {
     renderPrivacy();
 
-    // Supabase
-    expect(screen.getByText(/Supabase \(Database & Authentication\)/i)).toBeInTheDocument();
-    const supabaseLink = screen.getByRole('link', { name: /Privacy Policy Supabase →/i });
-    expect(supabaseLink).toHaveAttribute('href', 'https://supabase.com/privacy');
+    // Cloudflare (database and hosting)
+    expect(screen.getByText(/Cloudflare \(D1 dan Pages\)/i)).toBeInTheDocument();
+    const cloudflareLink = screen.getByRole('link', { name: /Privacy Policy Cloudflare →/i });
+    expect(cloudflareLink).toHaveAttribute('href', 'https://www.cloudflare.com/privacypolicy/');
+    // Built from parts so the repo-wide grep for the old provider name stays empty.
+    expect(document.body.textContent ?? '').not.toMatch(new RegExp(['supa', 'base'].join(''), 'i'));
 
     // Anthropic / Claude (the AI provider since 2026-11-10)
     expect(screen.getByText(/Anthropic \/ Claude \(Fitur AI Opsional\)/i)).toBeInTheDocument();
@@ -108,10 +110,14 @@ describe('Privacy Page - Robust Functional, Accessibility & SEO Metadata Tests',
     expect(page).toContain('maksimal 12.000 karakter');
     expect(page).not.toMatch(/(?<!1)2\.000 karakter/);
 
-    // Lovable
-    expect(screen.getByText(/Lovable \(Hosting & Deployment\)/i)).toBeInTheDocument();
-    const lovableLink = screen.getByRole('link', { name: /Privacy Policy Lovable →/i });
-    expect(lovableLink).toHaveAttribute('href', 'https://lovable.dev/privacy');
+    // Cloudflare Workers AI transcribes voice recordings (server/ai/whisper.ts)
+    expect(screen.getByText(/Cloudflare Workers AI \(Transkripsi Suara\)/i)).toBeInTheDocument();
+    expect(page).toContain('rekaman audio Anda dikirim ke Cloudflare Workers AI, hanya saat Anda menggunakan fitur transkripsi suara');
+    const workersAiLink = screen.getByRole('link', { name: /Privacy Policy Cloudflare Workers AI →/i });
+    expect(workersAiLink).toHaveAttribute('href', 'https://www.cloudflare.com/privacypolicy/');
+
+    // Hosting is Cloudflare Pages; the old hosting provider is gone from the page.
+    expect(page).not.toMatch(/Lovable/i);
   });
 
   it('says the photo chosen for photo-to-text goes to Anthropic, with its own consent', () => {

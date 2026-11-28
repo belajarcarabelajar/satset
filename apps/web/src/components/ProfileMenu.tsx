@@ -9,16 +9,16 @@
  * - `ProfileMenu` (default) — avatar button + dropdown menu
  *
  * Related modules:
- * - `@/hooks/useSupabaseAuth` — current user and `signOut`
+ * - `@/hooks/useAuth` — current user and `signOut`
  * - `@/hooks/useSubscription` — `isTeam` flag for conditional Team Dashboard link
  * - `@/lib/appVersion` — `clearAllCachesAndReload` for force-update
  */
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,14 +66,14 @@ interface ProfileMenuProps {
  * 3. `picture` field from Google OAuth
  * 4. Initials fallback (first character of display name)
  *
- * Real-time avatar updates are received via a Supabase Postgres channel
- * (`profile-avatar-toolbar`) so changes made in other tabs are immediately
- * reflected without a page reload.
+ * The component subscribes to an `api.channel` (`profile-avatar-toolbar`) for
+ * avatar changes made in other tabs. On the D1 client that channel is a no-op
+ * stub, so no live updates arrive today.
  *
  * @param props - See {@link ProfileMenuProps}.
  */
 const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
-  const { user, signOut } = useSupabaseAuth();
+  const { user, signOut } = useAuth();
   const { isTeam } = useSubscription();
   const navigate = useNavigate();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -107,7 +107,7 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
     // Initial fetch
     const fetchAvatar = async () => {
       try {
-        const { data } = await supabase
+        const { data } = await api
           .from('profiles')
           .select('avatar_url')
           .eq('id', user.id)
@@ -122,7 +122,7 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
 
     // Real-time subscription: reflects avatar changes made in other tabs or
     // devices instantly. The channel is cleaned up on unmount via removeChannel.
-    const channel = supabase
+    const channel = api
       .channel('profile-avatar-toolbar')
       .on(
         'postgres_changes',
@@ -139,7 +139,7 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
       .subscribe();
 
     return () => {
-      supabase.removeChannel(channel);
+      api.removeChannel(channel);
     };
   }, [user]);
 

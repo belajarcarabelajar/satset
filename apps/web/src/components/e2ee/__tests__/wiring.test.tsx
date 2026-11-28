@@ -4,10 +4,10 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 import { MemoryRouter } from 'react-router';
 import { Toaster } from 'sonner';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '@/api/types';
 import { E2eeGate } from '../E2eeGate';
 import { useE2ee } from '@/hooks/useE2ee';
-import { useSupabaseNotes } from '@/hooks/useSupabaseNotes';
+import { useCloudNotes } from '@/hooks/useCloudNotes';
 import { useEncryption } from '@/hooks/useEncryption';
 import type { Note } from '@/hooks/useNotes';
 import type { Notification } from '@/hooks/useNotifications';
@@ -139,7 +139,7 @@ afterEach(() => {
 });
 
 const NoteList = () => {
-  const { notes } = useSupabaseNotes();
+  const { notes } = useCloudNotes();
   return (
     <ul>
       {notes.map((n) => (

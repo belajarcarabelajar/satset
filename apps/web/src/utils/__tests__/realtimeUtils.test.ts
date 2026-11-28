@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { mockOn, mockSubscribe, mockSupabaseChannel, mockChannel } = vi.hoisted(() => {
+const { mockOn, mockSubscribe, mockApiChannel, mockChannel } = vi.hoisted(() => {
   const mockOnFn = vi.fn();
   const mockSubscribeFn = vi.fn();
   const channel = {
@@ -11,13 +11,13 @@ const { mockOn, mockSubscribe, mockSupabaseChannel, mockChannel } = vi.hoisted((
     mockOn: mockOnFn,
     mockSubscribe: mockSubscribeFn,
     mockChannel: channel,
-    mockSupabaseChannel: vi.fn(() => channel)
+    mockApiChannel: vi.fn(() => channel)
   };
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    channel: mockSupabaseChannel,
+vi.mock('@/api/client', () => ({
+  api: {
+    channel: mockApiChannel,
   },
 }));
 
@@ -49,7 +49,7 @@ describe('realtimeUtils', () => {
       events: { onInsert, onUpdate, onDelete },
     });
 
-    expect(mockSupabaseChannel).toHaveBeenCalledWith('test_channel-user-123');
+    expect(mockApiChannel).toHaveBeenCalledWith('test_channel-user-123');
     
     // 3 calls to .on (INSERT, UPDATE, DELETE)
     expect(mockOn).toHaveBeenCalledTimes(3);

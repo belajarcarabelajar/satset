@@ -1,10 +1,10 @@
-import { supabase } from "./client";
+import { api } from "./client";
 
 const EXPORT_PAGE_SIZE = 500;
 
 export const notesApi = {
     async getNotesCount(userId: string) {
-        return await supabase
+        return await api
             .from("notes")
             .select("*", { count: "exact", head: true })
             .eq("user_id", userId)
@@ -12,7 +12,7 @@ export const notesApi = {
     },
 
     async getNoteById(id: string, userId: string) {
-        return await supabase
+        return await api
             .from("notes")
             .select("id,title,content,timestamp,pinned,labels,archived,encrypted")
             .eq("id", id)
@@ -25,7 +25,7 @@ export const notesApi = {
     async getAllNotesForExport(userId: string) {
         const all = [];
         for (let from = 0; ; from += EXPORT_PAGE_SIZE) {
-            const { data, error } = await supabase
+            const { data, error } = await api
                 .from("notes")
                 .select("id,title,content,timestamp,pinned,labels,archived,encrypted")
                 .eq("user_id", userId)
@@ -41,7 +41,7 @@ export const notesApi = {
     },
 
     async getNotesPaginated(userId: string, offset: number, limit: number) {
-        return await supabase
+        return await api
             .from("notes")
             // content is intentionally excluded here: it can be very large
             // (encrypted blobs). Content is lazy-loaded via getNoteById when
@@ -66,15 +66,15 @@ export const notesApi = {
         encrypted: boolean;
         encryption_version?: string | null;
     }) {
-        return await supabase.from("notes").upsert(data);
+        return await api.from("notes").upsert(data);
     },
 
     async upsertNote(data: Record<string, unknown>) {
-        return await supabase.from("notes").upsert(data);
+        return await api.from("notes").upsert(data);
     },
 
     async updateNote(id: string, userId: string, updates: Record<string, unknown>) {
-        return await supabase
+        return await api
             .from("notes")
             .update(updates)
             .eq("id", id)
@@ -82,7 +82,7 @@ export const notesApi = {
     },
 
     async deleteNote(id: string, userId: string) {
-        return await supabase
+        return await api
             .from("notes")
             .delete()
             .eq("id", id)
@@ -92,7 +92,7 @@ export const notesApi = {
     // Update timestamp on pin toggle so the note re-sorts in the sidebar
     // and triggers sync with other devices.
     async toggleNotePinned(id: string, userId: string, pinnedValue: boolean) {
-        return await supabase
+        return await api
             .from("notes")
             .update({ pinned: pinnedValue, timestamp: Date.now() })
             .eq("id", id)

@@ -27,9 +27,9 @@ vi.mock('@/hooks/use-toast', () => ({
   useToast: () => ({ toast: mockToast }),
 }));
 
-// Mock useSupabaseAuth
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({ user: { id: 'admin-user-uuid', email: 'creator@satset.com' } }),
+// Mock useAuth
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: { id: 'admin-user-uuid', email: 'creator@satset.com' } }),
 }));
 
 // Mock blogService

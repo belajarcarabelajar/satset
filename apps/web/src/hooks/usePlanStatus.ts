@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { api } from "@/api/client";
+import { useAuth } from "@/hooks/useAuth";
 
 export interface PlanStatus {
   creator: boolean;
@@ -52,13 +52,13 @@ function writeCache(userId: string, answer: Answer): void {
  * the creator flags are false.
  */
 export function usePlanStatus(): PlanStatus {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const userId = user?.id ?? null;
 
   const query = useQuery({
     queryKey: ["plan-status", userId],
     queryFn: async (): Promise<Answer> => {
-      const { data, error } = await supabase.functions.invoke("plan-status");
+      const { data, error } = await api.functions.invoke("plan-status");
       if (error) throw new Error(error.message);
       const answer = asAnswer(data);
       if (!answer) throw new Error("Unexpected plan-status answer");

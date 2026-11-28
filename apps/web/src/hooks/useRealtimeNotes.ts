@@ -1,7 +1,8 @@
 /**
  * @file useRealtimeNotes.ts
- * @description React hook that subscribes to Supabase Realtime Postgres
- * change events on the `notes` table, scoped to the authenticated user.
+ * @description React hook that subscribes to `api.channel` (a no-op stub on
+ * the D1 client, so no events arrive today) for row change events on the
+ * `notes` table, scoped to the authenticated user.
  *
  * Emits typed callbacks for INSERT, UPDATE, and DELETE events so that
  * callers can update shared UI state without polling.
@@ -18,11 +19,11 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { createUserRealtimeChannel } from '@/utils/realtimeUtils';
-import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@/api/types';
 
-/** Raw note row shape as received from Supabase Realtime payloads. */
+/** Raw note row shape as received in realtime channel payloads. */
 export interface RealtimeNotePayload {
   id: string;
   user_id: string;
@@ -93,7 +94,7 @@ export function useRealtimeNotes({
       if (import.meta.env.DEV) {
         console.log('[Realtime] Unsubscribing notes channel for user:', userId);
       }
-      void supabase.removeChannel(channel);
+      void api.removeChannel(channel);
     };
   }, [userId]);
 }

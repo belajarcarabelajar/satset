@@ -114,7 +114,8 @@ describe('Security Page - Robust Functional, Accessibility & SEO Metadata Tests'
 
     expect(screen.getByRole('heading', { name: /Lapisan Keamanan Tambahan/i })).toBeInTheDocument();
     expect(screen.getByText(/HTTPS\/TLS 1.3/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Row Level Security \(RLS\)/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Kebijakan Akses di Server/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/tolak secara default/i).length).toBeGreaterThan(0);
   });
 
   it('should render limitations section (what encryption does not protect)', () => {
@@ -144,6 +145,27 @@ describe('Security Page - Robust Functional, Accessibility & SEO Metadata Tests'
     expect(screen.getByRole('heading', { name: /Security FAQ/i })).toBeInTheDocument();
     expect(screen.getByText(/Q: Apakah ini End-to-End Encryption \(E2EE\)\?/i)).toBeInTheDocument();
     expect(screen.getByText(/Q: Apakah kode sumber terbuka\?/i)).toBeInTheDocument();
+  });
+
+  it('answers the hosting FAQ with the v3 design: database plus source code cannot open notes', () => {
+    renderSecurity();
+
+    const page = document.body.textContent ?? '';
+    expect(page).toContain('Q: Apakah data saya aman dari Cloudflare/hosting provider?');
+    expect(page).toContain('akses database ditambah kode sumber tidak cukup untuk membuka catatan');
+    expect(page).toContain('Tanpa passphrase dan kunci pemulihan, catatan tidak bisa dipulihkan oleh siapa pun');
+    expect(page).not.toMatch(/kode derivasi/i);
+    expect(page).not.toMatch(/merekonstruksi key/i);
+  });
+
+  it('says the DEK rests in IndexedDB on the device, not only in memory', () => {
+    renderSecurity();
+
+    const page = document.body.textContent ?? '';
+    expect(page).toContain('DEK disimpan di IndexedDB perangkat sebagai CryptoKey yang tidak bisa diekspor');
+    expect(page).not.toMatch(/React state/);
+    expect(page).not.toMatch(/Key hanya di memori browser/);
+    expect(page).not.toMatch(/hilang saat tab\/browser ditutup/);
   });
 
   it('should handle bottom CTA buttons to navigate to Privacy, Help, and Report Security', () => {

@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { useSupabaseAuth } from '../useSupabaseAuth';
+import { useAuth } from '../useAuth';
 
 // Use vi.hoisted so mock variables are available when vi.mock factories are
 // called (factories are hoisted to the top of the file by Vitest).
@@ -18,8 +18,8 @@ const {
   mockStopAutoRefresh: vi.fn(),
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     auth: {
       getSession: mockGetSession,
       onAuthStateChange: mockOnAuthStateChange,
@@ -44,7 +44,7 @@ function fireVisibilityChange(state: 'visible' | 'hidden') {
   document.dispatchEvent(new Event('visibilitychange'));
 }
 
-describe('useSupabaseAuth — visibility change session handling', () => {
+describe('useAuth — visibility change session handling', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     // Reset visibilityState to visible as the default
@@ -59,7 +59,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
   });
 
   it('should call getSession when the tab becomes visible', async () => {
-    renderHook(() => useSupabaseAuth());
+    renderHook(() => useAuth());
     vi.clearAllMocks(); // ignore calls from initial mount
 
     fireVisibilityChange('visible');
@@ -69,7 +69,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
   });
 
   it('should call startAutoRefresh after getSession when the tab becomes visible', async () => {
-    renderHook(() => useSupabaseAuth());
+    renderHook(() => useAuth());
     vi.clearAllMocks();
 
     fireVisibilityChange('visible');
@@ -88,7 +88,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
       callOrder.push('startAutoRefresh');
     });
 
-    renderHook(() => useSupabaseAuth());
+    renderHook(() => useAuth());
     vi.clearAllMocks();
     callOrder.length = 0;
 
@@ -99,7 +99,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
   });
 
   it('should call stopAutoRefresh when the tab becomes hidden', () => {
-    renderHook(() => useSupabaseAuth());
+    renderHook(() => useAuth());
     vi.clearAllMocks();
 
     fireVisibilityChange('hidden');
@@ -108,7 +108,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
   });
 
   it('should NOT call getSession when the tab becomes hidden', () => {
-    renderHook(() => useSupabaseAuth());
+    renderHook(() => useAuth());
     vi.clearAllMocks();
 
     fireVisibilityChange('hidden');
@@ -119,7 +119,7 @@ describe('useSupabaseAuth — visibility change session handling', () => {
   it('should remove the visibilitychange listener on unmount', () => {
     const removeEventListenerSpy = vi.spyOn(document, 'removeEventListener');
 
-    const { unmount } = renderHook(() => useSupabaseAuth());
+    const { unmount } = renderHook(() => useAuth());
     unmount();
 
     const removedVisibility = removeEventListenerSpy.mock.calls.some(

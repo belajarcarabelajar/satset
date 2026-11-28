@@ -33,11 +33,11 @@ vi.mock('@/lib/queryUtils', () => ({
   safeOrIlike: (field: string, value: string) => `${field}.ilike.%${value}%`,
 }));
 
-// ─── Supabase ─────────────────────────────────────────────────────────────────
+// ─── API client ───────────────────────────────────────────────────────────────
 const mockFromFn = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: (...args: unknown[]) => mockFromFn(...args),
   },
 }));
@@ -93,7 +93,7 @@ const THREADS = [
   makeThread('thread-2', 'Tips catatan harian untuk produktivitas'),
 ];
 
-// Build a fluent Supabase query chain that resolves when awaited.
+// Build a fluent api query chain that resolves when awaited.
 // Pattern: from().select().or().range() → assigns queryBuilder
 //          queryBuilder.order() → returns queryBuilder
 //          await queryBuilder → resolves to the mocked value

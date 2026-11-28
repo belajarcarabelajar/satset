@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const ranges: Array<[number, number]> = [];
 let pages: Array<{ data: unknown[] | null; error: { message: string } | null }> = [];
 
-vi.mock('@/integrations/supabase/client', () => {
+vi.mock('@/api/client', () => {
   const chain: Record<string, unknown> = {};
   for (const method of ['select', 'eq', 'order']) {
     chain[method] = () => chain;
@@ -13,7 +13,7 @@ vi.mock('@/integrations/supabase/client', () => {
     const page = pages.shift() ?? { data: [], error: null };
     return Promise.resolve(page);
   };
-  return { supabase: { from: () => chain } };
+  return { api: { from: () => chain } };
 });
 
 import { notesApi } from '../notesApi';

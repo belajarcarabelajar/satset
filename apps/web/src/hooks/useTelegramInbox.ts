@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { api } from "@/api/client";
 import { toast } from "sonner";
 import { telegramApi, TELEGRAM_IMPORT_LOCKED_MESSAGE, type TelegramImportKeys } from "@/api/telegramApi";
 import { createUserRealtimeChannel } from "@/utils/realtimeUtils";
@@ -55,7 +55,7 @@ const NO_KEYS: TelegramImportKeys = { dek: null, keyId: null };
  * them imports refuse and the messages stay in the inbox.
  */
 export function useTelegramInbox(keys: TelegramImportKeys = NO_KEYS) {
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
     const [inboxItems, setInboxItems] = useState<TelegramInboxItem[]>([]);
     const [loading, setLoading] = useState(false);
     const [processing, setProcessing] = useState(false);
@@ -67,7 +67,7 @@ export function useTelegramInbox(keys: TelegramImportKeys = NO_KEYS) {
         keysRef.current = keys;
     }, [keys]);
 
-    // Same for the user: each useSupabaseAuth call loads the session on its own, so a
+    // Same for the user: each useAuth call loads the session on its own, so a
     // click right after mount (or a handler kept across an unlock wait) can hold null.
     const userRef = useRef(user);
     useEffect(() => {
@@ -186,7 +186,7 @@ export function useTelegramInbox(keys: TelegramImportKeys = NO_KEYS) {
      */
     const processSingleItem = useCallback(
         async (itemId: string, _legacyKey?: CryptoKey | null, _legacySalt?: Uint8Array | null): Promise<string | null> => {
-            const currentUser = userRef.current ?? (await supabase.auth.getSession()).data.session?.user ?? null;
+            const currentUser = userRef.current ?? (await api.auth.getSession()).data.session?.user ?? null;
             if (!currentUser) return null;
             if (!keysRef.current.dek || !keysRef.current.keyId) {
                 toast.error(TELEGRAM_IMPORT_LOCKED_MESSAGE);

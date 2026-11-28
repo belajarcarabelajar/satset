@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useViewport } from './use-viewport';
 import { tourSteps } from '@/components/tour/tourSteps';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { SURVEY_DONE_KEY } from './useOnboarding';
 
 const TOUR_COMPLETED_KEY = 'satset_tour_completed';
@@ -37,9 +37,9 @@ export function useTour(): UseTourReturn {
     } catch { /* ignore */ }
 
     try {
-      const { data: { user } } = await supabase.auth.getUser();
+      const { data: { user } } = await api.auth.getUser();
       if (user) {
-        await supabase
+        await api
           .from('profiles')
           .update({ tour_completed: completed })
           .eq('id', user.id);
@@ -64,10 +64,10 @@ export function useTour(): UseTourReturn {
         }
 
         // Kalau cache kosong atau false → verifikasi ke DB
-        const { data: { user } } = await supabase.auth.getUser();
+        const { data: { user } } = await api.auth.getUser();
         if (!user || cancelled) return;
 
-        const { data } = await supabase
+        const { data } = await api
           .from('profiles')
           .select('tour_completed')
           .eq('id', user.id)

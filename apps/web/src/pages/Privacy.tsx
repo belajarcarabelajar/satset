@@ -239,6 +239,7 @@ const Privacy = () => {
                     <li>Fitur AI bersifat <strong>opsional</strong> — hanya aktif saat Anda secara eksplisit menggunakannya</li>
                     <li>Saat Anda menggunakan fitur AI (judul, label, ringkasan, atau asisten menulis), isi catatan tersebut (maksimal 12.000 karakter) dikirim ke Anthropic (Claude) untuk diproses</li>
                     <li>{securityClaims.limits.aiPhoto}</li>
+                    <li>Saat Anda menggunakan fitur transkripsi suara, rekaman audio dikirim ke Cloudflare Workers AI (model Whisper) untuk diubah menjadi teks</li>
                     <li>Pemrosesan oleh Anthropic tunduk pada{" "}<a href="https://www.anthropic.com/legal/commercial-terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Commercial Terms Anthropic</a>{" "}dan{" "}<a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">Privacy Policy Anthropic</a></li>
                     <li>Kami tidak menyimpan respons AI di server kami</li>
                   </ul>
@@ -329,12 +330,12 @@ const Privacy = () => {
                 </p>
                 <div className="space-y-3">
                   <div className="border-l-4 border-blue-500 pl-4">
-                    <h4 className="font-semibold">Supabase (Database & Authentication)</h4>
+                    <h4 className="font-semibold">Cloudflare (D1 dan Pages)</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Menyimpan data akun dan catatan terenkripsi Anda. Server Supabase berlokasi di
-                      region yang dikelola oleh Amazon Web Services (AWS).
-                      <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
-                        Privacy Policy Supabase →
+                      Menyimpan data akun dan catatan terenkripsi Anda di jaringan Cloudflare, serta menjalankan
+                      server aplikasi kami.
+                      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                        Privacy Policy Cloudflare →
                       </a>
                     </p>
                   </div>
@@ -349,11 +350,11 @@ const Privacy = () => {
                     </p>
                   </div>
                   <div className="border-l-4 border-green-500 pl-4">
-                    <h4 className="font-semibold">Lovable (Hosting & Deployment)</h4>
+                    <h4 className="font-semibold">Cloudflare Workers AI (Transkripsi Suara)</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Platform hosting untuk build dan deployment aplikasi web kami.
-                      <a href="https://lovable.dev/privacy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
-                        Privacy Policy Lovable →
+                      Mengubah rekaman suara menjadi teks dengan model Whisper: rekaman audio Anda dikirim ke Cloudflare Workers AI, hanya saat Anda menggunakan fitur transkripsi suara.
+                      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline ml-1">
+                        Privacy Policy Cloudflare Workers AI →
                       </a>
                     </p>
                   </div>
@@ -376,9 +377,9 @@ const Privacy = () => {
                 </p>
                 <div className="space-y-2 text-gray-700 dark:text-gray-300">
                   <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li><strong>Supabase (AWS)</strong> — data akun dan catatan terenkripsi dapat disimpan di server AWS di region Asia Tenggara (Singapore) atau Amerika Serikat</li>
+                    <li><strong>Cloudflare</strong>: data akun dan catatan terenkripsi disimpan di jaringan Cloudflare, yang dapat berada di luar wilayah Indonesia</li>
                     <li><strong>Anthropic</strong>: isi catatan dan foto yang dikirim ke fitur AI diproses oleh Anthropic, perusahaan yang berbasis di Amerika Serikat (hanya saat fitur AI digunakan)</li>
-                    <li><strong>Lovable</strong> — aset aplikasi web di-deploy melalui infrastruktur Lovable</li>
+                    <li><strong>Cloudflare Workers AI</strong>: rekaman audio yang dikirim ke fitur transkripsi suara diproses di jaringan Cloudflare, yang dapat berada di luar wilayah Indonesia (hanya saat fitur itu digunakan)</li>
                   </ul>
                 </div>
                 <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -444,7 +445,7 @@ const Privacy = () => {
                 <ul className="list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300 ml-4">
                   <li>Enkripsi sisi klien dengan AES-GCM 256-bit dan PBKDF2 key derivation (600.000 iterasi)</li>
                   <li>HTTPS/TLS untuk enkripsi data in-transit</li>
-                  <li>Autentikasi email yang aman via Supabase Auth</li>
+                  <li>Autentikasi email yang aman dengan token sesi bertanda tangan (JWT)</li>
                   <li>Kunci enkripsi non-extractable (tidak dapat diekspor dari browser)</li>
                   <li>Access control dan monitoring untuk mencegah akses tidak sah</li>
                   <li>Backup rutin dengan enkripsi</li>

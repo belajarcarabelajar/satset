@@ -1,4 +1,4 @@
-import { supabase } from "./client";
+import { api } from "./client";
 
 /**
  * Community API — achievement system.
@@ -7,6 +7,6 @@ import { supabase } from "./client";
  */
 export const communityApi = {
   async checkMyAchievements() {
-    return await supabase.rpc('check_my_achievements');
+    return await api.rpc('check_my_achievements');
   }
 };

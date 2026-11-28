@@ -9,7 +9,7 @@
  *    so the comparison survives page reloads.
  * 3. Nuclear cache clear — wipes all Cache Storage entries, unregisters
  *    every Service Worker, clears localStorage/sessionStorage (preserving
- *    Supabase auth tokens), and hard-reloads the page.
+ *    the satset session), and hard-reloads the page.
  *
  * Events dispatched on `window`:
  * - 'version-update-available' (CustomEvent)
@@ -141,8 +141,8 @@ export function stopVersionPolling(): void {
  * Steps:
  * 1. Delete every entry in Cache Storage.
  * 2. Unregister all Service Workers.
- * 3. Clear localStorage & sessionStorage, **preserving** Supabase
- *    auth tokens (keys starting with 'sb-') so the user stays
+ * 3. Clear localStorage & sessionStorage, **preserving** the session
+ *    (`satset-session` and other `satset-` keys) so the user stays
  *    logged in after the reload.
  * 4. Hard-reload the page.
  *
@@ -162,11 +162,11 @@ export async function clearAllCachesAndReload(): Promise<void> {
       await Promise.all(registrations.map((reg) => reg.unregister()));
     }
 
-    // 3. Clear storage — preserve Supabase auth to avoid forced logout.
+    // 3. Clear storage, preserving the session to avoid a forced logout.
     const authKeys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && (key.startsWith('sb-') || key === 'satset-session' || key.startsWith('satset-'))) {
+      if (key && (key === 'satset-session' || key.startsWith('satset-'))) {
         authKeys.push(key);
       }
     }

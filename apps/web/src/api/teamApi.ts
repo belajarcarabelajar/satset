@@ -1,9 +1,9 @@
-import { supabase } from "./client";
+import { api } from "./client";
 
 export const teamApi = {
   // ─── Complex Mutations & Business Logic (RPC Wrappers) ──────────
   async inviteUserToTeam(email: string, teamId: string, role: 'member' | 'editor', isCreator: boolean = false) {
-    return await supabase.rpc("invite_user_to_team", {
+    return await api.rpc("invite_user_to_team", {
       p_email: email,
       p_team_id: teamId,
       p_role: role,
@@ -12,19 +12,19 @@ export const teamApi = {
   },
 
   async getTeamAnalytics(teamId: string) {
-    return await supabase.rpc("get_team_analytics", { p_team_id: teamId });
+    return await api.rpc("get_team_analytics", { p_team_id: teamId });
   },
 
   async getTeamActivity(teamId: string) {
-    return await supabase.rpc("get_team_activity", { p_team_id: teamId });
+    return await api.rpc("get_team_activity", { p_team_id: teamId });
   },
 
   async getTeamContributors(teamId: string) {
-    return await supabase.rpc("get_team_contributors", { p_team_id: teamId });
+    return await api.rpc("get_team_contributors", { p_team_id: teamId });
   },
 
   async updateTeamMemberRole(memberId: string, teamId: string, role: 'member' | 'editor') {
-    return await supabase.rpc("update_team_member_role", {
+    return await api.rpc("update_team_member_role", {
       p_user_id: memberId,
       p_team_id: teamId,
       p_new_role: role,
@@ -32,20 +32,20 @@ export const teamApi = {
   },
 
   async transferTeamOwnership(teamId: string, newOwnerId: string) {
-    return await supabase.rpc("transfer_team_ownership", {
+    return await api.rpc("transfer_team_ownership", {
       p_team_id: teamId,
       p_new_owner_id: newOwnerId,
     });
   },
 
   async createTeamRpc(name: string) {
-    return await supabase.rpc("create_team", { p_name: name });
+    return await api.rpc("create_team", { p_name: name });
   },
 
   // ─── Simple CRUD & Reads (Direct DB Access) ───────────────────
   // Used for GET operations and simple insert/update/delete handled by RLS
   async getTeamMemberByUser(userId: string) {
-    return await supabase
+    return await api
       .from("team_members")
       .select("team_id")
       .eq("user_id", userId)
@@ -53,7 +53,7 @@ export const teamApi = {
   },
 
   async getOwnedTeam(userId: string) {
-    return await supabase
+    return await api
       .from("teams")
       .select("id")
       .eq("owner_id", userId)
@@ -61,7 +61,7 @@ export const teamApi = {
   },
 
   async getTeamById(teamId: string) {
-    return await supabase
+    return await api
       .from("teams")
       .select("*")
       .eq("id", teamId)
@@ -69,11 +69,11 @@ export const teamApi = {
   },
 
   async getTeamMembers(teamId: string) {
-    return await supabase.rpc("get_team_members_with_profiles", { p_team_id: teamId });
+    return await api.rpc("get_team_members_with_profiles", { p_team_id: teamId });
   },
 
   async updateTeamName(teamId: string, name: string) {
-    return await supabase
+    return await api
       .from("teams")
       .update({ name })
       .eq("id", teamId)
@@ -82,7 +82,7 @@ export const teamApi = {
   },
 
   async removeTeamMember(teamId: string, userId: string) {
-    return await supabase
+    return await api
       .from("team_members")
       .delete()
       .eq("team_id", teamId)
@@ -90,14 +90,14 @@ export const teamApi = {
   },
 
   async getTeamMembersCount(teamId: string) {
-    return await supabase
+    return await api
       .from("team_members")
       .select("*", { count: "exact", head: true })
       .eq("team_id", teamId);
   },
 
   async getTeamAuditLogs(teamId: string, from: number, to: number) {
-    return await supabase
+    return await api
       .from("team_audit_logs")
       .select(`
         id, actor_id, action, target_user_id, details, created_at

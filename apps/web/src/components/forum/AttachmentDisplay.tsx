@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { FileText, Download, X } from 'lucide-react';
 import { toMediaUrl } from '@/lib/storageUrl';
 
-/** Represents a single file attachment stored in Supabase Storage. */
+/** Represents a single file attachment stored through `/api/storage`. */
 interface Attachment {
   name: string;
   url: string;

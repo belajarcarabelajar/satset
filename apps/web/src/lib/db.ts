@@ -2,12 +2,12 @@
  * Dexie (IndexedDB) database for Satset PWA offline support.
  *
  * Tables:
- *  - notes        : persistent local copy of the user's Supabase notes.
- *                   Fields mirror the Supabase `notes` table.
+ *  - notes        : persistent local copy of the user's D1 notes.
+ *                   Fields mirror the D1 `notes` table.
  *                   title + content are stored ENCRYPTED (same ciphertext as
- *                   Supabase) — plaintext is never written to IndexedDB.
+ *                   the server) — plaintext is never written to IndexedDB.
  *  - sync_queue   : pending operations (create / update / delete) to be
- *                   replayed against Supabase once the device is online again.
+ *                   replayed against the server once the device is online again.
  *  - conflict_log : audit trail of detected conflicts and their resolutions.
  *
  * Version history:
@@ -19,12 +19,12 @@ import Dexie, { type Table } from 'dexie';
 
 // ── Local note record ────────────────────────────────────────────────────────
 /**
- * Mirrors the Supabase `notes` table row.
+ * Mirrors the D1 `notes` table row.
  * title + content hold AES-GCM ciphertext when encrypted === true;
  * plaintext otherwise (notes created before E2EE was enabled).
  */
 export interface LocalNote {
-  /** UUID — primary key, identical to the Supabase row id */
+  /** UUID — primary key, identical to the D1 row id */
   id: string;
   user_id: string;
   /** AES-GCM ciphertext (base64) or plaintext */
@@ -39,7 +39,7 @@ export interface LocalNote {
   archived: boolean;
   /** true = title/content are ciphertext; false = plaintext */
   encrypted: boolean;
-  /** Unix epoch ms of the last confirmed Supabase sync for this row */
+  /** Unix epoch ms of the last confirmed server sync for this row */
   synced_at: number;
 }
 
@@ -57,7 +57,7 @@ export interface SyncQueueItem {
   payload: Partial<Omit<LocalNote, 'synced_at'>>;
   /** Unix epoch ms — when this item was enqueued */
   created_at: number;
-  /** Incremented on each failed Supabase attempt; reset to 0 when the note is enqueued again */
+  /** Incremented on each failed server attempt; reset to 0 when the note is enqueued again */
   retries: number;
   /**
    * Unix epoch ms when the item reached MAX_RETRIES. The item is kept and

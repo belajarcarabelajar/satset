@@ -56,8 +56,8 @@ vi.mock('../note-editor/DropZone', () => ({
   default: ({ children }: { children?: React.ReactNode }) => <div data-testid="mock-dropzone">{children}</div>,
 }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     auth: {
       getSession: vi.fn(),
       onAuthStateChange: vi.fn(),

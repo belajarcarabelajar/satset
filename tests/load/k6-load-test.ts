@@ -19,32 +19,15 @@ export const options = {
     },
 };
 
-// Replace with actual production/staging Supabase URL and Anon Key in CI/CD pipeline
-const SUPABASE_URL = __ENV.SUPABASE_URL || 'http://localhost:54321';
-const SUPABASE_ANON_KEY = __ENV.SUPABASE_ANON_KEY || 'dummy_key';
+// Default is the local Pages dev server (wrangler pages dev).
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8788';
 
 export default function () {
-    // 1. Health Check (Simulates external monitoring like UptimeRobot)
-    const healthRes = http.get(`${SUPABASE_URL}/functions/v1/health-check`, {
-        headers: {
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-    });
+    // Health check (simulates external monitoring like UptimeRobot)
+    const healthRes = http.get(`${BASE_URL}/api/health`);
 
     check(healthRes, {
-        'health-check status is 200': (r) => r.status === 200,
-    });
-
-    // 2. Simulate Frontend Loading Public Config
-    const publicConfigRes = http.get(`${SUPABASE_URL}/rest/v1/profiles?select=id&limit=1`, {
-        headers: {
-            'apikey': SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
-        },
-    });
-
-    check(publicConfigRes, {
-        'public read config is 200': (r) => r.status === 200,
+        'health status is 200': (r) => r.status === 200,
     });
 
     // Small delay to simulate user reading the page

@@ -62,7 +62,7 @@ export async function requestBackgroundSync(): Promise<boolean> {
 /**
  * Try to register a Periodic Background Sync (if supported).
  *
- * This allows the SW to periodically pull fresh data from Supabase
+ * This allows the SW to periodically pull fresh data from the server
  * even when no tab is open. Currently supported in Chrome and Edge.
  *
  * The browser enforces a minimum interval based on site engagement
