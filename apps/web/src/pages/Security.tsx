@@ -421,7 +421,7 @@ const Security = () => {
                       Kebijakan Akses di Server
                     </h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Semua akses database lewat gateway Pages Functions yang menolak secara default: setiap tabel punya kebijakan di server, dan user hanya bisa mengubah data mereka sendiri.
+                      Semua akses database lewat gateway Pages Functions yang menolak secara default: tabel tanpa kebijakan di server ditolak, dan user hanya bisa mengakses data miliknya sendiri atau data tim tempat ia bergabung.
                     </p>
                   </div>
                   <div className="border rounded-lg p-4">
