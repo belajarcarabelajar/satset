@@ -6,7 +6,7 @@ import { createVerificationToken } from "../auth/emailVerification";
 import { resolveGoogleUser } from "../auth/googleLink";
 import { signToken, verifyToken } from "../auth/jwt";
 import { RESEND_EMAILS_URL } from "../email/resend";
-import { d1FromSqlite, execSqlFile, freshSqlite, prodWithPendingSqlite } from "./d1Sqlite";
+import { d1FromSqlite, execSqlFile, migratedSqlite, prodWithPendingSqlite } from "./d1Sqlite";
 
 const SECRET = "test";
 const RESEND_KEY = "test-resend-key";
@@ -155,7 +155,7 @@ describe("password login before and after verification", () => {
   });
 
   it("existing profiles count as verified once the migration runs, so their password login keeps working", async () => {
-    const sqlite = freshSqlite();
+    const sqlite = migratedSqlite("0007");
     const signupDb = prodWithPendingSqlite();
     stubResend();
     await post(signupDb, "signup", { email: EMAIL, password: PASSWORD });

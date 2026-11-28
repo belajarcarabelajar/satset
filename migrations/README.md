@@ -12,9 +12,9 @@ migrations/
 ├── 0003_user_keys.sql       ← wrapped note keys (E2EE); in production since 2026-11-10
 ├── 0004_subscriptions_creem_unique.sql ← unique Creem subscription id (an index, so prod-schema.sql does not change); in production since 2026-11-11
 ├── 0005_telegram_photo_ocr.sql ← Telegram photo OCR consent and update dedupe; in production since 2026-11-11
-├── 0006_profiles_token_valid_after.sql ← server-side logout (token revocation); pending, apply before the deploy that reads it
-├── 0007_profiles_email_verified.sql ← email verification for password signups (existing rows default to verified); NOT applied yet, must run before the deploy that reads it
-├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes; NOT applied yet, must run before the deploy that ships /api/agent/inbox
+├── 0006_profiles_token_valid_after.sql ← server-side logout (token revocation); in production (seen in the live schema on 2026-11-28)
+├── 0007_profiles_email_verified.sql ← email verification for password signups (existing rows default to verified); in production (seen in the live schema on 2026-11-28)
+├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes, two triggers; in production since 2026-11-28
 └── ...                      ← append-only, never edit a shipped file
 ```
 
@@ -49,15 +49,16 @@ Then, in the same pull request that records it:
 `0003_user_keys.sql` was applied on 2026-11-10, before the deploy that shipped
 Phase B, because the client reads and writes `user_keys` as soon as it loads.
 
-`0008_agent_inbox.sql` must be applied before the deploy that ships the agent
-inbox (`/api/agent/inbox` and the web app's pairing panel), which read and
-write its columns and tables. It is additive (four nullable columns, two new
-tables, three indexes, and two triggers that delete a key's `api_key_rate`
-row when the key is revoked or deleted) and starts with a statement rather
-than a comment, so it also runs when comment lines are stripped and the SQL is
-passed as a single `--command` value. Both forms were checked against a local
-D1 with wrangler 4.162.0. It adds two tables: raise the counts as in step 3
-above.
+`0008_agent_inbox.sql` was applied to production on 2026-11-28 with
+`wrangler d1 execute --remote --file` (11 queries); a `sqlite_master` check
+afterwards found its two tables, three indexes and two triggers. It starts with
+a statement rather than a comment, so it also runs when comment lines are
+stripped and the SQL is passed as a single `--command` value.
+
+`prod-schema.sql` holds tables only, so it does not carry the indexes and
+triggers of 0004 and 0008. A test that needs them builds its database from the
+migration files with `migratedSqlite()` in `server/test/d1Sqlite.ts`
+(`migratedSqlite("0008")` stops before that file).
 
 ## Production: do not run `db:migrate:remote`
 

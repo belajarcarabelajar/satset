@@ -52,11 +52,7 @@ export function freshDb(): DbPort {
  * (migrations/README.md). Remove a name once production has it and
  * prod-schema.sql is refreshed.
  */
-export const PENDING_IN_PROD: string[] = [
-  "0006_profiles_token_valid_after.sql",
-  "0007_profiles_email_verified.sql",
-  "0008_agent_inbox.sql",
-];
+export const PENDING_IN_PROD: string[] = [];
 
 export const pendingMigrationPaths = (): string[] => PENDING_IN_PROD.map((name) => join(MIGRATIONS_DIR, name));
 
@@ -71,14 +67,23 @@ export function prodWithPendingDb(): DbPort {
   return d1FromSqlite(prodWithPendingSqlite());
 }
 
-/** In-memory database built by applying every migrations/*.sql file in name order. */
-export function migratedDb(): DbPort {
+/**
+ * In-memory database built by applying the migrations/*.sql files in name order, every file or
+ * only those whose name sorts before `before`. Unlike the tables-only snapshot it carries the
+ * migrations' indexes and triggers, as production does.
+ */
+export function migratedSqlite(before?: string): Database {
   const db = new Database(":memory:");
   const files = readdirSync(MIGRATIONS_DIR)
-    .filter((name) => name.endsWith(".sql"))
+    .filter((name) => name.endsWith(".sql") && (before === undefined || name < before))
     .sort();
   for (const name of files) {
     execSqlFile(db, join(MIGRATIONS_DIR, name));
   }
-  return d1FromSqlite(db);
+  return db;
+}
+
+/** In-memory database built by applying every migrations/*.sql file in name order. */
+export function migratedDb(): DbPort {
+  return d1FromSqlite(migratedSqlite());
 }
