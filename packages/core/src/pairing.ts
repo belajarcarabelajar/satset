@@ -25,14 +25,14 @@ function assertBaseUrl(raw: string): void {
   throw new Error(HTTPS_ONLY);
 }
 
+/** ISO 8601 date-time with a zone, as Date.prototype.toISOString writes it (offsets allowed). */
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
 /**
  * Validates a decoded pairing object. Throws Error("bad_pairing"), or an Error whose message starts
  * with "bad_pairing:" and names https when the base URL is plain http on a non-loopback host.
  * Shared by the string parser and the local store.
  */
-/** ISO 8601 date-time with a zone, as Date.prototype.toISOString writes it (offsets allowed). */
-const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-
 export function assertPairing(value: unknown): Pairing {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("bad_pairing");
   const v = value as Record<string, unknown>;
