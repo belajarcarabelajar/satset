@@ -34,9 +34,9 @@ afterAll(() => {
   rmSync(tmp, { recursive: true, force: true });
 });
 
-function writePairing(name: string, baseUrl: string): string {
+function writePairing(name: string, baseUrl: string, extra: { expires_at?: string | null } = {}): string {
   const path = join(tmp, name);
-  const pairing = { base_url: baseUrl, api_key: API_KEY, inbox_pub: b64u(recipientPub), inbox_key_id: "inbox-key-1" };
+  const pairing = { base_url: baseUrl, api_key: API_KEY, inbox_pub: b64u(recipientPub), inbox_key_id: "inbox-key-1", ...extra };
   writeFileSync(path, JSON.stringify(pairing), { mode: 0o600 });
   return path;
 }
@@ -118,7 +118,7 @@ describe("satset-mcp over stdio", () => {
     const c = await connect(writePairing("list.json", "http://127.0.0.1:" + inbox.port));
     try {
       expect(c.init.result.capabilities.tools).toBeDefined();
-      const tools = (await c.request("tools/list")).result.tools as unknown as { name: string; inputSchema: Record<string, unknown> }[];
+      const tools = (await c.request("tools/list")).result.tools as unknown as { name: string; description: string; inputSchema: Record<string, unknown> }[];
       expect(tools.map((t) => t.name).sort()).toEqual(["satset_save_note", "satset_status"]);
       const save = tools.find((t) => t.name === "satset_save_note")!;
       expect(save.inputSchema.type).toBe("object");
@@ -128,6 +128,8 @@ describe("satset-mcp over stdio", () => {
       expect(save.inputSchema.properties.labels.type).toBe("array");
       expect(save.inputSchema.properties.labels.items.type).toBe("string");
       expect([...save.inputSchema.required].sort()).toEqual(["content", "title"]);
+      expect(save.description).toContain("bell in the Satset web app");
+      expect(save.description).not.toMatch(/next\sunlock/i);
       const status = tools.find((t) => t.name === "satset_status")!;
       expect(status.inputSchema.type).toBe("object");
       expect(Object.keys(status.inputSchema.properties ?? {})).toEqual([]);
@@ -143,7 +145,7 @@ describe("satset-mcp over stdio", () => {
       const note = { title: "Judul rahasia agen", content: "Isi catatan yang tidak boleh terlihat server", labels: ["riset"] };
       const result = await c.call("satset_save_note", note);
       expect(result.isError ?? false).toBe(false);
-      expect(textOf(result)).toBe("Saved to your Satset agent inbox (id item-42). It appears as a note after your next unlock in the web app.");
+      expect(textOf(result)).toBe("Saved to your Satset agent inbox (id item-42). Open the bell in the Satset web app to import it as a note.");
       expect(seen.length).toBe(1);
       expect(seen[0].method).toBe("POST");
       expect(seen[0].path).toBe("/api/agent/inbox");
@@ -228,8 +230,25 @@ describe("satset-mcp over stdio", () => {
       expect(text).not.toContain(API_KEY);
       // Fingerprint of the vector recipient key, computed independently in the spike.
       expect(text).toContain("IZQS-IVGB-G4BO-OZMY-DPS2");
+      expect(text).toContain("Key expires: not recorded");
     } finally {
       await c.close();
+    }
+  }, 20000);
+
+  test("satset_status shows Key expires: <ISO> for a dated key and never for a null expiry", async () => {
+    const base = "http://127.0.0.1:" + inbox.port;
+    const dated = await connect(writePairing("dated.json", base, { expires_at: "2027-02-26T10:00:00.000Z" }));
+    try {
+      expect(textOf(await dated.call("satset_status"))).toContain("Key expires: 2027-02-26T10:00:00.000Z");
+    } finally {
+      await dated.close();
+    }
+    const open = await connect(writePairing("never.json", base, { expires_at: null }));
+    try {
+      expect(textOf(await open.call("satset_status"))).toContain("Key expires: never");
+    } finally {
+      await open.close();
     }
   }, 20000);
 });

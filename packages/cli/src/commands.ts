@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { access, constants, mkdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { access, constants, lstat, mkdir, readFile, readlink, realpath, rename, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fingerprint, parsePairing, saveNote, unb64u } from "@satset/core";
@@ -10,6 +10,9 @@ export type Io = {
   out(line: string): void;
   err(line: string): void;
   readStdin(): Promise<string>;
+  /** Reads one line from an interactive terminal (used by satset pair when stdin is a TTY). */
+  readLine(): Promise<string>;
+  stdinIsTTY: boolean;
   env: Record<string, string | undefined>;
   cwd: string;
 };
@@ -17,7 +20,8 @@ export type Io = {
 const TITLE_MAX = 120;
 
 export const USAGE = `Usage:
-  satset pair <pairing>                          store the pairing string from the Satset web app
+  satset pair -                                  read the pairing string from stdin (paste it, or pipe it in)
+  satset pair <pairing>                          same, from an argument (lands in shell history; prefer -)
   satset status                                  show the stored pairing
   satset save [--title t] [--labels a,b] [file]  seal a note (file or stdin) and send it to your inbox
   satset init <harness> [--project]              add the Satset MCP server to a harness config
@@ -59,13 +63,25 @@ export async function run(argv: string[], io: Io): Promise<number> {
   }
 }
 
+async function readPairingInput(args: string[], io: Io): Promise<string> {
+  if (args.length > 1) throw new UsageError("pair takes one pairing string, or - to read it from stdin");
+  if (args.length === 1 && args[0] !== "-") return args[0];
+  if (io.stdinIsTTY) {
+    io.err("Paste the pairing string from the Satset web app, then press Enter:");
+    return io.readLine();
+  }
+  return io.readStdin();
+}
+
 async function pair(args: string[], io: Io): Promise<number> {
-  if (args.length !== 1) throw new UsageError("pair takes exactly one pairing string");
+  const input = (await readPairingInput(args, io)).trim();
+  if (input === "") throw new UsageError("no pairing string (run satset pair - and paste or pipe it in)");
   let p;
   try {
-    p = parsePairing(args[0]);
-  } catch {
-    io.err("satset: bad_pairing (copy the whole pairing string from the web app)");
+    p = parsePairing(input);
+  } catch (e) {
+    const msg = (e as Error).message;
+    io.err(msg === "bad_pairing" ? "satset: bad_pairing (copy the whole pairing string from the web app)" : `satset: ${msg}`);
     return 1;
   }
   const path = pairingPath(io.env);
@@ -86,14 +102,13 @@ async function status(args: string[], io: Io): Promise<number> {
     return 1;
   }
   if (!p) {
-    io.out("Not paired. Run: satset pair <pairing>");
+    io.out("Not paired. Run: satset pair -");
     return 1;
   }
   io.out("Paired: yes");
   io.out(`Base URL: ${p.base_url}`);
   io.out(`API key: …${p.api_key.slice(-4)}`);
-  // The pairing string carries no expiry; the web app is the source of truth for it.
-  io.out("Expires: unknown (see web app)");
+  io.out(`Key expires: ${p.expires_at === undefined ? "not recorded" : p.expires_at === null ? "never" : p.expires_at}`);
   io.out(`Fingerprint: ${await fingerprint(unb64u(p.inbox_pub))}`);
   return 0;
 }
@@ -143,7 +158,7 @@ async function save(args: string[], io: Io): Promise<number> {
     return 1;
   }
   if (!p) {
-    io.err("satset: not_paired (run satset pair <pairing> first)");
+    io.err("satset: not_paired (run satset pair - first)");
     return 1;
   }
 
@@ -162,7 +177,7 @@ async function save(args: string[], io: Io): Promise<number> {
     return 1;
   }
   io.out(result.id);
-  io.err("Sealed and sent. The note appears in Satset after the next unlock.");
+  io.err("Sealed and sent. Open the bell in the Satset web app to import it as a note.");
   return 0;
 }
 
@@ -259,8 +274,23 @@ async function init(args: string[], io: Io): Promise<number> {
   return 0;
 }
 
+/** A symlinked config (dotfiles repos) is written at its target, so the rename below keeps the link. */
+async function linkTarget(path: string): Promise<string> {
+  try {
+    if (!(await lstat(path)).isSymbolicLink()) return path;
+  } catch {
+    return path;
+  }
+  try {
+    return await realpath(path);
+  } catch {
+    return resolve(dirname(path), await readlink(path));
+  }
+}
+
 /** Temp file plus rename, so a crash never leaves a half-written config; keeps the old file mode. */
-async function writeAtomic(path: string, content: string, mode: number | null): Promise<void> {
+async function writeAtomic(linkOrPath: string, content: string, mode: number | null): Promise<void> {
+  const path = await linkTarget(linkOrPath);
   await mkdir(dirname(path), { recursive: true });
   const tmp = join(dirname(path), `.${process.pid}.satset.tmp`);
   await writeFile(tmp, content, { mode: mode ?? 0o644 });

@@ -1,7 +1,7 @@
 // Drives the built CLI (dist/index.js) as a user would. Expected values come from the spec
 // (AC-6, inbox endpoint contract) and the published known-answer vector, never from the CLI code.
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { readFile, stat, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, stat, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { b64u, encodePairing, parsePayload, rawFromJwk, unseal } from "@satset/core";
 import vector from "../../core/test/vector.json";
@@ -14,9 +14,11 @@ const VECTOR_FINGERPRINT = "IZQS-IVGB-G4BO-OZMY-DPS2";
 
 type Seen = { method: string; path: string; auth: string | null; body: { envelope: string; inbox_key_id: string } };
 
-function pairingFor(baseUrl: string): string {
-  return encodePairing({ base_url: baseUrl, api_key: API_KEY, inbox_pub: b64u(INBOX_PUB), inbox_key_id: "inbox-key-1" });
+function pairingFor(baseUrl: string, extra: { expires_at?: string | null } = {}): string {
+  return encodePairing({ base_url: baseUrl, api_key: API_KEY, inbox_pub: b64u(INBOX_PUB), inbox_key_id: "inbox-key-1", ...extra });
 }
+
+const IMPORT_HINT = "Open the bell in the Satset web app to import it as a note.";
 
 async function openEnvelope(envelope: string) {
   const priv = await crypto.subtle.importKey(
@@ -88,9 +90,49 @@ describe("satset pair", () => {
     expect(await Bun.file(join(home, ".config", "satset", "pairing.json")).exists()).toBe(false);
   });
 
-  test("a missing pairing argument is a usage error (exit 2)", async () => {
+  test("a missing pairing argument with nothing on stdin is a usage error (exit 2)", async () => {
     const home = await tempDir();
     expect((await runCli(["pair"], { home, cwd: home })).code).toBe(2);
+  });
+
+  test("pair - reads the pairing string from stdin and stores it", async () => {
+    const home = await tempDir();
+    const r = await runCli(["pair", "-"], { home, cwd: home, stdin: "  " + pairingFor("https://satset.example") + "\n" });
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain(VECTOR_FINGERPRINT);
+    const stored = JSON.parse(await readFile(join(home, ".config", "satset", "pairing.json"), "utf8"));
+    expect(stored).toEqual({ base_url: "https://satset.example", api_key: API_KEY, inbox_pub: b64u(INBOX_PUB), inbox_key_id: "inbox-key-1" });
+  });
+
+  test("pair with no argument reads the pairing string from piped stdin", async () => {
+    const home = await tempDir();
+    const r = await runCli(["pair"], { home, cwd: home, stdin: pairingFor("https://satset.example") + "\n" });
+    expect(r.code).toBe(0);
+    const stored = JSON.parse(await readFile(join(home, ".config", "satset", "pairing.json"), "utf8"));
+    expect(stored.base_url).toBe("https://satset.example");
+    expect(stored.api_key).toBe(API_KEY);
+  });
+
+  test("pair - with empty stdin is a usage error (exit 2) and writes nothing", async () => {
+    const home = await tempDir();
+    const r = await runCli(["pair", "-"], { home, cwd: home, stdin: "\n" });
+    expect(r.code).toBe(2);
+    expect(await Bun.file(join(home, ".config", "satset", "pairing.json")).exists()).toBe(false);
+  });
+
+  test("the help text recommends pair - (stdin) over the argument", async () => {
+    const home = await tempDir();
+    const r = await runCli(["help"], { home, cwd: home });
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("satset pair -");
+  });
+
+  test("an http base_url on a public host is refused with an error naming https", async () => {
+    const home = await tempDir();
+    const r = await runCli(["pair", pairingFor("http://example.com")], { home, cwd: home });
+    expect(r.code).toBe(1);
+    expect(r.stderr).toContain("https");
+    expect(await Bun.file(join(home, ".config", "satset", "pairing.json")).exists()).toBe(false);
   });
 });
 
@@ -101,9 +143,25 @@ describe("satset status", () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toContain("https://satset.example");
     expect(r.stdout).toContain("…" + API_KEY.slice(-4));
-    expect(r.stdout).toContain("unknown (see web app)");
+    expect(r.stdout).toContain("Key expires: not recorded");
     expect(r.stdout).toContain(VECTOR_FINGERPRINT);
     expect(r.stdout).not.toContain(API_KEY);
+  });
+
+  test("an ISO expiry in the pairing is shown as Key expires: <ISO>", async () => {
+    const home = await tempDir();
+    expect((await runCli(["pair", pairingFor("https://satset.example", { expires_at: "2027-02-26T10:00:00.000Z" })], { home, cwd: home })).code).toBe(0);
+    const r = await runCli(["status"], { home, cwd: home });
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Key expires: 2027-02-26T10:00:00.000Z");
+  });
+
+  test("a null expiry is shown as Key expires: never", async () => {
+    const home = await tempDir();
+    expect((await runCli(["pair", pairingFor("https://satset.example", { expires_at: null })], { home, cwd: home })).code).toBe(0);
+    const r = await runCli(["status"], { home, cwd: home });
+    expect(r.code).toBe(0);
+    expect(r.stdout).toContain("Key expires: never");
   });
 
   test("not paired: says so and exits 1", async () => {
@@ -133,6 +191,8 @@ describe("satset save", () => {
     expect(req.path).toBe("/api/agent/inbox");
     expect(req.auth).toBe("Bearer " + API_KEY);
     expect(req.body.inbox_key_id).toBe("inbox-key-1");
+    expect(r.stderr).toContain(IMPORT_HINT);
+    expect(r.stderr).not.toMatch(/next\sunlock/i);
   });
 
   test("stdin: the sealed payload has the first line as title and a cli source", async () => {
@@ -222,6 +282,23 @@ describe("satset save", () => {
     const r = await runCli(["save", "does-not-exist.md"], { home, cwd });
     expect(r.code).not.toBe(0);
     expect(ok.seen.length).toBe(before);
+  });
+});
+
+describe("init through a symlinked config file", () => {
+  test("writes to the link target and leaves the link a symlink", async () => {
+    const home = await tempDir();
+    const cwd = await tempDir();
+    const dotfiles = join(home, "dotfiles");
+    await mkdir(dotfiles);
+    const target = join(dotfiles, "claude.json");
+    await writeFile(target, "{}\n");
+    await symlink(target, join(home, ".claude.json"));
+    const r = await runCli(["init", "claude-code"], { home, cwd });
+    expect(r.code).toBe(0);
+    expect((await lstat(join(home, ".claude.json"))).isSymbolicLink()).toBe(true);
+    const written = JSON.parse(await readFile(target, "utf8"));
+    expect(written.mcpServers.satset).toBeDefined();
   });
 });
 

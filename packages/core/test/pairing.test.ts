@@ -81,3 +81,49 @@ describe("string pairing", () => {
     expect(pairingError(encodeRaw(null))).toBe("bad_pairing");
   });
 });
+
+describe("base_url scheme", () => {
+  test("an http base_url on a public host is rejected with an error naming https", () => {
+    const msg = pairingError(encodeRaw({ ...sample, base_url: "http://example.com" }));
+    expect(msg).toStartWith("bad_pairing");
+    expect(msg).toContain("https");
+  });
+
+  test("an https base_url is accepted", () => {
+    expect(parsePairing(encodeRaw({ ...sample, base_url: "https://example.com" })).base_url).toBe("https://example.com");
+  });
+
+  test("http is accepted for localhost, 127.0.0.1 and [::1]", () => {
+    for (const u of ["http://127.0.0.1:8788", "http://localhost:8788", "http://[::1]:8788"]) {
+      expect(parsePairing(encodeRaw({ ...sample, base_url: u })).base_url).toBe(u);
+    }
+  });
+
+  test("a base_url that is not a URL, or uses another scheme, is rejected", () => {
+    expect(pairingError(encodeRaw({ ...sample, base_url: "satset.example" }))).toStartWith("bad_pairing");
+    expect(pairingError(encodeRaw({ ...sample, base_url: "ftp://satset.example" }))).toStartWith("bad_pairing");
+  });
+});
+
+describe("expires_at", () => {
+  test("an ISO expiry round-trips through encode and parse", () => {
+    const p = { ...sample, expires_at: "2027-02-26T10:00:00.000Z" };
+    expect(parsePairing(encodePairing(p))).toEqual(p);
+  });
+
+  test("a null expiry (key never expires) round-trips as null", () => {
+    const parsed = parsePairing(encodePairing({ ...sample, expires_at: null }));
+    expect(parsed.expires_at).toBeNull();
+  });
+
+  test("an old pairing string without expires_at parses with the field absent", () => {
+    const parsed = parsePairing(encodeRaw(sample));
+    expect("expires_at" in parsed).toBe(false);
+  });
+
+  test("an expires_at that is not a date, or not a string or null, is bad_pairing", () => {
+    expect(pairingError(encodeRaw({ ...sample, expires_at: "soon" }))).toBe("bad_pairing");
+    expect(pairingError(encodeRaw({ ...sample, expires_at: 1767225600000 }))).toBe("bad_pairing");
+    expect(pairingError(encodeRaw({ ...sample, expires_at: "" }))).toBe("bad_pairing");
+  });
+});

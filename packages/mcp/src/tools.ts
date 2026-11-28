@@ -40,7 +40,7 @@ export async function saveNoteTool(args: { title: string; content: string; label
   } catch {
     return text(`Could not reach the Satset inbox at ${loaded.pairing.base_url} (network_error).`, true);
   }
-  if (result.ok) return text(`Saved to your Satset agent inbox (id ${result.id}). It appears as a note after your next unlock in the web app.`);
+  if (result.ok) return text(`Saved to your Satset agent inbox (id ${result.id}). Open the bell in the Satset web app to import it as a note.`);
   return text(`The Satset inbox refused the note: ${result.code} (HTTP ${result.status}).`, true);
 }
 
@@ -54,7 +54,7 @@ export async function statusTool(env: Env): Promise<CallToolResult> {
       "Paired: yes",
       `Base URL: ${p.base_url}`,
       `API key: ${keyPreview(p.api_key)}`,
-      "Key expiry: shown on the API keys page of the web app",
+      `Key expires: ${p.expires_at === undefined ? "not recorded" : p.expires_at === null ? "never" : p.expires_at}`,
       `Inbox key fingerprint: ${fp} (must match the one shown in the web app)`,
     ].join("\n"),
   );
@@ -67,7 +67,7 @@ export function createServer(env: Env = process.env): McpServer {
     {
       title: "Save a note to Satset",
       description:
-        "Seals a note on this machine and posts it to the user's Satset agent inbox. The server never sees the plaintext; the note appears after the user's next unlock in the web app. Write-only: there is no tool to read or search notes.",
+        "Seals a note on this machine and posts it to the user's Satset agent inbox. The server never sees the plaintext. The user opens the bell in the Satset web app to import it as a note. Write-only: there is no tool to read or search notes.",
       inputSchema: {
         title: z.string().describe("Note title"),
         content: z.string().describe("Note body (Markdown or plain text)"),
@@ -80,7 +80,7 @@ export function createServer(env: Env = process.env): McpServer {
     "satset_status",
     {
       title: "Satset pairing status",
-      description: "Shows whether this machine is paired with a Satset inbox: base URL, API key preview and inbox key fingerprint.",
+      description: "Shows whether this machine is paired with a Satset inbox: base URL, API key preview, key expiry and inbox key fingerprint.",
     },
     () => statusTool(env),
   );
