@@ -5,7 +5,7 @@
  * Performs a full recovery:
  * 1. Deletes all Cache Storage entries
  * 2. Unregisters all Service Workers
- * 3. Clears localStorage & sessionStorage (preserves Supabase auth tokens)
+ * 3. Clears localStorage & sessionStorage (preserves the satset session)
  * 4. Hard-reloads the page
  *
  * Use as a last-resort option when the user's app is stuck on a stale

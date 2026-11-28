@@ -24,8 +24,6 @@ const CONNECT_SRC = [
   "https://media.belajarcarabelajar.com",
   "https://*.sentry.io",
   "https://api.exchangerate-api.com",
-  "https://*.supabase.co",
-  "wss://*.supabase.co",
 ].join(" ");
 
 const IMG_SRC = [
@@ -37,7 +35,6 @@ const IMG_SRC = [
   "https://api.belajarcarabelajar.com",
   "https://cdn.belajarcarabelajar.com",
   "https://media.belajarcarabelajar.com",
-  "https://*.supabase.co",
 ].join(" ");
 
 function buildCSP(nonce: string): string {
