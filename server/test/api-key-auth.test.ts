@@ -3,7 +3,7 @@ import type { Database } from "bun:sqlite";
 import { hashToken } from "../../apps/web/src/utils/apiKeyUtils";
 import { hashApiKey, lookupApiKey, parseBearerKey } from "../auth/apiKey";
 import type { DbPort } from "../db/port";
-import { d1FromSqlite, prodWithPendingSqlite } from "./d1Sqlite";
+import { d1FromSqlite, migratedSqlite } from "./d1Sqlite";
 
 const NOW = "2026-11-28T10:00:00.000Z";
 const HEX = "0123456789abcdef".repeat(4);
@@ -67,7 +67,8 @@ async function seedKey(sqlite: Database, id: string, userId: string, token: stri
 
 /** Ten keys over three users; returns the database and the token of key-7. */
 async function tenKeys(): Promise<{ sqlite: Database; tokens: string[] }> {
-  const sqlite = prodWithPendingSqlite();
+  // Built from the migrations, not the tables-only snapshot: the token_hash index lives in 0008.
+  const sqlite = migratedSqlite();
   seedUser(sqlite, "user-a", "ik-a", 3);
   seedUser(sqlite, "user-b", "ik-b", 0);
   sqlite.run("INSERT INTO profiles (id, email, forum_role, role, blog_role) VALUES ('user-c', 'c@example.com', 'member', 'user', 'reader')");
