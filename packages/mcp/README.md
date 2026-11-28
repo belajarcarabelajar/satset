@@ -2,12 +2,12 @@
 
 A local stdio [MCP](https://modelcontextprotocol.io) server that lets an AI agent save notes into your Satset agent inbox.
 
-Notes are sealed on your machine to your inbox public key before they are sent, so the Satset server only stores ciphertext. A saved note appears in your notes after your next unlock in the web app.
+Notes are sealed on your machine to your inbox public key before they are sent, so the Satset server only stores ciphertext. A saved note waits in your agent inbox until you open the notification bell in the web app and import it from the **Inbox agen** section.
 
 ## Setup
 
 1. In the Satset web app, create a pairing string for the agent inbox.
-2. Pair this machine with the CLI: `satset pair <pairing string>`. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
+2. Pair this machine with the CLI: run `satset pair -` and paste the pairing string. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
 3. Add the server to your harness, or let `satset init <harness>` write it for you:
 
 ```json
@@ -22,8 +22,8 @@ Notes are sealed on your machine to your inbox public key before they are sent, 
 
 | Tool | Input | Result |
 |---|---|---|
-| `satset_save_note` | `title` (string), `content` (string), `labels` (optional string array) | The inbox item id and a reminder that the note appears after your next unlock |
-| `satset_status` | none | Whether this machine is paired, the base URL, an API key preview and the inbox key fingerprint |
+| `satset_save_note` | `title` (string), `content` (string), `labels` (optional string array) | The inbox item id and a reminder to import it from the bell in the web app |
+| `satset_status` | none | Whether this machine is paired, the base URL, an API key preview, the key expiry and the inbox key fingerprint |
 
 There is no tool to read or search notes: the server cannot decrypt anything.
 

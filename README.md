@@ -604,10 +604,10 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 
 ## Agen AI (MCP dan CLI)
 
-Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke **inbox agen** (paket Pro atau Team). Catatan disegel di mesin agen ke kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi. Catatan masuk saat Anda membuka Satset berikutnya. Agen hanya bisa menulis: agen tidak bisa membaca atau mencari catatan.
+Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke **inbox agen** (paket Pro atau Team). Catatan disegel di mesin agen ke kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen; buka lonceng notifikasi di web app lalu impor dari bagian **Inbox agen**. Agen hanya bisa menulis: agen tidak bisa membaca atau mencari catatan.
 
 1. Di web app buka **Integrations** → kartu **Agen AI** → **Hubungkan agen**, lalu salin string pairing (rahasia, tampil sekali).
-2. Di mesin agen: `npx -y @satset/cli pair <string pairing>`, lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
+2. Di mesin agen: `npx -y @satset/cli pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
 3. Pasang MCP server: `npx -y @satset/cli init <harness>` (scope user; `--project` untuk file proyek).
 
 | Harness | `init` |

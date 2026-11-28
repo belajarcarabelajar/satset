@@ -1,6 +1,6 @@
 # @satset/cli
 
-Command-line client for the Satset agent inbox. It seals a note on your machine to your inbox public key and sends only the sealed envelope, so the Satset server never sees the text. Notes appear in Satset the next time you unlock it in the web app.
+Command-line client for the Satset agent inbox. It seals a note on your machine to your inbox public key and sends only the sealed envelope, so the Satset server never sees the text. Saved notes wait in your agent inbox; open the notification bell in the web app and import them from the **Inbox agen** section.
 
 ## Install
 
@@ -16,7 +16,7 @@ Node.js 20 or newer.
 
 | Command | What it does |
 |---|---|
-| `satset pair <pairing>` | Stores the pairing string from the web app (Integrations, Connect an agent) in `~/.config/satset/pairing.json` with mode 0600 and prints the fingerprint. Check that the web app shows the same fingerprint. |
+| `satset pair -` | Reads the pairing string from the web app (Integrations, card Agen AI) from stdin and stores it in `~/.config/satset/pairing.json` with mode 0600 and prints the fingerprint. Check that the web app shows the same fingerprint. Without an argument it also reads stdin, prompting on a terminal. `satset pair <pairing>` works too, but leaves the API key in the process list and shell history. The base URL must be https (plain http only for localhost). |
 | `satset status` | Shows whether you are paired, the base URL, the last four characters of the API key, the key expiry and the fingerprint. Exits 1 when not paired. |
 | `satset save [--title t] [--labels a,b] [file]` | Seals the file (or stdin) and sends it. The title defaults to the first line, cut to 120 characters. Prints the inbox item id on success; on failure exits non-zero and prints the server code, for example `key_revoked`, `rate_limited` or `network_error`. |
 | `satset init <harness> [--project]` | Adds the Satset MCP server (`npx -y @satset/mcp`) to a harness config. User scope by default; `--project` writes the project file in the current directory. |

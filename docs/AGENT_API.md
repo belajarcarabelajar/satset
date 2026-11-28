@@ -20,17 +20,18 @@ Run the packages as `npx -y @satset/mcp` and `npx -y @satset/cli`. Always use th
 1. In the web app, open **Integrations**, card **Agen AI**, and press **Hubungkan agen**. This needs a Pro or Team plan and unlocked notes.
 2. On first use the web app creates the user's inbox keypair (P-256). The private key is encrypted under the user's data key (DEK) and stored in `user_keys`, so every unlocked device can use it and the server never holds it in the clear.
 3. The web app creates an API key named `Agent` and shows the **pairing string** once, with the **fingerprint** of the inbox public key. The pairing string contains the API key: treat it as a secret.
-4. On the agent machine run `satset pair <pairing string>`. The CLI stores it in `~/.config/satset/pairing.json` (file mode 0600, directory 0700; `SATSET_PAIRING` overrides the path) and prints the fingerprint.
-5. Compare the two fingerprints. `satset status` and the `satset_status` tool print it again later.
+4. On the agent machine run `satset pair -` and paste the pairing string (or pipe it in), so the API key stays out of the process list and shell history; `satset pair <pairing string>` also works. The CLI stores it in `~/.config/satset/pairing.json` (file mode 0600, directory 0700; `SATSET_PAIRING` overrides the path) and prints the fingerprint.
+5. Compare the two fingerprints. `satset status` and the `satset_status` tool print it again later, with the key expiry.
 
 Pairing string v1: `satset-pair-v1.<base64url JSON>`, base64url without padding, JSON fields:
 
 | Field | Value |
 |---|---|
-| `base_url` | Origin of the Satset deployment, for example `https://satset.example.com` |
+| `base_url` | Origin of the Satset deployment, for example `https://satset.example.com`. Must be https; plain http is accepted only for `localhost`, `127.0.0.1` and `[::1]` |
 | `api_key` | `satset_sk_...` |
 | `inbox_pub` | Inbox public key: the 65-byte uncompressed P-256 point, base64url |
 | `inbox_key_id` | Id of the current inbox key, sent with every write |
+| `expires_at` | Optional. Expiry of the API key (ISO 8601), or `null` for a key that does not expire. Older pairing strings omit it; status then prints `Key expires: not recorded` |
 
 The agent takes the public key only from the pairing string and never fetches it at write time, so a compromised server cannot hand the agent a key it controls. The web app derives the public key and fingerprint from the decrypted private key, not from the stored public-key column, and refuses to show a pairing string when the two differ.
 
@@ -164,7 +165,7 @@ Measured in the design spike on a throwaway Worker running the same handler (D1 
 
 ## Import
 
-When the user next unlocks notes in the web app, the web app imports the waiting items: it decrypts the inbox private key with the DEK, unseals each envelope, re-encrypts the note as a normal v3 note and deletes the inbox row only after the note is saved. An item that does not unseal stays in the inbox.
+Waiting items are counted in the notification bell of the web app. The user opens the bell and imports them from the **Inbox agen** section while notes are unlocked; any item can also be discarded there. Importing decrypts the inbox private key with the DEK, unseals each envelope, re-encrypts the note as a normal v3 note and deletes the inbox row only after the note is saved. An item that does not unseal stays in the inbox.
 
 Rotating the inbox key is allowed only while the agent inbox is empty, because items sealed to the old key could not be opened afterwards. After a rotation every agent gets `inbox_key_rotated` and must pair again.
 
@@ -195,6 +196,8 @@ The web app itself is served by the operator, as for all browser end-to-end encr
 | Antigravity | `antigravity` | `~/.gemini/config/mcp_config.json` | `.agents/mcp_config.json` | `mcpServers.satset` |
 | Gemini CLI | `gemini` | `~/.gemini/settings.json` | `.gemini/settings.json` | `mcpServers.satset` |
 | VS Code Copilot | `vscode` | user-profile `mcp.json` (Linux `~/.config/Code/User/mcp.json`, macOS `~/Library/Application Support/Code/User/mcp.json`, Windows `%APPDATA%\Code\User\mcp.json`) | `.vscode/mcp.json` | `servers.satset`, `type: "stdio"` (the key is `servers`, not `mcpServers`) |
+
+Paths checked against the vendor documentation on 2026-11-28. Antigravity documents both of its paths. VS Code documents the user-profile `mcp.json` but not its location on each OS (the paths above follow its `settings.json` locations), and its guided setup now labels that file deprecated in favour of the Copilot-wide `~/.copilot/mcp-config.json` (key `mcpServers`), which Copilot CLI and Copilot harness sessions read but VS Code's own local agent does not. `init vscode` keeps writing the user-profile file, which VS Code's agent still reads.
 
 `init` keeps every other server and setting in the file. It writes nothing and prints the snippet to add by hand when the file already has a `satset` entry, has comments, is not plain JSON, or is not writable. For OpenCode it runs `opencode --version` to pick the shape; when that does not report a version it recognizes, it prints the OpenCode 2 snippet instead of writing. Restart the harness afterwards.
 
