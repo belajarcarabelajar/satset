@@ -27,6 +27,17 @@ CREATE TABLE api_key_rate (
     count INTEGER NOT NULL
 );
 
+-- A revoked or deleted key never writes again, so its counter row goes with it. Triggers cover
+-- every write path (gateway, delete-account, manual SQL) without code in each one.
+CREATE TRIGGER trg_api_keys_revoke_rate AFTER UPDATE OF revoked ON api_keys WHEN NEW.revoked = 1
+BEGIN
+    DELETE FROM api_key_rate WHERE api_key_id = NEW.id;
+END;
+CREATE TRIGGER trg_api_keys_delete_rate AFTER DELETE ON api_keys
+BEGIN
+    DELETE FROM api_key_rate WHERE api_key_id = OLD.id;
+END;
+
 -- The inbox endpoint looks keys up by token hash; without this index the lookup scans api_keys.
 CREATE INDEX idx_api_keys_token_hash ON api_keys(token_hash);
 

@@ -216,6 +216,38 @@ describe("gateway policy for the 0008 tables and columns", () => {
     }
   });
 
+  describe("api_key_rate rows follow their key", () => {
+    const rateIds = () => (raw.query("SELECT api_key_id FROM api_key_rate ORDER BY api_key_id").all() as Array<{ api_key_id: string }>).map((r) => r.api_key_id);
+    const keyFilter = [{ col: "id", op: "eq", val: "key-a" }];
+
+    beforeEach(() => {
+      for (const [id, userId] of [["key-a", A], ["key-a2", A], ["key-b", B]]) {
+        raw
+          .query("INSERT INTO api_keys (id, user_id, name, created_at, revoked, token_hash, token_preview) VALUES (?, ?, 'agent', ?, 0, ?, 'satset_sk_...0000')")
+          .run(id, userId, T, `hash-${id}`);
+      }
+      raw.query("INSERT INTO api_key_rate (api_key_id, window_start, count) VALUES ('key-a2', 0, 1), ('key-b', 0, 2)").run();
+    });
+
+    test("revoking a key through the gateway deletes its rate row and keeps the others", async () => {
+      const res = await call("api_keys", "update", { data: { revoked: true }, filters: keyFilter });
+      expect(res.status).toBe(200);
+      expect(rateIds()).toEqual(["key-a2", "key-b"]);
+    });
+
+    test("deleting a key through the gateway deletes its rate row and keeps the others", async () => {
+      const res = await call("api_keys", "delete", { filters: keyFilter });
+      expect(res.status).toBeLessThan(300);
+      expect(rateIds()).toEqual(["key-a2", "key-b"]);
+    });
+
+    test("control: renaming a key keeps its rate row", async () => {
+      const res = await call("api_keys", "update", { data: { name: "renamed" }, filters: keyFilter });
+      expect(res.status).toBe(200);
+      expect(rateIds()).toEqual(["key-a", "key-a2", "key-b"]);
+    });
+  });
+
   describe("user_keys inbox columns through the gateway", () => {
     const fields = INBOX_KEY_COLUMNS.join(", ");
 

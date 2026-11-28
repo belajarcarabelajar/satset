@@ -52,9 +52,12 @@ Phase B, because the client reads and writes `user_keys` as soon as it loads.
 `0008_agent_inbox.sql` must be applied before the deploy that ships the agent
 inbox (`/api/agent/inbox` and the web app's pairing panel), which read and
 write its columns and tables. It is additive (four nullable columns, two new
-tables, three indexes) and starts with a statement rather than a comment, so it
-also runs when comment lines are stripped and the SQL is passed as a single
-`--sql=` value. It adds two tables: raise the counts as in step 3 above.
+tables, three indexes, and two triggers that delete a key's `api_key_rate`
+row when the key is revoked or deleted) and starts with a statement rather
+than a comment, so it also runs when comment lines are stripped and the SQL is
+passed as a single `--command` value. Both forms were checked against a local
+D1 with wrangler 4.162.0. It adds two tables: raise the counts as in step 3
+above.
 
 ## Production: do not run `db:migrate:remote`
 
