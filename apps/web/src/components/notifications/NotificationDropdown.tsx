@@ -8,7 +8,8 @@
  * inbox item into a note (with encryption) before navigating. Updates the
  * notification's reference in the background after processing.
  *
- * Also renders an optional app-update banner at the top of the list.
+ * Also renders an optional app-update banner at the top of the list, and the agent
+ * inbox (sealed notes from AI agents) with an import action and per-item errors.
  *
  * @module components/notifications
  */
@@ -18,11 +19,28 @@ import { Link, useNavigate } from 'react-router';
 import { Notification } from '@/hooks/useNotifications';
 import NotificationItem from './NotificationItem';
 import { Button } from '@/components/ui/button';
-import { Check, Inbox, RefreshCw, X, Loader2 } from 'lucide-react';
+import { Bot, Check, Inbox, RefreshCw, Trash2, X, Loader2 } from 'lucide-react';
 import { useTelegramInbox } from '@/hooks/useTelegramInbox';
+import { useAgentInbox } from '@/hooks/useAgentInbox';
+import type { AgentImportStage } from '@/api/agentInboxApi';
 import { useE2ee } from '@/hooks/useE2ee';
 import { TELEGRAM_IMPORT_LOCKED_MESSAGE } from '@/api/telegramApi';
 import { toast } from 'sonner';
+
+const AGENT_STAGE_LABEL: Record<AgentImportStage, string> = {
+  unseal: 'membuka segel',
+  payload: 'membaca isi',
+  encrypt: 'mengenkripsi',
+  insert: 'menyimpan catatan',
+  delete: 'menghapus dari inbox',
+};
+
+const formatAgentTime = (iso: string): string => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
 
 /** Information about an available app update passed from {@link NotificationBell}. */
 interface AppUpdateInfo {
@@ -71,6 +89,7 @@ const NotificationDropdown = ({
   const { dek, keyId } = useE2ee();
   const importKeys = useMemo(() => ({ dek, keyId }), [dek, keyId]);
   const { processSingleItem } = useTelegramInbox(importKeys);
+  const agentInbox = useAgentInbox();
 
   // Ref so the async click handler sees a DEK that arrives while it waits.
   const importKeysRef = useRef(importKeys);
@@ -177,7 +196,7 @@ const NotificationDropdown = ({
   };
 
   const hasUnread = notifications.some((n) => !n.is_read);
-  const isEmpty = notifications.length === 0 && !appUpdate?.available;
+  const isEmpty = notifications.length === 0 && !appUpdate?.available && agentInbox.count === 0;
 
   return (
     <div>
@@ -246,6 +265,58 @@ const NotificationDropdown = ({
               </button>
             )}
           </div>
+        )}
+
+        {agentInbox.count > 0 && (
+          <section aria-label="Inbox agen" className="border-b border-border">
+            <div className="flex items-center gap-2 px-4 py-2">
+              <Bot className="h-4 w-4 text-primary shrink-0" />
+              <p className="flex-1 text-sm font-medium">Inbox agen ({agentInbox.count})</p>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void agentInbox.importAll()}
+                disabled={agentInbox.importing}
+                className="text-xs h-7 px-2"
+              >
+                {agentInbox.importing ? (
+                  <>
+                    <Loader2 className="h-3 w-3 mr-1 animate-spin" />
+                    Mengimpor
+                  </>
+                ) : (
+                  'Impor ke catatan'
+                )}
+              </Button>
+            </div>
+            <ul role="list" className="divide-y divide-border">
+              {agentInbox.items.map((item) => {
+                const error = agentInbox.errors[item.id];
+                return (
+                  <li key={item.id} className="flex items-start gap-3 px-4 py-2">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm leading-snug">Catatan terenkripsi dari agen</p>
+                      <p className="text-xs text-foreground/60 mt-0.5">{formatAgentTime(item.created_at)}</p>
+                      {error && (
+                        <p role="alert" className="text-xs text-red-600 dark:text-red-400 mt-1 break-words">
+                          Gagal saat {AGENT_STAGE_LABEL[error.stage]}: {error.reason}
+                        </p>
+                      )}
+                    </div>
+                    {error && (
+                      <button
+                        onClick={() => void agentInbox.discard(item.id)}
+                        className="p-1 rounded-md text-foreground/50 hover:text-red-600 transition-colors shrink-0"
+                        aria-label="Hapus catatan agen ini"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
 
         {isEmpty ? (
