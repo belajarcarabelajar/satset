@@ -393,6 +393,56 @@ describe("gateway attacks", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("X-Total-Count")).toBe("1");
   });
+
+  async function seedAgentInbox(id: string, userId: string) {
+    await db
+      .prepare(
+        "INSERT INTO agent_inbox (id, user_id, api_key_id, inbox_key_id, envelope, byte_size, created_at) VALUES (?, ?, 'key-1', 'ik-1', 'sealed', 6, '2026-01-01T00:00:00.000Z')",
+      )
+      .bind(id, userId)
+      .run();
+  }
+
+  test("(o) A cannot insert into agent_inbox, not even a row for themselves", async () => {
+    const res = await call(
+      shimBody("agent_inbox", "insert", {
+        data: { id: "inbox-x", user_id: A, api_key_id: "key-1", inbox_key_id: "ik-1", envelope: "forged", byte_size: 6, created_at: "2026-01-01T00:00:00.000Z" },
+      }),
+      tokenA,
+    );
+    expect(res.status).toBe(403);
+    expect(await one("SELECT id FROM agent_inbox WHERE id = 'inbox-x'")).toBeNull();
+  });
+
+  test("(o) A cannot update an agent_inbox row, not even their own", async () => {
+    await seedAgentInbox("inbox-a", A);
+    const res = await call(
+      shimBody("agent_inbox", "update", { data: { envelope: "forged" }, filters: [{ col: "id", op: "eq", val: "inbox-a" }] }),
+      tokenA,
+    );
+    expect(res.status).toBe(403);
+    expect((await one("SELECT envelope FROM agent_inbox WHERE id = 'inbox-a'"))?.envelope).toBe("sealed");
+  });
+
+  test("(o) A never sees or deletes B's agent_inbox rows", async () => {
+    await seedAgentInbox("inbox-a", A);
+    await seedAgentInbox("inbox-b", B);
+    const res = await call(shimBody("agent_inbox", "select"), tokenA);
+    expect(res.status).toBe(200);
+    expect(rows(res).map((r) => r.id)).toEqual(["inbox-a"]);
+    await call(shimBody("agent_inbox", "delete", { filters: [{ col: "id", op: "eq", val: "inbox-b" }] }), tokenA);
+    expect((await one("SELECT id FROM agent_inbox WHERE id = 'inbox-b'"))?.id).toBe("inbox-b");
+  });
+
+  for (const action of ["select", "count", "insert", "update", "upsert", "delete"]) {
+    test(`(p) api_key_rate ${action} is 403`, async () => {
+      await db.prepare("INSERT INTO api_key_rate (api_key_id, window_start, count) VALUES ('key-a', 0, 3)").run();
+      const data = action === "update" ? { count: 0 } : action === "insert" || action === "upsert" ? { api_key_id: "key-a", window_start: 0, count: 0 } : null;
+      const res = await call(shimBody("api_key_rate", action, { data, filters: [{ col: "api_key_id", op: "eq", val: "key-a" }] }), tokenA);
+      expect(res.status).toBe(403);
+      expect((await one("SELECT count FROM api_key_rate WHERE api_key_id = 'key-a'"))?.count).toBe(3);
+    });
+  }
 });
 
 describe("gateway write size caps", () => {

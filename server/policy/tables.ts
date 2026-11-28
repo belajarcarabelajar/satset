@@ -108,6 +108,10 @@ function closed(pk: string[]): TableRules {
   return { pk, read: [], write: [], maxLimit: DEFAULT_MAX_LIMIT, ops: {} };
 }
 
+// migrations/0008_agent_inbox.sql. The web app writes the inbox keypair; the
+// private key is encrypted with the data key, so the server never unwraps it.
+const INBOX_KEY_COLUMNS = ["inbox_public_key", "inbox_private_key_enc", "inbox_key_id", "inbox_key_created_at"];
+
 const NOTE_COLUMNS = [
   "id",
   "user_id",
@@ -192,9 +196,10 @@ export const POLICY: Record<string, TableRules> = {
       "migrated_at",
       "created_at",
       "updated_at",
+      ...INBOX_KEY_COLUMNS,
     ],
     // migrated_at is written only by the e2ee_complete_migration RPC.
-    write: ["wrapped_dek_pass", "pass_salt", "kdf", "kdf_iterations", "wrapped_dek_recovery", "key_id"],
+    write: ["wrapped_dek_pass", "pass_salt", "kdf", "kdf_iterations", "wrapped_dek_recovery", "key_id", ...INBOX_KEY_COLUMNS],
     forced: { created_at: "now", updated_at: "now" },
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: ownRows("user_id", ["select", "count", "insert", "update"]),
@@ -239,6 +244,15 @@ export const POLICY: Record<string, TableRules> = {
       "generated_title",
       "generated_labels",
     ],
+    write: [],
+    maxLimit: DEFAULT_MAX_LIMIT,
+    ops: ownRows("user_id", ["select", "count", "delete"]),
+  },
+  // migrations/0008_agent_inbox.sql. Only POST /api/agent/inbox writes rows; the
+  // web app imports them after unlock and deletes each one once its note is saved.
+  agent_inbox: {
+    pk: ["id"],
+    read: ["id", "user_id", "api_key_id", "inbox_key_id", "envelope", "byte_size", "created_at"],
     write: [],
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: ownRows("user_id", ["select", "count", "delete"]),
@@ -624,4 +638,6 @@ export const POLICY: Record<string, TableRules> = {
   forum_xp_tracking: closed(["id"]),
   telegram_updates: closed(["update_id"]),
   storage: closed(["bucket", "path"]),
+  // Rate-limit counter of the agent inbox endpoint (migrations/0008_agent_inbox.sql).
+  api_key_rate: closed(["api_key_id"]),
 };
