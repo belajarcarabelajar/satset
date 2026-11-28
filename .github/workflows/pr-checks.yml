@@ -110,6 +110,9 @@ jobs:
       - name: Run server tests (bun:sqlite)
         run: bun run test:server
 
+      - name: Run package tests (core, cli, mcp)
+        run: bun run test:packages
+
       - name: Check client call fixture
         run: bun scripts/extract-client-calls.ts --check
 

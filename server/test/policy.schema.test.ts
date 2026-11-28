@@ -20,6 +20,10 @@ describe("policy table", () => {
     expect(tablesIn(snapshotSql())).toHaveLength(42);
   });
 
+  test("the snapshot plus the pending migrations has 44 tables", () => {
+    expect(tablesIn(schemaSql())).toHaveLength(44);
+  });
+
   test("POLICY keys equal the tables of the production snapshot plus the pending migrations", () => {
     expect(Object.keys(POLICY).sort()).toEqual(tablesIn(schemaSql()));
   });

@@ -602,6 +602,30 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 
 ---
 
+## Agen AI (MCP dan CLI)
+
+Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke **inbox agen** (paket Pro atau Team). Catatan disegel di mesin agen ke kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen; buka lonceng notifikasi di web app lalu impor dari bagian **Inbox agen**. Agen hanya bisa menulis: agen tidak bisa membaca atau mencari catatan.
+
+1. Di web app buka **Integrations** → kartu **Agen AI** → **Hubungkan agen**, lalu salin string pairing (rahasia, tampil sekali).
+2. Di mesin agen: `npx -y @satset/cli pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
+3. Pasang MCP server: `npx -y @satset/cli init <harness>` (scope user; `--project` untuk file proyek).
+
+| Harness | `init` |
+|---|---|
+| Claude Code | `claude-code` |
+| Codex CLI | `codex` |
+| OpenCode | `opencode` |
+| Cursor | `cursor` |
+| Antigravity | `antigravity` |
+| Gemini CLI | `gemini` |
+| VS Code Copilot | `vscode` |
+
+Skill untuk Claude Code: salin atau symlink `skills/satset` ke `~/.claude/skills/satset`, misalnya `cp -r skills/satset ~/.claude/skills/satset`.
+
+Selalu pakai nama paket ber-scope (`@satset/mcp`, `@satset/cli`): nama npm `satset` tanpa scope milik paket lain. Format amplop, kontrak endpoint, kode error, dan batasnya ada di [docs/AGENT_API.md](./docs/AGENT_API.md).
+
+---
+
 ## 💬 Community Forum
 
 Forum komunitas Satset memungkinkan pengguna berdiskusi, berbagi tips, dan berkolaborasi.
@@ -640,6 +664,7 @@ Nama "Satset Notetaking" dicadangkan untuk layanan hosted di satset.belajarcarab
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)**: menjalankan lokal, cek pull request, lisensi kontribusi
 - **[SECURITY.md](./SECURITY.md)**: kebijakan keamanan dan pelaporan kerentanan
 - **[SECURITY_OVERVIEW.md](./docs/SECURITY_OVERVIEW.md)** — Detail implementasi keamanan
+- **[AGENT_API.md](./docs/AGENT_API.md)**: API agen AI (pairing, amplop tersegel, endpoint, harness)
 - **[migrations/README.md](./migrations/README.md)**: migrasi D1
 - **[satset-obsidian-sync](https://github.com/belajarcarabelajar/satset-obsidian-sync)**: plugin Obsidian (repo terpisah, MIT)
 
@@ -671,7 +696,7 @@ Silakan buat issue atau pull request untuk:
 
 Kode di repositori ini berlisensi **GNU Affero General Public License v3.0 only** (AGPL-3.0-only). Lihat [LICENSE](./LICENSE). Bila Anda menjalankan versi yang dimodifikasi sebagai layanan jaringan, AGPL mewajibkan kode sumbernya tersedia bagi pengguna layanan itu.
 
-Paket klien berlisensi **MIT** di repositorinya masing-masing: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync), dan nanti CLI, MCP server, serta SDK.
+Paket klien berlisensi **MIT**: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync) di repositorinya sendiri, serta CLI (`packages/cli`) dan MCP server (`packages/mcp`) di repositori ini, masing-masing dengan berkas LICENSE sendiri.
 
 Atribusi pihak ketiga ada di [NOTICE](./NOTICE). Nama "Satset Notetaking" tidak termasuk lisensi kode; lihat [TRADEMARKS.md](./TRADEMARKS.md).
 

@@ -2,7 +2,7 @@
  * @file NotificationBell.tsx
  * @description Bell icon button in the app header that triggers the notification
  * dropdown. Shows a badge with the total unread count (server notifications +
- * pending app update). Includes an ARIA live region for screen-reader
+ * pending app update + agent inbox items waiting for import). Includes an ARIA live region for screen-reader
  * announcements when the unread count changes.
  *
  * Only renders when a user is authenticated.
@@ -15,6 +15,7 @@ import { Bell } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
 import { useAuth } from '@/hooks/useAuth';
+import { useAgentInbox } from '@/hooks/useAgentInbox';
 import NotificationDropdown from './NotificationDropdown';
 import { cn } from '@/lib/utils';
 import {
@@ -45,11 +46,12 @@ const NotificationBell = () => {
     updateNotificationReference,
   } = useNotifications();
   const { updateAvailable, newVersion, applyUpdate, dismissUpdate } = useAppUpdate();
+  const agentInbox = useAgentInbox();
 
   const [open, setOpen] = useState(false);
 
-  // Total unread: server notifications + app update (if available)
-  const totalUnread = unreadCount + (updateAvailable ? 1 : 0);
+  // Total unread: server notifications + app update (if available) + waiting agent items
+  const totalUnread = unreadCount + (updateAvailable ? 1 : 0) + agentInbox.count;
 
   // Screen reader announcement state
   const [announcement, setAnnouncement] = useState('');
@@ -64,6 +66,12 @@ const NotificationBell = () => {
     }
     prevUnreadCount.current = totalUnread;
   }, [totalUnread]);
+
+  // Agent items have no realtime channel, so opening the bell re-reads the inbox.
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) void agentInbox.refetch();
+  };
 
   // Don't render if user is not logged in
   if (!user) {
@@ -84,7 +92,7 @@ const NotificationBell = () => {
         {announcement}
       </div>
 
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
             className={cn(
@@ -120,6 +128,7 @@ const NotificationBell = () => {
             onDismiss={dismissNotification}
             updateNotificationReference={updateNotificationReference}
             onClose={() => setOpen(false)}
+            agentInbox={agentInbox}
             appUpdate={
               updateAvailable
                 ? {

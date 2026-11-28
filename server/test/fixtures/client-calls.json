@@ -1,6 +1,45 @@
 {
   "calls": [
     {
+      "file": "apps/web/src/api/agentInboxApi.ts",
+      "table": "agent_inbox",
+      "action": "delete",
+      "columns": [
+        "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/agentInboxApi.ts",
+      "table": "agent_inbox",
+      "action": "select",
+      "columns": [
+        "api_key_id",
+        "byte_size",
+        "created_at",
+        "envelope",
+        "id",
+        "inbox_key_id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/api/agentInboxApi.ts",
+      "table": "notes",
+      "action": "insert",
+      "columns": [
+        "archived",
+        "content",
+        "encrypted",
+        "encryption_version",
+        "id",
+        "labels",
+        "pinned",
+        "timestamp",
+        "title",
+        "user_id"
+      ]
+    },
+    {
       "file": "apps/web/src/api/apiKeysApi.ts",
       "table": "api_keys",
       "action": "delete",
@@ -374,6 +413,39 @@
       ]
     },
     {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "agent_inbox",
+      "action": "count",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "inbox_key_created_at",
+        "inbox_key_id",
+        "inbox_private_key_enc",
+        "inbox_public_key",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "user_keys",
+      "action": "update",
+      "columns": [
+        "inbox_key_created_at",
+        "inbox_key_id",
+        "inbox_private_key_enc",
+        "inbox_public_key",
+        "user_id"
+      ]
+    },
+    {
       "file": "apps/web/src/components/note-editor/ShareNoteDialog.tsx",
       "table": "shared_notes",
       "action": "delete",
@@ -398,6 +470,18 @@
       "columns": [
         "team_id",
         "teams(id, name)",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/hooks/useAgentInbox.ts",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "inbox_key_created_at",
+        "inbox_key_id",
+        "inbox_private_key_enc",
+        "inbox_public_key",
         "user_id"
       ]
     },
@@ -1493,21 +1577,26 @@
   ],
   "dynamic": [],
   "counts": {
-    "calls": 128,
+    "calls": 135,
     "rpc": 16,
     "dynamic": 0,
-    "tables": 25,
+    "tables": 26,
     "callsWithDynamicColumns": 21,
     "byAction": {
-      "count": 8,
-      "delete": 14,
-      "insert": 9,
-      "select": 67,
-      "update": 24,
+      "count": 9,
+      "delete": 15,
+      "insert": 10,
+      "select": 70,
+      "update": 25,
       "upsert": 6
     },
     "byTable": {
       "achievements": {
+        "select": 1
+      },
+      "agent_inbox": {
+        "count": 1,
+        "delete": 1,
         "select": 1
       },
       "api_keys": {
@@ -1554,7 +1643,7 @@
       "notes": {
         "count": 3,
         "delete": 2,
-        "insert": 1,
+        "insert": 2,
         "select": 11,
         "update": 3,
         "upsert": 3
@@ -1607,8 +1696,8 @@
       },
       "user_keys": {
         "insert": 1,
-        "select": 3,
-        "update": 2
+        "select": 5,
+        "update": 3
       },
       "user_stats": {
         "count": 1,

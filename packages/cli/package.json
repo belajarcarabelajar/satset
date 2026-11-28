@@ -1,0 +1,23 @@
+{
+  "name": "@satset/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "satset": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "bun build src/index.ts --target node --outfile dist/index.js"
+  },
+  "devDependencies": {
+    "@satset/core": "workspace:*"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

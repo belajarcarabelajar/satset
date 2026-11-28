@@ -1,0 +1,28 @@
+{
+  "recipientPrivateJwk": {
+    "crv": "P-256",
+    "d": "EEVSMzWhcHrlzOxjahsE13RNyhOyf4adRO6yo8Is23s",
+    "ext": true,
+    "key_ops": [
+      "deriveBits"
+    ],
+    "kty": "EC",
+    "x": "wYCXaxXflywX3HFLgdTAOlnnSsXmshoIKH2eShJzgqk",
+    "y": "IYIjlmp5_sqKpR3KT2uOTYkKsaLhBtLCpf7mfo5gU38"
+  },
+  "ephemeralPrivateJwk": {
+    "crv": "P-256",
+    "d": "6O4hyK876x7o6uAeKCBtEgYyTPxh5UVb7WYeyuQFrtM",
+    "ext": true,
+    "key_ops": [
+      "deriveBits"
+    ],
+    "kty": "EC",
+    "x": "7R3wCQ2_i_5ZIrz2IJxjczmY81RrnNYbEs2Utd9CKzc",
+    "y": "Li5stVnqG50HJ-RSaGzE_rGHniuIvAzVh5y4QsqJOOM"
+  },
+  "salt": "AQIDBAUGBwgJCgsMDQ4PEA",
+  "iv": "oKGio6Slpqeoqaqr",
+  "plaintext": "{\"v\":1,\"title\":\"Vektor uji ✓\",\"content\":\"Catatan dari agen. Emoji 🧪 dan baris\\nbaru.\",\"labels\":[\"spike\",\"p1\"],\"source\":{\"client\":\"cli\",\"harness\":\"claude-code\"},\"created_at\":\"2026-11-28T00:00:00.000Z\"}",
+  "expected": "s1|p256|BO0d8AkNv4v-WSK89iCcY3M5mPNUa5zWGxLNlLXfQis3Li5stVnqG50HJ-RSaGzE_rGHniuIvAzVh5y4QsqJOOM|AQIDBAUGBwgJCgsMDQ4PEA|oKGio6Slpqeoqaqr|w2tO_Nxg34SAB0ZSEVdeHnEsl9J_hvLuBXJHfSz0B3iI1r-P2o3LdZh4xPS71rpbyrdeTBT-F0_khPIRm6669TmqLRGmd_z28-6XcnPEGY780s7uvx8HvPlFX1IBSViltqTpo2SiLVHRiWw_TtPmsLIYF_ob3LOaDP00j5WFd2xlPCIxmwoXJBTn9UJsAeBMDufwuo4a_xykBOtaNFcCvDxKwG05sxopyMyfjNA8atxIbbBtoZsoybUJjT7OhSPOWjTyLhs-YoaPLc0pCdTRLUZXIaxT6Cyhw8lhpzE"
+}

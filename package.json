@@ -2,7 +2,8 @@
   "name": "satset-notetaking-monorepo",
   "private": true,
   "workspaces": [
-    "apps/web"
+    "apps/web",
+    "packages/*"
   ],
   "scripts": {
     "dev": "bun --filter web dev",
@@ -15,6 +16,7 @@
     "test:coverage": "bun --filter web test:coverage",
     "test:coverage:ci": "bun --filter web test:coverage:ci",
     "test:server": "bun test server/test",
+    "test:packages": "bun run build:packages && bun test packages",
     "test:e2e": "playwright test",
     "audit:local": "bun run build && bun x lhci autorun",
     "audit:api": "bun scripts/api-load-test.ts",
@@ -23,7 +25,8 @@
     "changelog": "bun scripts/generate-changelog.ts",
     "changelog:preview": "bun scripts/generate-changelog.ts --dry-run",
     "changelog:tsx": "bun scripts/generate-changelog.ts --format tsx --dry-run",
-    "changelog:save": "bun scripts/generate-changelog.ts --format md --output release-notes/NEXT.md"
+    "changelog:save": "bun scripts/generate-changelog.ts --format md --output release-notes/NEXT.md",
+    "build:packages": "bun run --cwd packages/cli build && bun run --cwd packages/mcp build"
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",

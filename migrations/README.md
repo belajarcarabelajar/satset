@@ -14,6 +14,7 @@ migrations/
 ├── 0005_telegram_photo_ocr.sql ← Telegram photo OCR consent and update dedupe; in production since 2026-11-11
 ├── 0006_profiles_token_valid_after.sql ← server-side logout (token revocation); pending, apply before the deploy that reads it
 ├── 0007_profiles_email_verified.sql ← email verification for password signups (existing rows default to verified); NOT applied yet, must run before the deploy that reads it
+├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes; NOT applied yet, must run before the deploy that ships /api/agent/inbox
 └── ...                      ← append-only, never edit a shipped file
 ```
 
@@ -47,6 +48,16 @@ Then, in the same pull request that records it:
 
 `0003_user_keys.sql` was applied on 2026-11-10, before the deploy that shipped
 Phase B, because the client reads and writes `user_keys` as soon as it loads.
+
+`0008_agent_inbox.sql` must be applied before the deploy that ships the agent
+inbox (`/api/agent/inbox` and the web app's pairing panel), which read and
+write its columns and tables. It is additive (four nullable columns, two new
+tables, three indexes, and two triggers that delete a key's `api_key_rate`
+row when the key is revoked or deleted) and starts with a statement rather
+than a comment, so it also runs when comment lines are stripped and the SQL is
+passed as a single `--command` value. Both forms were checked against a local
+D1 with wrangler 4.162.0. It adds two tables: raise the counts as in step 3
+above.
 
 ## Production: do not run `db:migrate:remote`
 
@@ -89,4 +100,5 @@ bunx wrangler d1 execute satset-notetaking-db --local \
 ```
 
 You should see the 40 tables defined in `0001_prod_baseline.sql`, plus
-`user_keys` from `0003_user_keys.sql`.
+`user_keys` from `0003_user_keys.sql` and `agent_inbox` and `api_key_rate`
+from `0008_agent_inbox.sql`.

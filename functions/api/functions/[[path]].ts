@@ -164,6 +164,7 @@ const USER_DATA_TABLES = [
   "user_keys",
   "telegram_inbox",
   "telegram_integrations",
+  "agent_inbox",
   "notifications",
   "onboarding_surveys",
   "forum_read_status",
@@ -606,6 +607,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
       // The profile goes last: when a delete fails halfway the account still exists and the
       // request can be repeated.
+      // api_key_rate is keyed by key id, so it goes before the api_keys rows it points at.
+      await env.DB.prepare("DELETE FROM api_key_rate WHERE api_key_id IN (SELECT id FROM api_keys WHERE user_id = ?)").bind(user.id).run();
       for (const table of USER_DATA_TABLES) {
         await env.DB.prepare(`DELETE FROM ${table} WHERE user_id = ?`).bind(user.id).run();
       }
