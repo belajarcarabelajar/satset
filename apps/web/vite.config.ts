@@ -184,10 +184,6 @@ export default defineConfig(({ mode }) => ({
           if (id.includes("node_modules/react-router")) {
             return "vendor-router";
           }
-          // Supabase
-          if (id.includes("node_modules/@supabase/")) {
-            return "vendor-supabase";
-          }
           // TanStack Query
           if (id.includes("node_modules/@tanstack/")) {
             return "vendor-query";

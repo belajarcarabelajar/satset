@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@/api/types';
 
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {},

@@ -1,4 +1,4 @@
-// Cloudflare compatibility client replacing @supabase/supabase-js
+// Cloudflare compatibility client that keeps the query-builder call shape
 // Routes all database and auth operations to Cloudflare D1/KV via Pages Functions API.
 
 // Rows and sessions come back as untyped JSON, as they do from supabase-js without generated
@@ -243,7 +243,7 @@ class QueryBuilder {
       if (res.status === 401) handleUnauthorized(token);
       if (!res.ok) {
         // Surface HTTP errors as a result object rather than throwing,
-        // so the shim matches the @supabase/supabase-js contract
+        // so the shim keeps the query-builder result contract
         // (`{ data: null, error }` instead of a rejected promise). This
         // lets callers do `if (error) throw error` themselves.
         let message = 'Database request failed';

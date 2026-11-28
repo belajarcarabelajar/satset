@@ -12,7 +12,7 @@ import {
   clearNotesCache,
 } from '@/lib/notesCache';
 import { syncManager } from '@/lib/syncManager';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@/api/types';
 import type { EncryptionConfig } from '@/types/encryption';
 
 interface RawNoteRow {

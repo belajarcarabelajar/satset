@@ -1,7 +1,7 @@
 import { useCallback, useRef, useEffect } from 'react';
 import { notesApi } from '@/api/notesApi';
 import type { Note } from '@/hooks/useNotes';
-import type { User } from '@supabase/supabase-js';
+import type { User } from '@/api/types';
 import { NoteLimitError, NoteService } from '@/services/NoteService';
 import { queueNoteForSync } from '@/lib/pwaNotesQueue';
 import { encryptText, encryptNoteFields, isKeyValid } from '@/lib/encryption';

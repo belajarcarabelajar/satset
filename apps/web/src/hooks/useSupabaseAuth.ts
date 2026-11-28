@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import type { User, Session } from "@/api/types";
 
 // Track how many useSupabaseAuth instances are mounted.
 // Supabase auto-refresh and the visibility-change listener are global —

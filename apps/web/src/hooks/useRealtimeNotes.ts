@@ -20,7 +20,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { createUserRealtimeChannel } from '@/utils/realtimeUtils';
-import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { RealtimeChannel } from '@/api/types';
 
 /** Raw note row shape as received from Supabase Realtime payloads. */
 export interface RealtimeNotePayload {

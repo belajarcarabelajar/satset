@@ -4,7 +4,7 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 import { MemoryRouter } from 'react-router';
 import { Toaster } from 'sonner';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { Session } from '@supabase/supabase-js';
+import type { Session } from '@/api/types';
 import { E2eeGate } from '../E2eeGate';
 import { useE2ee } from '@/hooks/useE2ee';
 import { useSupabaseNotes } from '@/hooks/useSupabaseNotes';

@@ -163,7 +163,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
 
   it('clears credentials, closes dialog, and invokes onSuccess callback on successful verification', async () => {
     vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({
-      data: { user: {} as unknown as import('@supabase/supabase-js').User, session: {} as unknown as import('@supabase/supabase-js').Session },
+      data: { user: {} as unknown as import('@/api/types').User, session: {} as unknown as import('@/api/types').Session },
       error: null,
     });
 
