@@ -24,3 +24,8 @@ Istilah proyek satset. Hanya arti, tanpa detail implementasi.
 - **Leak-scan:** skrip CI yang gagal bila ada data pribadi atau nilai berbentuk rahasia yang tidak terdaftar, atau path terlarang.
 - **Flag kreator (creator flag):** jawaban server bahwa pemanggil adalah akun pemilik, diturunkan dari secret Pages.
 - **Kotak masuk tersegel (sealed inbox):** catatan agen yang dienkripsi ke kunci publik per user dan hanya dibuka oleh web app.
+- **String pairing (pairing string):** teks sekali tampil dari web app yang berisi alamat server, API key, kunci publik inbox, dan id kunci inbox, untuk menghubungkan agen.
+- **Sidik jari (fingerprint):** 20 karakter pendek dari hash kunci publik inbox, dibandingkan user antara web app dan agen.
+- **Kotak masuk agen (agent inbox):** tempat server menyimpan amplop tersegel dari agen sampai web app yang terbuka mengimpornya jadi catatan.
+- **Pasangan kunci inbox (inbox keypair):** kunci publik dan kunci privat per user untuk kotak masuk agen; kunci privat disimpan terbungkus DEK.
+- **Amplop tersegel (sealed envelope):** catatan agen yang sudah dienkripsi ke kunci publik inbox, satu-satunya bentuk yang dilihat server.
