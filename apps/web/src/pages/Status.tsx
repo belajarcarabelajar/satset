@@ -19,7 +19,6 @@ import {
   CheckCircle,
   AlertCircle,
   Database,
-  Shield,
   Globe,
   Loader2,
   RefreshCw,
@@ -50,8 +49,7 @@ interface ServiceCheck {
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+const HEALTH_URL = "/api/health";
 const CHECK_TIMEOUT_MS = 10_000;
 
 const CURRENT_VERSION = "v2.6.0";
@@ -69,14 +67,7 @@ const INITIAL_SERVICES: ServiceCheck[] = [
     name: "Database & API",
     status: "checking",
     icon: Database,
-    description: "Supabase PostgreSQL + REST API",
-    detail: "",
-  },
-  {
-    name: "Authentication",
-    status: "checking",
-    icon: Shield,
-    description: "Supabase Auth",
+    description: "Cloudflare D1 + Pages Functions",
     detail: "",
   },
 ];
@@ -133,9 +124,8 @@ function StatusIcon({ status }: { status: ServiceStatusType }) {
 /**
  * System status page component.
  *
- * Periodically probes each service (web app, API, auth, storage, Edge
- * Functions) via HTTP and reports its status as operational, degraded, or
- * down. Requests time out after `CHECK_TIMEOUT_MS`. Users can trigger a
+ * Probes `GET /api/health` (one D1 query through Pages Functions, which also
+ * serve sign-in) and reports the result as operational or down. Requests time out after `CHECK_TIMEOUT_MS`. Users can trigger a
  * manual re-check with the refresh button.
  *
  * @route /status
@@ -171,33 +161,30 @@ const Status = () => {
         detail: "Halaman berhasil dimuat — frontend berfungsi.",
       },
       { ...INITIAL_SERVICES[1] },
-      { ...INITIAL_SERVICES[2] },
     ];
 
-    if (!SUPABASE_URL || !SUPABASE_KEY) {
-      const msg = "Variabel environment Supabase belum dikonfigurasi.";
-      results[1] = { ...results[1], status: "degraded", detail: msg };
-      results[2] = { ...results[2], status: "degraded", detail: msg };
-      setServices(results);
-      setLastChecked(new Date());
-      setIsChecking(false);
-      return;
-    }
-
-    // --- Database & REST API ---
+    // --- Database & API (one D1 round trip through Pages Functions) ---
     try {
       const start = performance.now();
       const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/rest/v1/`,
-        { method: "HEAD", headers: { apikey: SUPABASE_KEY } },
+        HEALTH_URL,
+        { cache: "no-store" },
         CHECK_TIMEOUT_MS,
       );
       const latency = Math.round(performance.now() - start);
-      results[1] = {
-        ...results[1],
-        status: "operational",
-        detail: `Merespons dalam ${latency}ms (HTTP ${res.status}).`,
-      };
+      const body = (await res.json().catch(() => null)) as { ok?: unknown } | null;
+      results[1] =
+        res.ok && body?.ok === true
+          ? {
+            ...results[1],
+            status: "operational",
+            detail: `Merespons dalam ${latency}ms.`,
+          }
+          : {
+            ...results[1],
+            status: "down",
+            detail: `Database tidak merespons (HTTP ${res.status}).`,
+          };
     } catch (err) {
       results[1] = {
         ...results[1],
@@ -205,34 +192,7 @@ const Status = () => {
         detail:
           err instanceof DOMException && err.name === "AbortError"
             ? `Timeout setelah ${CHECK_TIMEOUT_MS / 1000} detik.`
-            : "Tidak dapat terhubung ke Supabase REST API.",
-      };
-    }
-
-    // --- Authentication ---
-    try {
-      const start = performance.now();
-      const res = await fetchWithTimeout(
-        `${SUPABASE_URL}/auth/v1/settings`,
-        { headers: { apikey: SUPABASE_KEY } },
-        CHECK_TIMEOUT_MS,
-      );
-      const latency = Math.round(performance.now() - start);
-      results[2] = {
-        ...results[2],
-        status: res.ok ? "operational" : "degraded",
-        detail: res.ok
-          ? `Merespons dalam ${latency}ms.`
-          : `HTTP ${res.status} — layanan mungkin terganggu.`,
-      };
-    } catch (err) {
-      results[2] = {
-        ...results[2],
-        status: "down",
-        detail:
-          err instanceof DOMException && err.name === "AbortError"
-            ? `Timeout setelah ${CHECK_TIMEOUT_MS / 1000} detik.`
-            : "Tidak dapat terhubung ke Supabase Auth.",
+            : "Tidak dapat terhubung ke server Satset.",
       };
     }
 
@@ -386,7 +346,7 @@ const Status = () => {
               <CardHeader>
                 <CardTitle>Status Layanan</CardTitle>
                 <CardDescription>
-                  Pengecekan langsung dari browser ke endpoint Supabase. Hasil
+                  Pengecekan langsung dari browser ke server Satset. Hasil
                   dapat bervariasi berdasarkan jaringan kamu.
                 </CardDescription>
               </CardHeader>
@@ -472,13 +432,13 @@ const Status = () => {
                   <div className="p-3 border rounded-lg">
                     <p className="font-semibold mb-1">Database</p>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Supabase (PostgreSQL)
+                      Cloudflare D1 (SQLite)
                     </p>
                   </div>
                   <div className="p-3 border rounded-lg">
                     <p className="font-semibold mb-1">Authentication</p>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Supabase Auth (Email, OAuth)
+                      Cloudflare Pages Functions (email, Google)
                     </p>
                   </div>
                   <div className="p-3 border rounded-lg">
@@ -491,9 +451,9 @@ const Status = () => {
                     </p>
                   </div>
                   <div className="p-3 border rounded-lg">
-                    <p className="font-semibold mb-1">Supabase Region</p>
+                    <p className="font-semibold mb-1">Hosting</p>
                     <p className="text-gray-600 dark:text-gray-400">
-                      Asia Pacific (Singapore)
+                      Cloudflare Pages
                     </p>
                   </div>
                   <div className="p-3 border rounded-lg">
@@ -517,8 +477,8 @@ const Status = () => {
               <CardContent className="text-sm text-gray-700 dark:text-gray-300 space-y-2">
                 <p>
                   Halaman ini melakukan{" "}
-                  <strong>client-side health check</strong> &mdash; pengecekan
-                  langsung dari browser kamu ke endpoint Supabase. Ini bukan
+                  <strong>client-side health check</strong>: pengecekan
+                  langsung dari browser kamu ke server Satset. Ini bukan
                   pengganti monitoring server-side 24/7.
                 </p>
                 <p>
