@@ -41,9 +41,9 @@ function describeDrift(prod: ColumnMap, repo: ColumnMap) {
 }
 
 describe("production schema baseline", () => {
-  test("prod snapshot loads all 42 tables", async () => {
+  test("prod snapshot loads all 44 tables", async () => {
     const prod = await columnMap(freshDb());
-    expect(prod.size).toBe(42);
+    expect(prod.size).toBe(44);
     expect(prod.get("teams")?.has("id")).toBe(true);
   });
 

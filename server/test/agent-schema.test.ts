@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { onRequest } from "../../functions/api/db";
 import type { DbPort } from "../db/port";
-import { PENDING_IN_PROD, d1FromSqlite, freshSqlite, prodWithPendingSqlite } from "./d1Sqlite";
+import { PENDING_IN_PROD, d1FromSqlite, freshSqlite, migratedSqlite, prodWithPendingSqlite } from "./d1Sqlite";
 import { signTestToken } from "./token";
 
 const MIGRATION = join(import.meta.dir, "..", "..", "migrations", "0008_agent_inbox.sql");
@@ -31,8 +31,11 @@ function plan(db: Database, sql: string, ...params: string[]): string[] {
 }
 
 describe("0008_agent_inbox schema", () => {
-  test("the migration is pending in production", () => {
-    expect(PENDING_IN_PROD).toContain("0008_agent_inbox.sql");
+  test("production has the migration: the snapshot carries its tables and columns and it is no longer pending", () => {
+    expect(PENDING_IN_PROD).not.toContain("0008_agent_inbox.sql");
+    const snapshot = freshSqlite();
+    expect(tables(snapshot)).toEqual(expect.arrayContaining(["agent_inbox", "api_key_rate"]));
+    expect(columns(snapshot, "user_keys")).toEqual(expect.arrayContaining(INBOX_KEY_COLUMNS));
   });
 
   test("user_keys gains the four nullable inbox key columns", () => {
@@ -51,30 +54,30 @@ describe("0008_agent_inbox schema", () => {
   });
 
   test("a token_hash lookup searches idx_api_keys_token_hash", () => {
-    const details = plan(prodWithPendingSqlite(), "SELECT id FROM api_keys WHERE token_hash = ?", "h");
+    const details = plan(migratedSqlite(), "SELECT id FROM api_keys WHERE token_hash = ?", "h");
     expect(details.join("\n")).toContain("USING INDEX idx_api_keys_token_hash");
   });
 
   test("control: without the migration a token_hash lookup scans api_keys", () => {
-    const details = plan(freshSqlite(), "SELECT id FROM api_keys WHERE token_hash = ?", "h");
+    const details = plan(migratedSqlite("0008"), "SELECT id FROM api_keys WHERE token_hash = ?", "h");
     expect(details.join("\n")).toContain("SCAN api_keys");
   });
 
   test("getPlanTier reads a covering index and sorts without a temp B-tree", () => {
     expect(readFileSync(PLAN_SOURCE, "utf8")).toContain(PLAN_TIER_SQL);
-    const details = plan(prodWithPendingSqlite(), PLAN_TIER_SQL, A).join("\n");
+    const details = plan(migratedSqlite(), PLAN_TIER_SQL, A).join("\n");
     expect(details).toContain("USING COVERING INDEX idx_subscriptions_user_created");
     expect(details).not.toContain("TEMP B-TREE");
   });
 
   test("control: without the migration getPlanTier scans subscriptions and sorts in a temp B-tree", () => {
-    const details = plan(freshSqlite(), PLAN_TIER_SQL, A).join("\n");
+    const details = plan(migratedSqlite("0008"), PLAN_TIER_SQL, A).join("\n");
     expect(details).toContain("SCAN subscriptions");
     expect(details).toContain("TEMP B-TREE");
   });
 
   test("the inbox count searches idx_agent_inbox_user_created", () => {
-    const db = prodWithPendingSqlite();
+    const db = migratedSqlite();
     expect(tables(db)).toContain("agent_inbox");
     const details = plan(db, "SELECT COUNT(*) FROM agent_inbox WHERE user_id = ?", A);
     expect(details.join("\n")).toContain("idx_agent_inbox_user_created");
@@ -88,7 +91,7 @@ describe("0008_agent_inbox schema", () => {
       .split("\n")
       .filter((line) => !line.trimStart().startsWith("--"))
       .join("\n");
-    const db = freshSqlite();
+    const db = migratedSqlite("0008");
     db.run(stripped);
     expect(tables(db)).toEqual(expect.arrayContaining(["agent_inbox", "api_key_rate"]));
     expect(columns(db, "user_keys")).toEqual(expect.arrayContaining(INBOX_KEY_COLUMNS));
@@ -136,7 +139,8 @@ const inboxIds = () => (raw.query("SELECT id FROM agent_inbox ORDER BY id").all(
 
 describe("gateway policy for the 0008 tables and columns", () => {
   beforeEach(async () => {
-    raw = prodWithPendingSqlite();
+    // The migrated database, not the tables-only snapshot: the rate-row triggers live in 0008.
+    raw = migratedSqlite();
     db = d1FromSqlite(raw);
     // Seeding needs the pending tables; assert them so a missing migration fails here as an assertion.
     expect(tables(raw)).toEqual(expect.arrayContaining(["agent_inbox", "api_key_rate"]));

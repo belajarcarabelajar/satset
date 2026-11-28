@@ -16,8 +16,8 @@ function tablesIn(sql: string): string[] {
 }
 
 describe("policy table", () => {
-  test("the snapshot has the 42 production tables", () => {
-    expect(tablesIn(snapshotSql())).toHaveLength(42);
+  test("the snapshot has the 44 production tables", () => {
+    expect(tablesIn(snapshotSql())).toHaveLength(44);
   });
 
   test("the snapshot plus the pending migrations has 44 tables", () => {
@@ -32,7 +32,8 @@ describe("policy table", () => {
     const sql = schemaSql();
     for (const [table, policy] of Object.entries(POLICY)) {
       const block = sql.split(`CREATE TABLE ${table} (`)[1]?.split(");")[0] ?? "";
-      const columns = new Set([...block.matchAll(/^[\s,]*(\w+)\s+(TEXT|INTEGER|REAL|BLOB)/gm)].map((m) => m[1]));
+      // A column added by ALTER TABLE in production is appended on the last line: ", a TEXT, b TEXT)".
+      const columns = new Set([...block.matchAll(/(?:^|,)\s*(\w+)\s+(TEXT|INTEGER|REAL|BLOB)\b/gm)].map((m) => m[1]));
       // Pending migrations can add a column to a snapshot table with ALTER TABLE.
       const added = new RegExp(`ALTER TABLE ${table} ADD COLUMN (\\w+)\\s+(TEXT|INTEGER|REAL|BLOB)`, "g");
       for (const m of sql.matchAll(added)) columns.add(m[1]);

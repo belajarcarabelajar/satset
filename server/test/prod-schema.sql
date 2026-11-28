@@ -35,6 +35,17 @@ CREATE TABLE admin_slow_queries (
     query TEXT
 );
 
+-- table agent_inbox
+CREATE TABLE agent_inbox (
+    id TEXT PRIMARY KEY NOT NULL,
+    user_id TEXT NOT NULL,
+    api_key_id TEXT NOT NULL,
+    inbox_key_id TEXT NOT NULL,
+    envelope TEXT NOT NULL,
+    byte_size INTEGER NOT NULL,
+    created_at TEXT NOT NULL
+);
+
 -- table ai_cache
 CREATE TABLE ai_cache (
     id TEXT PRIMARY KEY NOT NULL,
@@ -44,6 +55,13 @@ CREATE TABLE ai_cache (
     updated_at TEXT,
     user_id TEXT NOT NULL,
     expires_at TEXT
+);
+
+-- table api_key_rate
+CREATE TABLE api_key_rate (
+    api_key_id TEXT PRIMARY KEY NOT NULL,
+    window_start INTEGER NOT NULL,
+    count INTEGER NOT NULL
 );
 
 -- table api_keys
@@ -296,7 +314,7 @@ CREATE TABLE profiles (
     role TEXT NOT NULL,
     is_banned INTEGER,
     blog_role TEXT
-, email TEXT, password_hash TEXT);
+, email TEXT, password_hash TEXT, token_valid_after INTEGER NOT NULL DEFAULT 0, email_verified INTEGER NOT NULL DEFAULT 1, verification_sent_at TEXT);
 
 -- table shared_note_access_log
 CREATE TABLE shared_note_access_log (
@@ -475,7 +493,7 @@ CREATE TABLE user_keys (
     migrated_at TEXT,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
-);
+, inbox_public_key TEXT, inbox_private_key_enc TEXT, inbox_key_id TEXT, inbox_key_created_at TEXT);
 
 -- table user_stats
 CREATE TABLE user_stats (
