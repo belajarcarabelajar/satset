@@ -32,12 +32,24 @@ const loadInboxKeyRow = async (userId: string): Promise<InboxKeyRow | null> => {
  * unlocked DEK from useE2ee; while locked they refuse and the items stay in the inbox.
  * Items that fail keep their error until the next import or a discard.
  */
+const listInbox = async (): Promise<AgentInboxItem[]> => {
+    const { data, error } = await agentInboxApi.list();
+    if (error) throw new Error(error.message);
+    return data ?? [];
+};
+
+const logFetchError = (error: unknown) => {
+    if (import.meta.env.DEV) {
+        console.log("[ERROR]", "[useAgentInbox] Error fetching agent inbox:", error);
+    }
+};
+
 export function useAgentInbox() {
     const { user } = useAuth();
     const { dek, keyId } = useE2ee();
     const [items, setItems] = useState<AgentInboxItem[]>([]);
     const [errors, setErrors] = useState<Record<string, AgentItemError>>({});
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
     const [importing, setImporting] = useState(false);
 
     // A handler kept across an unlock wait reads the newest keys at call time.
@@ -53,21 +65,31 @@ export function useAgentInbox() {
         }
         setLoading(true);
         try {
-            const { data, error } = await agentInboxApi.list();
-            if (error) throw new Error(error.message);
-            setItems(data ?? []);
+            setItems(await listInbox());
         } catch (error: unknown) {
-            if (import.meta.env.DEV) {
-                console.log("[ERROR]", "[useAgentInbox] Error fetching agent inbox:", error);
-            }
+            logFetchError(error);
         } finally {
             setLoading(false);
         }
     }, [user]);
 
+    // Initial load on mount and when the user changes. State is set only after the await, and a
+    // reply that arrives after the user changed or the hook unmounted is dropped.
     useEffect(() => {
-        void fetchInbox();
-    }, [fetchInbox]);
+        let cancelled = false;
+        const load = user ? listInbox() : Promise.resolve<AgentInboxItem[]>([]);
+        load
+            .then((rows) => {
+                if (!cancelled) setItems(rows);
+            })
+            .catch(logFetchError)
+            .finally(() => {
+                if (!cancelled) setLoading(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [user]);
 
     /** Imports every pending item and returns how many became notes. */
     const importAll = useCallback(async (): Promise<number> => {
@@ -135,3 +157,5 @@ export function useAgentInbox() {
         refetch: fetchInbox,
     };
 }
+
+export type AgentInbox = ReturnType<typeof useAgentInbox>;

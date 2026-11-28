@@ -21,7 +21,7 @@ import NotificationItem from './NotificationItem';
 import { Button } from '@/components/ui/button';
 import { Bot, Check, Inbox, RefreshCw, Trash2, X, Loader2 } from 'lucide-react';
 import { useTelegramInbox } from '@/hooks/useTelegramInbox';
-import { useAgentInbox } from '@/hooks/useAgentInbox';
+import { useAgentInbox, type AgentInbox } from '@/hooks/useAgentInbox';
 import type { AgentImportStage } from '@/api/agentInboxApi';
 import { useE2ee } from '@/hooks/useE2ee';
 import { TELEGRAM_IMPORT_LOCKED_MESSAGE } from '@/api/telegramApi';
@@ -59,7 +59,11 @@ interface NotificationDropdownProps {
   updateNotificationReference: (id: string, refType: string, refId: string, newTitle: string) => Promise<void>;
   onClose: () => void;
   appUpdate?: AppUpdateInfo;
+  /** The bell's agent inbox, so its badge and this list share one state. Without it the dropdown loads its own. */
+  agentInbox?: AgentInbox;
 }
+
+type NotificationPanelProps = NotificationDropdownProps & { agentInbox: AgentInbox };
 
 /**
  * Scrollable notification list panel.
@@ -73,7 +77,19 @@ interface NotificationDropdownProps {
  *
  * @param props - {@link NotificationDropdownProps}
  */
-const NotificationDropdown = ({
+const NotificationDropdown = (props: NotificationDropdownProps) =>
+  props.agentInbox ? (
+    <NotificationPanel {...props} agentInbox={props.agentInbox} />
+  ) : (
+    <NotificationDropdownWithAgentInbox {...props} />
+  );
+
+const NotificationDropdownWithAgentInbox = (props: NotificationDropdownProps) => {
+  const agentInbox = useAgentInbox();
+  return <NotificationPanel {...props} agentInbox={agentInbox} />;
+};
+
+const NotificationPanel = ({
   notifications,
   onMarkAsRead,
   onMarkAllAsRead,
@@ -81,7 +97,8 @@ const NotificationDropdown = ({
   updateNotificationReference,
   onClose,
   appUpdate,
-}: NotificationDropdownProps) => {
+  agentInbox,
+}: NotificationPanelProps) => {
   const navigate = useNavigate();
   const [isApplyingUpdate, setIsApplyingUpdate] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
@@ -89,7 +106,6 @@ const NotificationDropdown = ({
   const { dek, keyId } = useE2ee();
   const importKeys = useMemo(() => ({ dek, keyId }), [dek, keyId]);
   const { processSingleItem } = useTelegramInbox(importKeys);
-  const agentInbox = useAgentInbox();
 
   // Ref so the async click handler sees a DEK that arrives while it waits.
   const importKeysRef = useRef(importKeys);
@@ -303,15 +319,14 @@ const NotificationDropdown = ({
                         </p>
                       )}
                     </div>
-                    {error && (
-                      <button
-                        onClick={() => void agentInbox.discard(item.id)}
-                        className="p-1 rounded-md text-foreground/50 hover:text-red-600 transition-colors shrink-0"
-                        aria-label="Hapus catatan agen ini"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </button>
-                    )}
+                    <button
+                      onClick={() => void agentInbox.discard(item.id)}
+                      disabled={agentInbox.importing}
+                      className="p-1 rounded-md text-foreground/50 hover:text-red-600 transition-colors shrink-0 disabled:opacity-50 disabled:pointer-events-none"
+                      aria-label="Hapus catatan agen ini"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
                   </li>
                 );
               })}
