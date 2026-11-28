@@ -14,6 +14,7 @@ const STAYING = "user-staying-id";
 /** Tables whose rows of the deleted user must be gone. */
 const DELETED = [
   "active_api_keys",
+  "agent_inbox",
   "ai_cache",
   "api_keys",
   "deleted_notes",
@@ -139,6 +140,20 @@ describe("delete-account", () => {
       expect(rows(sqlite, table, LEAVING)).toBe(0);
     });
   }
+
+  it("removes the rate-limit rows of the user's API keys and keeps another user's", async () => {
+    const sqlite = seeded();
+    for (const userId of [LEAVING, STAYING]) {
+      sqlite.query("INSERT INTO api_key_rate (api_key_id, window_start, count) VALUES (?, 0, 1)").run(`id-${userId}`);
+    }
+
+    const res = await deleteAccount(sqlite);
+
+    expect(res.status).toBe(200);
+    const left = (keyId: string) =>
+      (sqlite.query("SELECT COUNT(*) AS n FROM api_key_rate WHERE api_key_id = ?").get(keyId) as { n: number }).n;
+    expect([left(`id-${LEAVING}`), left(`id-${STAYING}`)]).toEqual([0, 1]);
+  });
 
   it("removes the profile", async () => {
     const sqlite = seeded();
