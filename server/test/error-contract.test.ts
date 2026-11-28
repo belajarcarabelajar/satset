@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { onRequest as authHandler } from "../../functions/api/auth/[[path]]";
 import { onRequest as functionsHandler } from "../../functions/api/functions/[[path]]";
 import { onRequest as notesHandler } from "../../functions/api/notes";
+import { onRequest as inboxHandler } from "../../functions/api/agent/inbox";
+import { hashToken } from "../../apps/web/src/utils/apiKeyUtils";
 import type { DbPort, DbStatement } from "../db/port";
 import { d1FromSqlite, prodWithPendingDb, prodWithPendingSqlite } from "./d1Sqlite";
 import { signTestToken } from "./token";
@@ -220,5 +222,37 @@ describe("functions endpoint never returns raw error text", () => {
     });
 
     await expectGenericError(res, 500);
+  });
+});
+
+describe("agent inbox endpoint keeps the {error, code} contract", () => {
+  const TOKEN = "satset_sk_" + "ef".repeat(32);
+
+  async function inboxCall(db: DbPort, auth = "Bearer " + TOKEN): Promise<Response> {
+    const request = jsonPost("/api/agent/inbox", JSON.stringify({ envelope: "x", inbox_key_id: "ik1" }), { Authorization: auth });
+    return await call(inboxHandler, request, { DB: db });
+  }
+
+  it("answers a generic error when D1 fails", async () => {
+    const db = intercept(prodWithPendingDb(), "api_keys", () => rejecting(D1_TEXT));
+
+    await expectGenericError(await inboxCall(db), 500);
+  });
+
+  it("answers a refusal as exactly {error, code} with no raw text", async () => {
+    const sqlite = prodWithPendingSqlite();
+    sqlite
+      .query("INSERT INTO api_keys (id, user_id, name, created_at, revoked, token_hash, token_preview, expires_at) VALUES ('k', ?, 'k', '2026-01-01T00:00:00Z', 1, ?, 'efef', NULL)")
+      .run(USER_ID, await hashToken(TOKEN));
+
+    for (const [auth, code] of [
+      ["Bearer nope", "invalid_key"],
+      ["Bearer " + TOKEN, "key_revoked"],
+    ]) {
+      const res = await inboxCall(d1FromSqlite(sqlite), auth);
+      const text = await res.text();
+      for (const marker of RAW_MARKERS) expect(text).not.toContain(marker);
+      expect(JSON.parse(text)).toEqual({ error: expect.any(String), code });
+    }
   });
 });
