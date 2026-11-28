@@ -18,7 +18,7 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { createUserRealtimeChannel } from '@/utils/realtimeUtils';
 import type { RealtimeChannel } from '@/api/types';
 
@@ -93,7 +93,7 @@ export function useRealtimeNotes({
       if (import.meta.env.DEV) {
         console.log('[Realtime] Unsubscribing notes channel for user:', userId);
       }
-      void supabase.removeChannel(channel);
+      void api.removeChannel(channel);
     };
   }, [userId]);
 }

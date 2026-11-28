@@ -14,7 +14,7 @@
  *  1. flushQueue()        — push pending local writes to Supabase
  *  2. pullRemoteNotes()   — pull remote changes, resolve conflicts
  *  3. backgroundSync()    — register SW sync tag if items remain
- *  4. dispatch event      — tell useSupabaseNotes to re-read notes
+ *  4. dispatch event      — tell useCloudNotes to re-read notes
  *
  * Usage:
  *   const { isOnline, isSyncing, pendingCount, lastPullResult } =
@@ -71,7 +71,7 @@ export function useOfflineSync(userId: string | null) {
    *  1. Push pending local writes to Supabase
    *  2. Pull remote changes and resolve conflicts
    *  3. Register Background Sync tag if items remain
-   *  4. Notify useSupabaseNotes to re-read (if anything changed)
+   *  4. Notify useCloudNotes to re-read (if anything changed)
    */
   const sync = useCallback(async () => {
     if (!userId || isSyncingRef.current || !navigator.onLine) return;
@@ -93,10 +93,10 @@ export function useOfflineSync(userId: string | null) {
           deleted: pullResult.deleted,
         });
 
-        // Step 3: If pull brought any changes, tell useSupabaseNotes
+        // Step 3: If pull brought any changes, tell useCloudNotes
         // to re-read from its data source (triggers a UI refresh).
         // This leverages the existing 'satset-notes-refresh' event
-        // that useSupabaseNotes already listens to.
+        // that useCloudNotes already listens to.
         const hasChanges =
           pullResult.inserted > 0 ||
           pullResult.updated > 0 ||

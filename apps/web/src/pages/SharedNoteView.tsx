@@ -9,7 +9,7 @@
  */
 import { useEffect, useState, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { sharedNoteApi } from '@/api/sharedNoteApi';
 import { decryptContent, importKeyFromHex } from '@/utils/sharedNoteCrypto';
 import { deviceKeyStore } from '@/hooks/useE2ee';
@@ -307,7 +307,7 @@ export default function SharedNoteView() {
         if (!noteData) return;
         try {
             setIsImporting(true);
-            const { data: { user } } = await supabase.auth.getUser();
+            const { data: { user } } = await api.auth.getUser();
 
             if (!user) {
                 toast.error("Please login first to import this note to your account.");
@@ -317,14 +317,14 @@ export default function SharedNoteView() {
 
             // The import is re-encrypted with the user's own DEK, so the server only ever stores v3.
             const dek = await deviceKeyStore.get(user.id);
-            const { data: keyRows } = await supabase.from('user_keys').select('key_id').eq('user_id', user.id);
+            const { data: keyRows } = await api.from('user_keys').select('key_id').eq('user_id', user.id);
             const keyId = (keyRows as Array<{ key_id: string }> | null)?.[0]?.key_id;
             if (!dek || !keyId || !token) {
                 toast.error("Buka kunci catatanmu di satset dulu, lalu coba impor lagi.");
                 return;
             }
 
-            const { data, error } = await (supabase.rpc as unknown as (fn: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>)('import_shared_note', {
+            const { data, error } = await (api.rpc as unknown as (fn: string, params: Record<string, unknown>) => Promise<{ data: Record<string, unknown> | null; error: { message?: string } | null }>)('import_shared_note', {
                 p_token: token,
                 p_title: await encryptV3(noteData.title || 'Imported Shared Note', dek, keyId),
                 p_content: await encryptV3(noteData.content || ' ', dek, keyId),

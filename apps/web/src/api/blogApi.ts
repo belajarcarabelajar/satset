@@ -1,4 +1,4 @@
-import { supabase } from './client';
+import { api } from './client';
 import { toMediaUrl } from '@/lib/storageUrl';
 
 const ALLOWED_MIME_TYPES = new Set([
@@ -50,7 +50,7 @@ export const blogApi = {
         // (Content-Type: image/*) instead of multipart/form-data.
         const arrayBuffer = await file.arrayBuffer();
 
-        const { error } = await supabase.storage
+        const { error } = await api.storage
             .from('blog-images')
             .upload(path, arrayBuffer, {
                 cacheControl: '31536000',
@@ -60,7 +60,7 @@ export const blogApi = {
 
         if (error) throw error;
 
-        const { data: urlData } = supabase.storage
+        const { data: urlData } = api.storage
             .from('blog-images')
             .getPublicUrl(path);
 
@@ -87,7 +87,7 @@ export const blogApi = {
             throw new Error('Invalid image path: path prefix is not a valid post UUID or upload folder');
         }
 
-        const { error } = await supabase.storage
+        const { error } = await api.storage
             .from('blog-images')
             .remove([path]);
 

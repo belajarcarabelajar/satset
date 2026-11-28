@@ -3,8 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import Profile from '../Profile';
 import { MemoryRouter } from 'react-router';
 import * as subscriptionHook from '@/hooks/useSubscription';
-import * as authHook from '@/hooks/useSupabaseAuth';
-import * as notesHook from '@/hooks/useSupabaseNotes';
+import * as authHook from '@/hooks/useAuth';
+import * as notesHook from '@/hooks/useCloudNotes';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
@@ -21,13 +21,13 @@ vi.mock('@/hooks/useSubscription', () => ({
 }));
 
 // Mock the auth hook
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
 // Mock the notes hook
-vi.mock('@/hooks/useSupabaseNotes', () => ({
-  useSupabaseNotes: vi.fn(),
+vi.mock('@/hooks/useCloudNotes', () => ({
+  useCloudNotes: vi.fn(),
 }));
 
 // Mock sonner toast functions
@@ -42,7 +42,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Spy handles for supabase auth and functions
+// Spy handles for api auth and functions
 const mockUpdateUser = vi.fn();
 const mockSignInWithPassword = vi.fn();
 const mockFunctionsInvoke = vi.fn();
@@ -84,8 +84,8 @@ vi.mock('@marsidev/react-turnstile', async () => {
   return { Turnstile };
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: vi.fn(() => ({
       select: (...args: unknown[]) => mockSelect(...args),
       upsert: (...args: unknown[]) => mockUpsert(...args),
@@ -134,7 +134,7 @@ window.IntersectionObserver = vi.fn().mockImplementation(() => ({
   disconnect: () => null,
 })) as unknown as typeof IntersectionObserver;
 
-// Default profile data returned from supabase
+// Default profile data returned from api
 const defaultProfileData = {
   display_name: 'John Doe',
   phone_number: '+62812345678',
@@ -142,7 +142,7 @@ const defaultProfileData = {
 };
 
 const resetMocks = () => {
-  // Re-wire supabase chain mocks
+  // Re-wire api chain mocks
   mockSingle.mockResolvedValue({ data: defaultProfileData, error: null });
   mockEq.mockReturnValue({ single: mockSingle });
   mockSelect.mockReturnValue({ eq: mockEq });
@@ -181,17 +181,17 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     } as unknown as ReturnType<typeof subscriptionHook.useSubscription>);
 
     // Default auth hook state
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com', user_metadata: {} },
       isLoading: false,
       session: { user: { id: 'user-123' } },
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     // Default notes hook state
-    vi.mocked(notesHook.useSupabaseNotes).mockReturnValue({
+    vi.mocked(notesHook.useCloudNotes).mockReturnValue({
       notes: [],
       getAllNotesForExport: vi.fn().mockResolvedValue([]),
-    } as unknown as ReturnType<typeof notesHook.useSupabaseNotes>);
+    } as unknown as ReturnType<typeof notesHook.useCloudNotes>);
   });
 
   afterEach(() => {
@@ -209,17 +209,17 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
   };
 
   it('should redirect unauthenticated users back to /auth', () => {
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: null,
       isLoading: false,
       session: null,
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
+    } as unknown as ReturnType<typeof authHook.useAuth>);
 
     renderProfile();
     expect(mockNavigate).toHaveBeenCalledWith('/auth');
   });
 
-  it('should render details fetched from supabase profile correctly', async () => {
+  it('should render details fetched from api profile correctly', async () => {
     const { container } = renderProfile();
 
     await waitFor(
@@ -392,10 +392,10 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
       },
     ];
     const mockGetBackupNotes = vi.fn().mockResolvedValue(mockNotes);
-    vi.mocked(notesHook.useSupabaseNotes).mockReturnValue({
-      notes: mockNotes as unknown as ReturnType<typeof notesHook.useSupabaseNotes>['notes'],
+    vi.mocked(notesHook.useCloudNotes).mockReturnValue({
+      notes: mockNotes as unknown as ReturnType<typeof notesHook.useCloudNotes>['notes'],
       getAllNotesForExport: mockGetBackupNotes,
-    } as unknown as ReturnType<typeof notesHook.useSupabaseNotes>);
+    } as unknown as ReturnType<typeof notesHook.useCloudNotes>);
 
     // Mock anchor creation — preserve createElement for non-'a' tags
     const mockAnchor = { click: vi.fn(), href: '', download: '' };
@@ -481,7 +481,7 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     );
   });
 
-  // The shape the real shim returns (apps/web/src/integrations/supabase/client.ts): a plain object, not an Error.
+  // The shape the real shim returns (apps/web/src/api/client.ts): a plain object, not an Error.
   const fnError = (code: string) => ({ data: null, error: { message: JSON.stringify({ error: 'x', code }) } });
 
   const openDeleteDialog = async () => {
@@ -632,15 +632,15 @@ describe('Profile - Creator Bypass Refactoring Regression Test', () => {
     vi.resetAllMocks();
     resetMocks();
 
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'test-id', email: 'test@example.com' },
       loading: false,
       session: null,
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
-    vi.mocked(notesHook.useSupabaseNotes).mockReturnValue({
+    } as unknown as ReturnType<typeof authHook.useAuth>);
+    vi.mocked(notesHook.useCloudNotes).mockReturnValue({
       notes: [],
       getAllNotesForExport: vi.fn().mockResolvedValue([]),
-    } as unknown as ReturnType<typeof notesHook.useSupabaseNotes>);
+    } as unknown as ReturnType<typeof notesHook.useCloudNotes>);
   });
 
   const renderProfile = () => {

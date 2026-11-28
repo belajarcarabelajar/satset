@@ -1,6 +1,6 @@
 import { useState, useCallback } from "react";
 import type { Note } from "@/hooks/useNotes";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useEncryption } from "@/hooks/useEncryption";
 import type { EncryptionConfig } from "@/types/encryption";
@@ -12,8 +12,8 @@ import { useNotesMutator } from "./useNotesMutator";
 import { useRealtimeNotes } from "./useRealtimeNotes";
 import type { RealtimeNotePayload } from "./useRealtimeNotes";
 
-export const useSupabaseNotes = () => {
-  const { user, session } = useSupabaseAuth();
+export const useCloudNotes = () => {
+  const { user, session } = useAuth();
   const { currentTier } = useSubscription();
   const { encryptionKey, keyring, isKeyReady, encryptionSalt, dek, keyId } = useEncryption(session);
   const encryption: EncryptionConfig = { isKeyReady, encryptionKey, encryptionSalt, keyring, dek, keyId };

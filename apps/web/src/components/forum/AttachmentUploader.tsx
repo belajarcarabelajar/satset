@@ -15,7 +15,7 @@
 
 import { useState, useRef, useCallback } from 'react';
 import { Paperclip, X, FileText, Loader2, Upload } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toMediaUrl } from '@/lib/storageUrl';
 import { useToast } from '@/hooks/use-toast';
 import imageCompression from 'browser-image-compression';
@@ -150,7 +150,7 @@ const AttachmentUploader = ({
       const arrayBuffer = await fileToUpload.arrayBuffer();
 
       try {
-        const { error: uploadError } = await supabase.storage
+        const { error: uploadError } = await api.storage
           .from('forum-attachments')
           .upload(path, arrayBuffer, {
             contentType: fileToUpload.type || 'application/octet-stream',
@@ -159,7 +159,7 @@ const AttachmentUploader = ({
 
         if (uploadError) throw uploadError;
 
-        const { data: urlData } = supabase.storage
+        const { data: urlData } = api.storage
           .from('forum-attachments')
           .getPublicUrl(path);
 
@@ -242,7 +242,7 @@ const AttachmentUploader = ({
 
     const path = removed ? storagePathFromUrl(removed.url) : null;
     if (path && path.startsWith(`${userId}/`)) {
-      void supabase.storage
+      void api.storage
         .from(BUCKET)
         .remove([path])
         .catch(() => {

@@ -8,8 +8,8 @@ import AuthConfirm from '../AuthConfirm';
 expect.extend(matchers);
 
 const mockVerify = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { auth: { verifyEmail: (...args: unknown[]) => mockVerify(...args) } },
+vi.mock('@/api/client', () => ({
+  api: { auth: { verifyEmail: (...args: unknown[]) => mockVerify(...args) } },
 }));
 
 const renderAt = (url: string) =>

@@ -21,9 +21,9 @@ vi.mock('react-router', async () => {
 });
 
 // Mock hooks
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 const mockUseSubscription = vi.fn();
@@ -69,8 +69,8 @@ const mockFrom = vi.fn((table: string) => {
   return chain;
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: (table: string) => mockFrom(table),
   },
 }));
@@ -84,7 +84,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     mockFetchNotesError = null;
 
     // Default authenticated state
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com' },
       isLoading: false,
     });
@@ -111,7 +111,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
 
   it('should render loading skeleton/state initially when authLoading or subLoading is true', () => {
     // Case 1: Auth is loading
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: null,
       isLoading: true,
     });
@@ -120,7 +120,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     unmount();
 
     // Case 2: Subscription is loading
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-123' },
       isLoading: false,
     });
@@ -133,7 +133,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
   });
 
   it('should redirect unauthenticated users to /auth', () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: null,
       isLoading: false,
     });
@@ -200,7 +200,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     fireEvent.click(refreshBtn);
 
     await waitFor(() => {
-      // It should trigger supabase fetches again
+      // It should trigger api fetches again
       expect(mockFrom).toHaveBeenCalledTimes(4); // 2 initially + 2 on refresh
     });
   });

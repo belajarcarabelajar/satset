@@ -1,19 +1,19 @@
 import { renderHook, waitFor } from '@testing-library/react';
 import { useSubscription, getStatusLabel } from '../useSubscription';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import * as authHook from '@/hooks/useSupabaseAuth';
+import * as authHook from '@/hooks/useAuth';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import React from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 
 // Mock the auth hook
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-    useSupabaseAuth: vi.fn(),
+vi.mock('@/hooks/useAuth', () => ({
+    useAuth: vi.fn(),
 }));
 
-// Mock supabase client
-vi.mock('@/integrations/supabase/client', () => ({
-    supabase: {
+// Mock api client
+vi.mock('@/api/client', () => ({
+    api: {
         from: vi.fn(() => ({
             select: vi.fn(() => ({
                 eq: vi.fn(() => ({
@@ -53,24 +53,24 @@ describe('useSubscription Bypass Mechanism', () => {
         vi.resetAllMocks();
         localStorage.clear();
         // plan-status names the creator; every other function call answers nothing.
-        vi.mocked(supabase.functions.invoke).mockImplementation((async (name: string) =>
+        vi.mocked(api.functions.invoke).mockImplementation((async (name: string) =>
             name === 'plan-status'
                 ? { data: { tier: 'free', creator: false, creatorTeamIds: [] }, error: null }
                 : { data: null, error: null }) as never);
     });
 
     const planStatusSays = (creator: boolean) =>
-        vi.mocked(supabase.functions.invoke).mockImplementation((async (name: string) =>
+        vi.mocked(api.functions.invoke).mockImplementation((async (name: string) =>
             name === 'plan-status'
                 ? { data: { tier: creator ? 'team' : 'free', creator, creatorTeamIds: [] }, error: null }
                 : { data: null, error: null }) as never);
 
     it('should return team tier and active status when plan-status says the user is the creator', async () => {
         planStatusSays(true);
-        vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
-            user: { id: 'test-creator-id' } as unknown as ReturnType<typeof authHook.useSupabaseAuth>['user'],
+        vi.mocked(authHook.useAuth).mockReturnValue({
+            user: { id: 'test-creator-id' } as unknown as ReturnType<typeof authHook.useAuth>['user'],
             loading: false,
-            session: null as unknown as ReturnType<typeof authHook.useSupabaseAuth>['session'],
+            session: null as unknown as ReturnType<typeof authHook.useAuth>['session'],
             isAdmin: false,
         });
 
@@ -87,10 +87,10 @@ describe('useSubscription Bypass Mechanism', () => {
 
     it('should not apply bypass when plan-status says the user is not the creator', async () => {
         planStatusSays(false);
-        vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
-            user: { id: 'regular-user-id' } as unknown as ReturnType<typeof authHook.useSupabaseAuth>['user'],
+        vi.mocked(authHook.useAuth).mockReturnValue({
+            user: { id: 'regular-user-id' } as unknown as ReturnType<typeof authHook.useAuth>['user'],
             loading: false,
-            session: null as unknown as ReturnType<typeof authHook.useSupabaseAuth>['session'],
+            session: null as unknown as ReturnType<typeof authHook.useAuth>['session'],
             isAdmin: false,
         });
 
@@ -98,7 +98,7 @@ describe('useSubscription Bypass Mechanism', () => {
             wrapper: createWrapper(),
         });
 
-        await waitFor(() => expect(supabase.functions.invoke).toHaveBeenCalledWith('plan-status'));
+        await waitFor(() => expect(api.functions.invoke).toHaveBeenCalledWith('plan-status'));
         expect(result.current.isCreatorBypass).toBe(false);
         // Since subscription mock returns null, default tier should be free
         expect(result.current.currentTier).toBe('free');

@@ -7,12 +7,12 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 
 expect.extend(matchers);
 
-// Mock useSupabaseAuth
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: vi.fn(),
+// Mock useAuth
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: vi.fn(),
 }));
 
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 
 // A helper component to inspect the router state and location properties inside the route
 const LocationInspector = () => {
@@ -30,8 +30,8 @@ describe('ProtectedRoute - Robust Auth Guard Tests', () => {
     vi.clearAllMocks();
   });
 
-  it('renders loading spinner when useSupabaseAuth returns isLoading=true', () => {
-    vi.mocked(useSupabaseAuth).mockReturnValue({
+  it('renders loading spinner when useAuth returns isLoading=true', () => {
+    vi.mocked(useAuth).mockReturnValue({
       user: null,
       isLoading: true,
       signOut: vi.fn(),
@@ -52,7 +52,7 @@ describe('ProtectedRoute - Robust Auth Guard Tests', () => {
   });
 
   it('renders children content when authenticated (user exists and isLoading=false)', () => {
-    vi.mocked(useSupabaseAuth).mockReturnValue({
+    vi.mocked(useAuth).mockReturnValue({
       user: { id: 'user-uuid-123', email: 'test@example.com' },
       isLoading: false,
       signOut: vi.fn(),
@@ -71,7 +71,7 @@ describe('ProtectedRoute - Robust Auth Guard Tests', () => {
   });
 
   it('redirects to /auth and preserves the original path in state when unauthenticated', () => {
-    vi.mocked(useSupabaseAuth).mockReturnValue({
+    vi.mocked(useAuth).mockReturnValue({
       user: null,
       isLoading: false,
       signOut: vi.fn(),

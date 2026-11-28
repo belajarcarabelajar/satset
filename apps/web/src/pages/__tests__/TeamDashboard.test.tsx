@@ -49,9 +49,9 @@ vi.mock('@/hooks/usePlanStatus', () => ({
   usePlanStatus: () => mockUsePlanStatus(),
 }));
 
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 const mockUseTeam = vi.fn();
@@ -98,7 +98,7 @@ describe('TeamDashboard Page — TDD Test Suite', () => {
     mockUsePlanStatus.mockReturnValue({ creator: false, creatorTeamIds: [], tier: 'team', isLoading: false });
 
     // Default Auth State: Authenticated
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'owner-id', email: 'owner@example.com' },
       isLoading: false,
     });
@@ -669,7 +669,7 @@ describe('TeamDashboard Page — TDD Test Suite', () => {
       leaveTeam: leaveTeamMock,
       isLeavingTeam: false,
     });
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'admin-id', email: 'admin@example.com' },
       isLoading: false,
     });

@@ -9,12 +9,12 @@
  * - `ProtectedRoute` (default) — wraps any route that requires authentication
  *
  * Related modules:
- * - `@/integrations/supabase/client` — Supabase client for session checks
+ * - `@/api/client` — Supabase client for session checks
  * - `src/App.tsx` — where protected routes are declared
  */
 
 import { Navigate, useLocation } from "react-router";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 
 /** Props for {@link ProtectedRoute}. */
 interface ProtectedRouteProps {
@@ -28,7 +28,7 @@ interface ProtectedRouteProps {
  * Preserves the intended destination so users can be redirected back after login.
  */
 const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
-  const { user, isLoading } = useSupabaseAuth();
+  const { user, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {

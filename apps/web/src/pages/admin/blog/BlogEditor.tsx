@@ -19,7 +19,7 @@ import { BlogMarkdown } from '@/components/blog/BlogMarkdown';
 import { BlogWysiwygEditor } from '@/components/admin/blog/BlogWysiwygEditor';
 import type { BlogCategory, BlogPostStatus } from '@/types/blog';
 import { generateSlug } from '@/utils/blogUtils';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { BlogFeaturedImage } from '@/components/admin/blog/BlogFeaturedImage';
 import { Separator } from '@/components/ui/separator';
@@ -37,7 +37,7 @@ function toLocalDateTimeInput(iso: string): string {
 const BlogEditor = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const isEditing = Boolean(id);
 

@@ -11,8 +11,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Bell, Check, Inbox, Loader2, ArrowLeft } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { api } from '@/api/client';
+import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { Notification } from '@/hooks/useNotifications';
 import NotificationItem from '@/components/notifications/NotificationItem';
@@ -31,7 +31,7 @@ const NOTIFICATIONS_PER_PAGE = 20;
  * @returns The Notifications page UI.
  */
 const Notifications = () => {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
 
@@ -60,7 +60,7 @@ const Notifications = () => {
       }
 
       try {
-        const { data, error } = await supabase
+        const { data, error } = await api
           .from('notifications')
           .select('*')
           .eq('user_id', user.id)
@@ -122,7 +122,7 @@ const Notifications = () => {
     );
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .update({ is_read: true })
         .eq('id', id)
@@ -159,7 +159,7 @@ const Notifications = () => {
     );
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .update({ is_read: true })
         .in('id', shownUnreadIds)
@@ -187,7 +187,7 @@ const Notifications = () => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .delete()
         .eq('id', id)

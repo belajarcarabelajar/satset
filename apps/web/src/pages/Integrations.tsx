@@ -9,7 +9,7 @@
  */
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -30,7 +30,7 @@ import { ApiKeysManager } from '@/components/integrations/ApiKeysManager';
  * @returns The Integrations page UI.
  */
 const Integrations = () => {
-    const { user, isLoading: authLoading } = useSupabaseAuth();
+    const { user, isLoading: authLoading } = useAuth();
     const navigate = useNavigate();
     const { isPro, isTeam, isLoading: subLoading } = useSubscription();
     const hasIntegrationAccess = isPro || isTeam;

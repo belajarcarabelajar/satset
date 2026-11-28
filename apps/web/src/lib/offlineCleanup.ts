@@ -25,7 +25,7 @@ import { syncManager } from '@/lib/syncManager';
 import { OFFLINE_QUERY_CACHE_KEY } from '@/lib/queryClient';
 import { SALT_CACHE_PREFIX } from '@/hooks/useEncryption';
 import { deviceKeyStore, type KeyStore } from '@/hooks/useE2ee';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { encryptV3, isV3 } from '@/lib/e2ee/keys';
 import { isEncrypted } from '@/lib/encryption';
 import { AI_CONSENT_KEY, AI_PHOTO_CONSENT_KEY } from '@/utils/aiContentUtils';
@@ -39,7 +39,7 @@ async function loadDeviceKey(userId: string, keyStore: KeyStore): Promise<{ dek:
   try {
     const dek = await keyStore.get(userId);
     if (!dek) return null;
-    const { data, error } = await supabase.from('user_keys').select('key_id').eq('user_id', userId).maybeSingle();
+    const { data, error } = await api.from('user_keys').select('key_id').eq('user_id', userId).maybeSingle();
     const keyId = (data as { key_id?: string } | null)?.key_id;
     return error || !keyId ? null : { dek, keyId };
   } catch {

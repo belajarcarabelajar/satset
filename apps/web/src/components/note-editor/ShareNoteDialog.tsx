@@ -25,7 +25,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Copy, Link, Trash2, Check, Lock, Loader2, AlertTriangle, Clock, Infinity as InfinityIcon, RefreshCw, ExternalLink, Globe, Users } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { sharedNoteApi } from '@/api/sharedNoteApi';
 import { encryptContent, generateEncryptionKey } from '@/utils/sharedNoteCrypto';
 import { generateSecureToken } from '@/utils/generateSecureToken';
@@ -127,10 +127,10 @@ export function ShareNoteDialog({ isOpen, onOpenChange, noteId, noteTitle, noteC
 
         async function fetchTeams() {
             try {
-                const { data: { user } } = await supabase.auth.getUser();
+                const { data: { user } } = await api.auth.getUser();
                 if (!user || cancelled) return;
 
-                const { data } = await supabase
+                const { data } = await api
                     .from('team_members')
                     .select('team_id, teams(id, name)')
                     .eq('user_id', user.id);
@@ -254,7 +254,7 @@ export function ShareNoteDialog({ isOpen, onOpenChange, noteId, noteTitle, noteC
         try {
             setIsGenerating(true);
 
-            const { data: { user } } = await supabase.auth.getUser();
+            const { data: { user } } = await api.auth.getUser();
             if (!user) throw new Error("Not authenticated");
 
             // A fresh key per share; it only ever leaves the device inside the link fragment.
@@ -276,7 +276,7 @@ export function ShareNoteDialog({ isOpen, onOpenChange, noteId, noteTitle, noteC
                 team_id: visibility === 'team' ? selectedTeamId : null,
             };
 
-            const { error } = await supabase
+            const { error } = await api
                 .from('shared_notes')
                 .upsert(upsertData, { onConflict: 'note_id' });
             if (error) throw error;
@@ -315,7 +315,7 @@ export function ShareNoteDialog({ isOpen, onOpenChange, noteId, noteTitle, noteC
         try {
             setIsRevoking(true);
 
-            const { data, error } = await supabase
+            const { data, error } = await api
                 .from('shared_notes')
                 .delete()
                 .eq('note_id', noteId)

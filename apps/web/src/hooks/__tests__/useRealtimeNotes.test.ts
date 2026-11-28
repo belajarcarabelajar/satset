@@ -31,8 +31,8 @@ const {
   };
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     channel: mockChannel,
     removeChannel: mockRemoveChannel,
   },
@@ -163,7 +163,7 @@ describe('useRealtimeNotes', () => {
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('should call supabase.removeChannel on unmount', () => {
+  it('should call api.removeChannel on unmount', () => {
     const { unmount } = renderHook(() =>
       useRealtimeNotes({ userId: MOCK_USER_ID })
     );

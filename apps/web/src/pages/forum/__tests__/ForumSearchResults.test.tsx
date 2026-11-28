@@ -36,8 +36,8 @@ vi.mock('@/lib/queryUtils', () => ({
 // ─── Supabase ─────────────────────────────────────────────────────────────────
 const mockFromFn = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: (...args: unknown[]) => mockFromFn(...args),
   },
 }));

@@ -19,10 +19,10 @@ const planStatus = (creator: boolean, isLoading = false) =>
 let AdminBilling: React.ComponentType<Record<string, never>>;
 
 
-// Mock useSupabaseAuth
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+// Mock useAuth
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // Mock useCreemAdmin
@@ -83,7 +83,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   };
 
   it('should block access and show Access Denied for unauthenticated users', () => {
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
 
     renderAdminBilling();
 
@@ -93,7 +93,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   });
 
   it('should block access and show Access Denied for non-admin users', () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'regular-user-uuid', email: 'user@satset.com' },
     });
 
@@ -104,7 +104,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   });
 
   it('should grant access when plan-status says the user is the creator', () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'admin-user-uuid', email: 'creator@satset.com' },
     });
     planStatus(true);
@@ -117,7 +117,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   });
 
   it('should show neither the dashboard nor Access Denied while plan-status is loading', () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'admin-user-uuid', email: 'creator@satset.com' },
     });
     planStatus(false, true);
@@ -129,7 +129,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   });
 
   it('should allow switching between different tabs and display corresponding components', async () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'admin-user-uuid', email: 'creator@satset.com' },
     });
     planStatus(true);
@@ -172,7 +172,7 @@ describe('AdminBilling Access Guard and Tab Navigation Tests', () => {
   });
 
   it('should increment refreshTrigger state when clicking Refresh button', () => {
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'admin-user-uuid', email: 'creator@satset.com' },
     });
     planStatus(true);

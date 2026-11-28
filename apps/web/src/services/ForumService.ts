@@ -1,5 +1,5 @@
 
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import type { ForumCategory, ForumThread, SortOption } from '@/types/forum';
 
 export type { ForumCategory, ForumThread, SortOption };
@@ -7,7 +7,7 @@ export type { ForumCategory, ForumThread, SortOption };
 export const forumService = {
     // Get all categories sorted by sort_order
     async getCategories() {
-        const { data, error } = await supabase
+        const { data, error } = await api
             .from('forum_categories')
             .select('id, name, slug, description, icon, color, is_restricted, thread_count, sort_order')
             .order('sort_order');
@@ -18,7 +18,7 @@ export const forumService = {
 
     // Get latest threads (for forum home page)
     async getLatestThreads(limit: number = 10) {
-        const { data, error } = await supabase
+        const { data, error } = await api
             .from('forum_threads')
             .select(`
                 *,
@@ -45,7 +45,7 @@ export const forumService = {
         const start = page * limit;
         const end = start + limit - 1;
 
-        let query = supabase
+        let query = api
             .from('forum_threads')
             .select(`
         *,
@@ -79,7 +79,7 @@ export const forumService = {
 
     // Get single category by slug
     async getCategoryBySlug(slug: string) {
-        const { data, error } = await supabase
+        const { data, error } = await api
             .from('forum_categories')
             .select('id, name, slug, description, icon, color, is_restricted, thread_count, sort_order')
             .eq('slug', slug)
@@ -102,7 +102,7 @@ export const forumService = {
         const start = page * limit;
         const end = start + limit - 1;
 
-        let query = supabase
+        let query = api
             .from('forum_threads')
             .select('*, profiles!forum_threads_user_id_profiles_fkey(display_name, avatar_url)')
             .eq('category_id', categoryId);
@@ -133,7 +133,7 @@ export const forumService = {
 
     // Get single thread by ID
     async getThreadById(threadId: string) {
-        const { data, error } = await supabase
+        const { data, error } = await api
             .from('forum_threads')
             .select(`
           *,

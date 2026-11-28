@@ -1,10 +1,10 @@
-import { supabase } from "./client";
-import type { TablesInsert } from "@/integrations/supabase/types";
+import { api } from "./client";
+import type { OnboardingSurveyInsert } from "./types";
 
 export const onboardingApi = {
   /** Check whether a user has completed the onboarding flow. */
   async getOnboardingStatus(userId: string) {
-    return await supabase
+    return await api
       .from('profiles')
       .select('onboarding_completed')
       .eq('id', userId)
@@ -12,13 +12,13 @@ export const onboardingApi = {
   },
 
   /** Save or update the onboarding survey (upsert by primary key). */
-  async upsertOnboardingSurvey(data: TablesInsert<'onboarding_surveys'>) {
-    return await supabase.from('onboarding_surveys').upsert(data);
+  async upsertOnboardingSurvey(data: OnboardingSurveyInsert) {
+    return await api.from('onboarding_surveys').upsert(data);
   },
 
   /** Mark onboarding as complete with a timestamp for analytics. */
   async markOnboardingComplete(userId: string) {
-    return await supabase
+    return await api
       .from('profiles')
       .update({
         onboarding_completed: true,

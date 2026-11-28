@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import {
   deviceKeyStore,
   dexieLocalStore,
@@ -75,7 +75,7 @@ export const E2eeGate = ({
   keyStore?: KeyStore;
   localStore?: LocalStoreFactory;
 }) => {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const value = useE2eeController(user ? { id: user.id, email: user.email } : null, keyStore, localStore);
   return (
     <E2eeContext.Provider value={value}>

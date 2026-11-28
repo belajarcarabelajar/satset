@@ -24,7 +24,7 @@ import {
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router";
 import { SubscriptionManager } from "../components/pricing/SubscriptionManager";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useCurrencyRate } from "@/hooks/useCurrencyRate";
 import { useState } from "react";
@@ -41,7 +41,7 @@ import type { BillingCycle, Currency } from "../components/pricing/PricingData";
  * @returns The Billing page UI.
  */
 export default function Billing() {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { subscription, isCreatorBypass } = useSubscription({ mode: "live" });
 
   const [billingCycle] = useState<BillingCycle>("monthly");

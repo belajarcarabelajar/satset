@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { AiConsentDialog } from '@/components/ai/AiConsentDialog';
 import { securityClaims } from '@/content/securityClaims';
 
@@ -177,7 +177,7 @@ export const invokeAIContent = async <T>(
         const isPartial = options?.isPartialSelection ?? false;
         const truncatedContent = truncateForAI(content, isPartial);
 
-        const { data, error } = await supabase.functions.invoke('generate-ai-content', {
+        const { data, error } = await api.functions.invoke('generate-ai-content', {
             body: {
                 content: truncatedContent,
                 type,

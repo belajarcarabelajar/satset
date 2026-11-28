@@ -12,7 +12,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Search, X } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { safeOrIlike } from '@/lib/queryUtils';
 import ForumCategoryBadge from './ForumCategoryBadge';
 import { cn } from '@/lib/utils';
@@ -147,7 +147,7 @@ const ForumSearch = ({ defaultValue = '', onSearch, className }: ForumSearchProp
 
     setIsSearching(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('forum_threads')
         .select('id, title, content, forum_categories(name, slug, color, icon)')
         .or(`${safeOrIlike('title', searchQuery)},${safeOrIlike('content', searchQuery)}`)

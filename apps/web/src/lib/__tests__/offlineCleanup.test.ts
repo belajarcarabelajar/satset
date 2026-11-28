@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 
-const { supabaseFrom } = vi.hoisted(() => ({ supabaseFrom: vi.fn() }));
+const { apiFrom } = vi.hoisted(() => ({ apiFrom: vi.fn() }));
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: supabaseFrom },
+vi.mock('@/api/client', () => ({
+  api: { from: apiFrom },
 }));
 
 // In-memory stand-in for the Dexie tables, so the test can assert what is
@@ -138,7 +138,7 @@ const deviceDek = (): Promise<CryptoKey> =>
 /** Serves user_keys with `keyId` and records every note row the push upserts. */
 function serverRecordingUpserts(keyId: string) {
   const upserts: Array<Record<string, unknown>> = [];
-  supabaseFrom.mockImplementation((table: string) => {
+  apiFrom.mockImplementation((table: string) => {
     const builder = {
       select: () => builder,
       eq: () => builder,
@@ -179,7 +179,7 @@ function serverAcceptsUpsert() {
 
 beforeEach(() => {
   fakeDb.reset();
-  supabaseFrom.mockReset();
+  apiFrom.mockReset();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -249,7 +249,7 @@ describe('clearAllLocalUserData', () => {
 
 describe('prepareLogout', () => {
   it('reports pending changes when the push fails and deletes nothing', async () => {
-    supabaseFrom.mockImplementation(() => {
+    apiFrom.mockImplementation(() => {
       throw new Error('offline');
     });
     await seedPendingUpdate('note-1');
@@ -259,7 +259,7 @@ describe('prepareLogout', () => {
     const result = await prepareLogout(USER_ID);
 
     expect(result).toEqual({ pending: 1 });
-    expect(supabaseFrom).toHaveBeenCalled();
+    expect(apiFrom).toHaveBeenCalled();
     expect(fakeDb.notes.all()).toHaveLength(1);
     expect(fakeDb.sync_queue.all()).toHaveLength(1);
     expect(loadDraft('note-1')).not.toBeNull();
@@ -267,7 +267,7 @@ describe('prepareLogout', () => {
   });
 
   it('pushes the queue first and reports zero pending when the push succeeds', async () => {
-    supabaseFrom.mockImplementation(() => serverAcceptsUpsert());
+    apiFrom.mockImplementation(() => serverAcceptsUpsert());
     await seedPendingUpdate('note-1');
 
     const result = await prepareLogout(USER_ID);
@@ -278,19 +278,19 @@ describe('prepareLogout', () => {
   });
 
   it('skips the push while offline so the retry budget is not spent', async () => {
-    supabaseFrom.mockImplementation(() => serverAcceptsUpsert());
+    apiFrom.mockImplementation(() => serverAcceptsUpsert());
     await seedPendingUpdate('note-1');
     goOffline();
 
     const result = await prepareLogout(USER_ID);
 
     expect(result).toEqual({ pending: 1 });
-    expect(supabaseFrom).not.toHaveBeenCalled();
+    expect(apiFrom).not.toHaveBeenCalled();
     expect(fakeDb.sync_queue.all()[0].retries).toBe(0);
   });
 
   it('reports pending -1 when the pending count cannot be read', async () => {
-    supabaseFrom.mockImplementation(() => serverAcceptsUpsert());
+    apiFrom.mockImplementation(() => serverAcceptsUpsert());
     await seedPendingUpdate('note-1');
     const realWhere = fakeDb.sync_queue.where;
     vi.spyOn(fakeDb.sync_queue, 'where').mockImplementation((field: string) => ({

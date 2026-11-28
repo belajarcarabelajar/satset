@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import type { Session } from '@/api/types';
 import {
   generateSalt,
@@ -52,7 +52,7 @@ export const useEncryption = (session: Session | null) => {
     }
 
     // Fetch from DB
-    const { data: profile, error: fetchError } = await supabase
+    const { data: profile, error: fetchError } = await api
       .from('profiles')
       .select('encryption_salt')
       .eq('id', userId)

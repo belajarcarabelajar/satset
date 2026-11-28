@@ -10,7 +10,7 @@
  * - `BlogFeaturedImage` — controlled file-upload field with preview and clear button
  *
  * Related modules:
- * - `@/integrations/supabase/client` — storage upload
+ * - `@/api/client` — storage upload
  * - `browser-image-compression` — client-side compression before upload
  * - `BlogWysiwygEditor` / admin blog post form — parent consumers
  */
@@ -19,7 +19,7 @@ import { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { X, Upload, Loader2, RefreshCw, Link } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toMediaUrl } from '@/lib/storageUrl';
 import { useToast } from '@/hooks/use-toast';
 import imageCompression from 'browser-image-compression';
@@ -86,7 +86,7 @@ export function BlogFeaturedImage({ value, onChange }: BlogFeaturedImageProps) {
             // the upload proxy can handle directly via express.raw().
             const arrayBuffer = await fileToUpload.arrayBuffer();
 
-            const { error } = await supabase.storage
+            const { error } = await api.storage
                 .from('blog-images')
                 .upload(filePath, arrayBuffer, {
                     contentType: fileToUpload.type || 'image/png',
@@ -95,7 +95,7 @@ export function BlogFeaturedImage({ value, onChange }: BlogFeaturedImageProps) {
 
             if (error) throw error;
 
-            const { data: { publicUrl } } = supabase.storage
+            const { data: { publicUrl } } = api.storage
                 .from('blog-images')
                 .getPublicUrl(filePath);
 

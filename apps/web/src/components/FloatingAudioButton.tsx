@@ -11,16 +11,16 @@
  *
  * Related modules:
  * - `AudioRecorder` — toolbar variant of the same recording functionality
- * - `supabase/functions/transcribe-audio` — backend transcription handler
+ * - `api/functions/transcribe-audio` — backend transcription handler
  * - `@/hooks/use-mobile` — viewport-width mobile detection hook
  */
 
 import { useState, useRef, useEffect } from 'react';
 import { Mic, Square, Loader2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { getSupabaseFunctionError } from '@/utils/errorUtils';
+import { getFunctionError } from '@/utils/errorUtils';
 
 /** Longest recording sent to the paid transcription function. */
 const MAX_RECORDING_MS = 5 * 60 * 1000;
@@ -154,7 +154,7 @@ const FloatingAudioButton = ({ onTranscriptionComplete, textareaRef }: FloatingA
       formData.append('file', audioBlob, 'recording.webm');
 
       // Call Supabase Edge Function
-      const { data, error } = await supabase.functions.invoke('transcribe-audio', {
+      const { data, error } = await api.functions.invoke('transcribe-audio', {
         body: formData,
       });
 
@@ -174,7 +174,7 @@ const FloatingAudioButton = ({ onTranscriptionComplete, textareaRef }: FloatingA
          
         console.log("[ERROR]",'[FloatingAudioButton] Error transcribing audio:', error);
       }
-      const errorMessage = await getSupabaseFunctionError(error, 'Could not transcribe audio');
+      const errorMessage = await getFunctionError(error, 'Could not transcribe audio');
 
       toast({
         title: 'Transcription failed',

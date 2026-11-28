@@ -8,9 +8,9 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useSubscription, USAGE_LIMITS } from '@/hooks/useSubscription';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Button } from '@/components/ui/button';
@@ -36,7 +36,7 @@ interface UserUsageData {
  * @returns The Usage page UI.
  */
 const Usage = () => {
-    const { user, isLoading: authLoading } = useSupabaseAuth();
+    const { user, isLoading: authLoading } = useAuth();
     const { currentTier, isLoading: subLoading, isPro, isTeam, isCreatorBypass } = useSubscription();
     const navigate = useNavigate();
 
@@ -48,7 +48,7 @@ const Usage = () => {
         if (!user?.id) return;
         setIsLoading(true);
         try {
-            const { data, error } = await supabase
+            const { data, error } = await api
                 .from('user_usage')
                 .select('*')
                 .eq('user_id', user.id);
@@ -65,7 +65,7 @@ const Usage = () => {
             setUsageData(usageMap);
 
             // Fetch note limits
-            const { count: noteCount, error: countError } = await supabase
+            const { count: noteCount, error: countError } = await api
                 .from('notes')
                 .select('*', { count: 'exact', head: true })
                 .eq('user_id', user.id);

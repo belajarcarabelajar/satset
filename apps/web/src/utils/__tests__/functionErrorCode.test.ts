@@ -4,7 +4,7 @@
 // Drives the real client shim against a mocked fetch, so the parser is tested on the
 // error shape production returns, not on a hand-made one.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { functionErrorCode } from '../errorUtils';
 
 describe('functionErrorCode on the real shim error', () => {
@@ -23,7 +23,7 @@ describe('functionErrorCode on the real shim error', () => {
       )
     );
 
-    const { error } = await supabase.functions.invoke('delete-account', { body: {} });
+    const { error } = await api.functions.invoke('delete-account', { body: {} });
 
     expect(functionErrorCode(error)).toBe('reauth_required');
   });

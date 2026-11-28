@@ -337,7 +337,7 @@ const DYNAMIC: Record<string, Extra> = {
 // The profile fallback insert runs for a user who has no profile row yet. The only
 // forum_threads updates in ForumThread.tsx are pin and lock, which are moderator-only.
 const ACTOR: Record<string, string> = {
-  "apps/web/src/hooks/useSupabaseAuth.ts|profiles|insert": NEW_USER,
+  "apps/web/src/hooks/useAuth.ts|profiles|insert": NEW_USER,
   "apps/web/src/pages/forum/ForumThread.tsx|forum_threads|update": MOD,
   "apps/web/src/hooks/useE2ee.ts|user_keys|insert": NEW_USER,
 };

@@ -14,7 +14,7 @@ const B = "user-b";
 
 let db: DbPort;
 
-// Same body the client shim sends (apps/web/src/integrations/supabase/client.ts): `fields` is always present.
+// Same body the client shim sends (apps/web/src/api/client.ts): `fields` is always present.
 function req(table: string, action: string, extra: Record<string, unknown> = {}): DbRequest {
   return { table, action, filters: [], data: null, orderBy: null, range: null, limit: null, fields: "*", ...extra } as DbRequest;
 }

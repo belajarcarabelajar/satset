@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "bun:test";
 import { onRequest } from "../../functions/api/auth/[[path]]";
-import { supabase } from "../../apps/web/src/integrations/supabase/client";
+import { api } from "../../apps/web/src/api/client";
 import { getUser, signToken } from "../auth/jwt";
 import type { DbPort } from "../db/port";
 import { prodWithPendingDb } from "./d1Sqlite";
@@ -109,7 +109,7 @@ describe("web signOut", () => {
       return new Response("{}", { status: 200 });
     }) as typeof fetch;
 
-    const result = await supabase.auth.signOut();
+    const result = await api.auth.signOut();
 
     expect(result).toEqual({ error: null });
     expect(calls).toEqual([{ url: "/api/auth/logout", method: "POST", auth: "Bearer tok-123", hadSession: true }]);
@@ -123,7 +123,7 @@ describe("web signOut", () => {
       throw new TypeError("offline");
     }) as unknown as typeof fetch;
 
-    expect(await supabase.auth.signOut()).toEqual({ error: null });
+    expect(await api.auth.signOut()).toEqual({ error: null });
     expect(storage.getItem("satset-session")).toBeNull();
   });
 });

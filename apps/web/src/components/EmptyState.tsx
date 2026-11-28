@@ -10,7 +10,7 @@
  *
  * Related modules:
  * - `AudioRecorder` / `FloatingAudioButton` — shared audio-transcription pattern
- * - `supabase/functions/transcribe-audio` — backend transcription handler
+ * - `api/functions/transcribe-audio` — backend transcription handler
  * - `@/hooks/useNotes` — creates the first note via `onCreateNote`
  */
 
@@ -18,9 +18,9 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router";
 import { BookOpen, FileText, Mic, Image as ImageIcon, PenLine, Square, Loader2 } from "lucide-react";
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { useToast } from '@/hooks/use-toast';
-import { getSupabaseFunctionError } from '@/utils/errorUtils';
+import { getFunctionError } from '@/utils/errorUtils';
 
 /** Longest recording sent to the paid transcription function. */
 const MAX_RECORDING_MS = 5 * 60 * 1000;
@@ -168,7 +168,7 @@ const EmptyState = ({ onCreateNote, onFileSelect, onVoiceTranscription, showDrop
       const formData = new FormData();
       formData.append('file', audioBlob, 'recording.webm');
 
-      const { data, error } = await supabase.functions.invoke('transcribe-audio', {
+      const { data, error } = await api.functions.invoke('transcribe-audio', {
         body: formData,
       });
 
@@ -187,7 +187,7 @@ const EmptyState = ({ onCreateNote, onFileSelect, onVoiceTranscription, showDrop
 
         console.log("[ERROR]", '[EmptyState] Error transcribing audio:', error);
       }
-      const errorMessage = await getSupabaseFunctionError(error, 'Gagal mentranskripsi audio');
+      const errorMessage = await getFunctionError(error, 'Gagal mentranskripsi audio');
 
       toast({
         title: 'Transkripsi gagal',

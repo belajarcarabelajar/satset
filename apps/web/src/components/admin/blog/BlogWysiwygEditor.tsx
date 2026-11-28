@@ -21,7 +21,7 @@
  * Related modules:
  * - `BlogMarkdown` — renders the HTML produced by this editor on the public site
  * - `BlogFeaturedImage` — companion upload field in the same editor form
- * - `@/integrations/supabase/client` — storage upload for inline images
+ * - `@/api/client` — storage upload for inline images
  */
 
 import { useEditor, EditorContent, type Editor } from '@tiptap/react';

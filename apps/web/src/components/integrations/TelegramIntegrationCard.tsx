@@ -15,14 +15,14 @@
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import { useTelegramIntegration } from '@/hooks/useTelegramIntegration';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { MessageSquare, Loader2, Check, Unplug, CheckCircle, AlertCircle, Webhook, RefreshCw, Settings, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import { supabase } from '@/integrations/supabase/client';
-import { getSupabaseFunctionError } from '@/utils/errorUtils';
+import { api } from '@/api/client';
+import { getFunctionError } from '@/utils/errorUtils';
 import { telegramApi, type TelegramIntegration as LinkedTelegram } from '@/api/telegramApi';
 import {
     AlertDialog,
@@ -53,7 +53,7 @@ const PAIRING_POLL_TIMEOUT_MS = 10 * 60 * 1000;
  * 10 minutes, when the shown code is cleared.
  */
 export function TelegramIntegrationCard() {
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
 
     const {
         integration,
@@ -110,7 +110,7 @@ export function TelegramIntegrationCard() {
     const checkWebhookStatusInternal = async () => {
         setWebhookStatus('checking');
         try {
-            const { data, error } = await supabase.functions.invoke('telegram-setup-webhook', {
+            const { data, error } = await api.functions.invoke('telegram-setup-webhook', {
                 body: { action: 'verify' }
             });
 
@@ -129,7 +129,7 @@ export function TelegramIntegrationCard() {
 
             // Only show error if it's not a 403 (expected for non-admins)
             if (isAdmin) {
-                const errorMessage = await getSupabaseFunctionError(error, 'Gagal memeriksa status webhook');
+                const errorMessage = await getFunctionError(error, 'Gagal memeriksa status webhook');
                 toast.error(errorMessage);
             }
         }
@@ -140,7 +140,7 @@ export function TelegramIntegrationCard() {
         const checkAdmin = async () => {
             if (!user) return;
             try {
-                const { data, error } = await supabase.functions.invoke('telegram-setup-webhook', {
+                const { data, error } = await api.functions.invoke('telegram-setup-webhook', {
                     body: { action: 'check_admin' }
                 });
 
@@ -168,7 +168,7 @@ export function TelegramIntegrationCard() {
     const setupWebhook = async () => {
         setSettingUpWebhook(true);
         try {
-            const { data, error } = await supabase.functions.invoke('telegram-setup-webhook', {
+            const { data, error } = await api.functions.invoke('telegram-setup-webhook', {
                 body: { action: 'setup' }
             });
 
@@ -184,7 +184,7 @@ export function TelegramIntegrationCard() {
             if (import.meta.env.DEV) {
                 console.log("[ERROR]", '[Integrations] Failed to setup webhook:', error);
             }
-            const errorMessage = await getSupabaseFunctionError(error, 'Gagal setup webhook');
+            const errorMessage = await getFunctionError(error, 'Gagal setup webhook');
             toast.error(errorMessage);
         } finally {
             setSettingUpWebhook(false);

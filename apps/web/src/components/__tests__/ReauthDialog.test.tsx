@@ -33,8 +33,8 @@ vi.mock('@marsidev/react-turnstile', async () => {
 });
 
 // Mock Supabase client
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     auth: {
       signInWithPassword: vi.fn(),
     },
@@ -49,7 +49,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { toast } from 'sonner';
 
 describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
@@ -112,11 +112,11 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
     }
 
     expect(screen.getByText('Password tidak boleh kosong')).toBeInTheDocument();
-    expect(supabase.auth.signInWithPassword).not.toHaveBeenCalled();
+    expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
   it('displays authentication error if password verification fails', async () => {
-    vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({
+    vi.mocked(api.auth.signInWithPassword).mockResolvedValue({
       data: { user: null, session: null },
       error: { message: 'Invalid credentials', status: 400, name: 'AuthError' },
     });
@@ -133,7 +133,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
       });
     }
 
-    expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+    expect(api.auth.signInWithPassword).toHaveBeenCalledWith({
       email: mockUserEmail,
       password: 'wrongpassword',
       options: { captchaToken: 'captcha-token' },
@@ -162,7 +162,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
   });
 
   it('clears credentials, closes dialog, and invokes onSuccess callback on successful verification', async () => {
-    vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({
+    vi.mocked(api.auth.signInWithPassword).mockResolvedValue({
       data: { user: {} as unknown as import('@/api/types').User, session: {} as unknown as import('@/api/types').Session },
       error: null,
     });
@@ -186,7 +186,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
   });
 
   it('handles verification exception throwing state gracefully', async () => {
-    vi.mocked(supabase.auth.signInWithPassword).mockRejectedValue(new Error('Network anomaly'));
+    vi.mocked(api.auth.signInWithPassword).mockRejectedValue(new Error('Network anomaly'));
 
     renderReauthDialog(true);
 
@@ -227,7 +227,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
   });
 
   it('sends the captcha token with the re-authentication login', async () => {
-    vi.mocked(supabase.auth.signInWithPassword).mockResolvedValue({
+    vi.mocked(api.auth.signInWithPassword).mockResolvedValue({
       data: { user: null, session: null },
       error: null,
     } as never);
@@ -237,7 +237,7 @@ describe('ReauthDialog - Robust Password Confirmation Dialog Tests', () => {
     fireEvent.submit(screen.getByPlaceholderText('Masukkan password Anda').closest('form') as HTMLFormElement);
 
     await vi.waitFor(() => {
-      expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
+      expect(api.auth.signInWithPassword).toHaveBeenCalledWith({
         email: mockUserEmail,
         password: 'rahasia',
         options: { captchaToken: 'captcha-token' },

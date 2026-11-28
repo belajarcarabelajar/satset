@@ -12,8 +12,8 @@ import MobileToolbarDropdown from '@/components/note-editor/MobileToolbarDropdow
 import Profile from '@/pages/Profile';
 import { E2eeContext, type E2eeStatus, type E2eeValue } from '@/hooks/useE2ee';
 import * as subscriptionHook from '@/hooks/useSubscription';
-import * as authHook from '@/hooks/useSupabaseAuth';
-import * as notesHook from '@/hooks/useSupabaseNotes';
+import * as authHook from '@/hooks/useAuth';
+import * as notesHook from '@/hooks/useCloudNotes';
 
 expect.extend(matchers);
 vi.setConfig({ testTimeout: 60000 });
@@ -41,8 +41,8 @@ vi.mock('@/lib/fileImport', () => ({ processFile: vi.fn() }));
 vi.mock('@/utils/imageOCR', () => ({ validateImageFile: vi.fn(), extractTextFromImage: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }));
 vi.mock('@/hooks/useSubscription', () => ({ useSubscription: vi.fn() }));
-vi.mock('@/hooks/useSupabaseAuth', () => ({ useSupabaseAuth: vi.fn() }));
-vi.mock('@/hooks/useSupabaseNotes', () => ({ useSupabaseNotes: vi.fn() }));
+vi.mock('@/hooks/useAuth', () => ({ useAuth: vi.fn() }));
+vi.mock('@/hooks/useCloudNotes', () => ({ useCloudNotes: vi.fn() }));
 vi.mock('@/lib/offlineCleanup', () => ({ clearAllLocalUserData: vi.fn(), prepareLogout: vi.fn() }));
 vi.mock('@/contexts/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', setTheme: vi.fn() }),
@@ -54,11 +54,11 @@ vi.mock('react-router', async () => ({
 }));
 
 const profileRow = { display_name: 'Budi', phone_number: '', avatar_url: '' };
-vi.mock('@/integrations/supabase/client', () => {
+vi.mock('@/api/client', () => {
   const single = () => Promise.resolve({ data: profileRow, error: null });
   const ok = () => Promise.resolve({ data: null, error: null });
   return {
-    supabase: {
+    api: {
       from: () => ({
         select: () => ({ eq: () => ({ single, maybeSingle: single }) }),
         upsert: ok,
@@ -220,15 +220,15 @@ describe('ganti passphrase di Profil', () => {
       isCreatorBypass: false,
       currentTier: 'free',
     } as unknown as ReturnType<typeof subscriptionHook.useSubscription>);
-    vi.mocked(authHook.useSupabaseAuth).mockReturnValue({
+    vi.mocked(authHook.useAuth).mockReturnValue({
       user: { id: 'user-123', email: 'user@example.com', user_metadata: {} },
       isLoading: false,
       session: { user: { id: 'user-123' } },
-    } as unknown as ReturnType<typeof authHook.useSupabaseAuth>);
-    vi.mocked(notesHook.useSupabaseNotes).mockReturnValue({
+    } as unknown as ReturnType<typeof authHook.useAuth>);
+    vi.mocked(notesHook.useCloudNotes).mockReturnValue({
       notes: [],
       getAllNotesForExport: vi.fn().mockResolvedValue([]),
-    } as unknown as ReturnType<typeof notesHook.useSupabaseNotes>);
+    } as unknown as ReturnType<typeof notesHook.useCloudNotes>);
   });
 
   it('tombol tampil saat kunci siap dan membuka dialog ganti passphrase', async () => {

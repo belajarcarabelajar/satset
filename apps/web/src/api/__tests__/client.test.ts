@@ -12,7 +12,7 @@
  * the suite exercises pure functions.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { supabase } from '../client';
+import { api } from '../client';
 
 const mockStorage: Record<string, string> = {};
 const storage = globalThis.localStorage || {
@@ -70,7 +70,7 @@ function lastCallBody(): Record<string, unknown> {
 
 describe('shim filter clauses', () => {
   it('encodes a single eq filter as a clause with op "eq"', async () => {
-    await flush(supabase.from('notes').eq('id', 'abc'));
+    await flush(api.from('notes').eq('id', 'abc'));
     expect(lastCallBody()).toMatchObject({
       table: 'notes',
       action: 'select',
@@ -79,12 +79,12 @@ describe('shim filter clauses', () => {
   });
 
   it('encodes .is(null) for IS NULL filters', async () => {
-    await flush(supabase.from('blog_posts').is('deleted_at', null));
+    await flush(api.from('blog_posts').is('deleted_at', null));
     expect(lastCallBody().filters).toEqual([{ col: 'deleted_at', op: 'is', val: null }]);
   });
 
   it('encodes .lte(date) as a lte clause', async () => {
-    await flush(supabase.from('blog_posts').lte('published_at', 'now()'));
+    await flush(api.from('blog_posts').lte('published_at', 'now()'));
     expect(lastCallBody().filters).toEqual([
       { col: 'published_at', op: 'lte', val: 'now()' },
     ]);
@@ -92,7 +92,7 @@ describe('shim filter clauses', () => {
 
   it('encodes .or() as a single or-clause carrying the raw filter string', async () => {
     await flush(
-      supabase
+      api
         .from('blog_posts')
         .or('title.ilike.%foo%,excerpt.ilike.%foo%'),
     );
@@ -102,7 +102,7 @@ describe('shim filter clauses', () => {
   });
 
   it('encodes .ilike() as an ilike clause', async () => {
-    await flush(supabase.from('blog_posts').ilike('title', '%satset%'));
+    await flush(api.from('blog_posts').ilike('title', '%satset%'));
     expect(lastCallBody().filters).toEqual([
       { col: 'title', op: 'ilike', val: '%satset%' },
     ]);
@@ -110,7 +110,7 @@ describe('shim filter clauses', () => {
 
   it('encodes .not(col, op, val) as a not-clause with a nested {op, val}', async () => {
     await flush(
-      supabase.from('blog_posts').not('slug', 'like', '%test%'),
+      api.from('blog_posts').not('slug', 'like', '%test%'),
     );
     expect(lastCallBody().filters).toEqual([
       { col: 'slug', op: 'not', val: { op: 'like', val: '%test%' } },
@@ -119,7 +119,7 @@ describe('shim filter clauses', () => {
 
   it('encodes the full BlogService.listPublished filter chain in order', async () => {
     await flush(
-      supabase
+      api
         .from('blog_posts')
         .select('id, title, slug, published_at', { count: 'exact' })
         .eq('status', 'published')
@@ -147,13 +147,13 @@ describe('shim filter clauses', () => {
 describe('shim response handling', () => {
   it('attaches X-Total-Count from the response header when select asked for count:exact', async () => {
     const result = await flush(
-      supabase.from('blog_posts').select('*', { count: 'exact' }),
+      api.from('blog_posts').select('*', { count: 'exact' }),
     );
     expect(result).toMatchObject({ data: [{ id: 1, title: 'hello' }], count: 42, error: null });
   });
 
   it('does not attach a count when the select did not ask for one', async () => {
-    const result = (await flush(supabase.from('blog_posts').select('*'))) as Record<string, unknown>;
+    const result = (await flush(api.from('blog_posts').select('*'))) as Record<string, unknown>;
     expect(result).toMatchObject({ data: [{ id: 1, title: 'hello' }], error: null });
     // The result shape should NOT contain a count key.
     expect(result.count).toBeUndefined();
@@ -162,14 +162,14 @@ describe('shim response handling', () => {
   it('returns the head count as a number for select with head: true', async () => {
     responseFactory = () => new Response(JSON.stringify(7), { status: 200 });
     const result = await flush(
-      supabase.from('blog_posts').select('*', { head: true }),
+      api.from('blog_posts').select('*', { head: true }),
     );
     expect(result).toEqual({ data: null, count: 7, error: null });
   });
 
   it('unwraps a single row when .single() is used', async () => {
     const result = await flush(
-      supabase.from('blog_posts').select('*').eq('id', '1').single(),
+      api.from('blog_posts').select('*').eq('id', '1').single(),
     );
     expect(result).toMatchObject({ data: { id: 1, title: 'hello' }, error: null });
   });
@@ -178,7 +178,7 @@ describe('shim response handling', () => {
 describe('shim unauthenticated path', () => {
   it('does not send an Authorization header when no session is stored', async () => {
     originalLocalStorage.removeItem('satset-session');
-    await flush(supabase.from('blog_posts').select('*'));
+    await flush(api.from('blog_posts').select('*'));
     const init = calls[0].init;
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBeUndefined();
@@ -189,7 +189,7 @@ describe('shim unauthenticated path', () => {
       'satset-session',
       JSON.stringify({ access_token: 'jwt-abc' }),
     );
-    await flush(supabase.from('notes').select('*'));
+    await flush(api.from('notes').select('*'));
     const init = calls[0].init;
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).toBe('Bearer jwt-abc');
@@ -203,7 +203,7 @@ describe('shim error handling', () => {
       new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     // The shim returns { data: null, error: {...} } rather than throwing
     // (this is the contract BlogService uses for `if (error) throw error`).
-    const result = (await flush(supabase.from('notes').select('*'))) as Record<string, unknown>;
+    const result = (await flush(api.from('notes').select('*'))) as Record<string, unknown>;
     expect(result.error).toEqual({ message: 'Unauthorized' });
     expect(result.data).toBeNull();
   });
@@ -217,7 +217,7 @@ describe('shim auth', () => {
     originalLocalStorage.removeItem('satset-session');
     responseFactory = () =>
       new Response(JSON.stringify({ verification_required: true, email: 'a@example.com', email_sent: true }), { status: 201 });
-    const result = await supabase.auth.signUp({ email: 'a@example.com', password: 'rahasia-123', options: {} });
+    const result = await api.auth.signUp({ email: 'a@example.com', password: 'rahasia-123', options: {} });
     expect(result.error).toBeNull();
     expect(result.data.session).toBeNull();
     expect(result.data.verificationRequired).toBe(true);
@@ -227,13 +227,13 @@ describe('shim auth', () => {
   it('passes the server error code through when login is refused for an unverified email', async () => {
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'Email not verified', code: 'email_unverified' }), { status: 403 });
-    const result = await supabase.auth.signInWithPassword({ email: 'a@example.com', password: 'rahasia-123' });
+    const result = await api.auth.signInWithPassword({ email: 'a@example.com', password: 'rahasia-123' });
     expect(result.error?.code).toBe('email_unverified');
   });
 
   it('posts the email and captcha token to the resend endpoint', async () => {
     responseFactory = () => new Response(JSON.stringify({ ok: true }), { status: 200 });
-    const result = await supabase.auth.resendVerification('a@example.com', 'tok-resend');
+    const result = await api.auth.resendVerification('a@example.com', 'tok-resend');
     expect(result.error).toBeNull();
     expect(calls[0].url).toBe('/api/auth/resend-verification');
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'a@example.com', captchaToken: 'tok-resend' });
@@ -242,24 +242,24 @@ describe('shim auth', () => {
   it('reports the rate limit code from the resend endpoint', async () => {
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'wait', code: 'rate_limited' }), { status: 429 });
-    const result = await supabase.auth.resendVerification('a@example.com', 'tok');
+    const result = await api.auth.resendVerification('a@example.com', 'tok');
     expect(result.error?.code).toBe('rate_limited');
   });
 
   it('posts the token to the verify endpoint and reports an invalid link', async () => {
     responseFactory = () => new Response(JSON.stringify({ verified: true }), { status: 200 });
-    expect((await supabase.auth.verifyEmail('ev1.abc.def', 'rahasia-123')).error).toBeNull();
+    expect((await api.auth.verifyEmail('ev1.abc.def', 'rahasia-123')).error).toBeNull();
     expect(calls[0].url).toBe('/api/auth/verify-email');
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ token: 'ev1.abc.def', password: 'rahasia-123' });
 
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'Invalid or expired link', code: 'invalid_token' }), { status: 400 });
-    expect((await supabase.auth.verifyEmail('ev1.bad', 'rahasia-123')).error?.code).toBe('invalid_token');
+    expect((await api.auth.verifyEmail('ev1.bad', 'rahasia-123')).error?.code).toBe('invalid_token');
   });
 
   it('sends the captcha token from options in the login body', async () => {
     responseFactory = sessionBody;
-    await supabase.auth.signInWithPassword({
+    await api.auth.signInWithPassword({
       email: 'a@example.com',
       password: 'rahasia-123',
       options: { captchaToken: 'tok-login' },
@@ -271,7 +271,7 @@ describe('shim auth', () => {
 
   it('sends the captcha token from options in the signup body', async () => {
     responseFactory = sessionBody;
-    await supabase.auth.signUp({
+    await api.auth.signUp({
       email: 'a@example.com',
       password: 'rahasia-123',
       options: { captchaToken: 'tok-signup', data: { display_name: 'A' } },
@@ -282,13 +282,13 @@ describe('shim auth', () => {
   });
 
   it('reports an error for reset password instead of a fake success', async () => {
-    const result = await supabase.auth.resetPasswordForEmail('a@example.com');
+    const result = await api.auth.resetPasswordForEmail('a@example.com');
     expect(result.error?.message).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 
   it('reports an error for a magic link instead of a fake success', async () => {
-    const result = await supabase.auth.signInWithOtp({ email: 'a@example.com', options: { captchaToken: 'tok' } });
+    const result = await api.auth.signInWithOtp({ email: 'a@example.com', options: { captchaToken: 'tok' } });
     expect(result.error?.message).toBeTruthy();
     expect(calls).toHaveLength(0);
   });

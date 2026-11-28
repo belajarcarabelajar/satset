@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { teamApi } from "@/api/teamApi";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePlanStatus } from "@/hooks/usePlanStatus";
 import { queryKeys } from "@/lib/queryKeys";
@@ -10,7 +10,7 @@ import type { TeamRole, Team, TeamMember } from '@/types/team';
 export type { TeamRole, Team, TeamMember };
 
 export function useTeam(options?: { purchasedSeats?: number }) {
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
     const { isCreatorBypass, isTeam } = useSubscription();
     const { creatorTeamIds } = usePlanStatus();
     const queryClient = useQueryClient();

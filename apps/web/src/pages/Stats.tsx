@@ -15,10 +15,10 @@ import { useNavigate } from "react-router";
 import { Helmet } from "react-helmet-async";
 import { Badge } from "@/components/ui/badge";
 import { useState, useEffect, useCallback } from "react";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/api/client";
 import { ArrowLeft, BarChart3, Download, Flame, Clock, Calendar, Hash, TrendingUp, Award } from "lucide-react";
 import { downloadBlob } from "@/lib/pake-utils";
 
@@ -39,7 +39,7 @@ interface FreqStats {
 /**
  * Writing statistics dashboard page component.
  *
- * Metrics sourced entirely from Supabase — no dependency on useSupabaseNotes.
+ * Metrics sourced entirely from Supabase — no dependency on useCloudNotes.
  * Avoids the infinite re-render that was caused by getAllNotesForExport including
  * `notes` in its useCallback deps, which triggered this page's useEffect on every
  * paginated batch load.
@@ -49,7 +49,7 @@ interface FreqStats {
  */
 const Stats = () => {
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
 
   // ── DB-authoritative stats (user_stats table) ────────────────────────────
   const [dbStats, setDbStats] = useState<DbStats | null>(null);
@@ -71,7 +71,7 @@ const Stats = () => {
   const fetchDbStats = useCallback(async () => {
     if (!user?.id) return;
     try {
-      const { data } = await supabase
+      const { data } = await api
         .from("user_stats")
         .select("total_notes, total_words, streak_days, total_xp, current_level")
         .eq("user_id", user.id)
@@ -107,7 +107,7 @@ const Stats = () => {
       return;
     }
     try {
-      const { data } = await supabase
+      const { data } = await api
         .from("notes")
         .select("labels, timestamp")
         .eq("user_id", user.id)
@@ -163,7 +163,7 @@ const Stats = () => {
   useEffect(() => {
     if (!user?.id) return;
 
-    const channel = supabase
+    const channel = api
       .channel("stats_page_realtime")
       .on(
         "postgres_changes",
@@ -172,7 +172,7 @@ const Stats = () => {
       )
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
+    return () => { api.removeChannel(channel); };
   }, [user?.id, fetchDbStats]);
 
   // ── Export ────────────────────────────────────────────────────────────────

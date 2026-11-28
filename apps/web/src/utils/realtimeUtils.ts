@@ -4,7 +4,7 @@
  * Reduces boilerplate for common postgres_changes subscription patterns.
  */
 
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import type { RealtimeChannel, RealtimePostgresChangesPayload } from '@/api/types';
 
 export interface RealtimeEventHandlers<T = unknown> {
@@ -52,7 +52,7 @@ export function createUserRealtimeChannel({
     const filter = `user_id=eq.${userId}`;
     const fullChannelName = `${channelName}-${userId}`;
 
-    const channel = supabase
+    const channel = api
         .channel(fullChannelName)
         .on(
             'postgres_changes',

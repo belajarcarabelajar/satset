@@ -5,9 +5,9 @@
  * function returns a non-2xx status.  The actual JSON payload lives inside
  * `context.json()` (or `context.text()`).
  */
-export async function getSupabaseFunctionError(error: unknown, fallbackMessage: string): Promise<string> {
+export async function getFunctionError(error: unknown, fallbackMessage: string): Promise<string> {
   try {
-    // The supabase-js client puts the Response object in `error.context`
+    // The api-js client puts the Response object in `error.context`
     const err = error as Record<string, unknown> | null | undefined;
     const context = err?.context as { json?: () => Promise<{ error?: string }> } | undefined;
     if (context && typeof context.json === 'function') {

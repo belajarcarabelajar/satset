@@ -22,7 +22,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Mock useSupabaseAuth hook
+// Mock useAuth hook
 const mockUser = {
   id: 'user-123',
   email: 'test@satset.com',
@@ -31,8 +31,8 @@ const mockUser = {
     avatar_url: 'https://example.com/avatar.png',
   },
 };
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => ({
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({
     user: mockUser,
   }),
 }));
@@ -81,8 +81,8 @@ const mockChannel = vi.fn((_name: string) => {
   return chan;
 });
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     from: (table: string) => mockFrom(table),
     channel: (name: string) => mockChannel(name),
     removeChannel: (chan: unknown) => mockRemoveChannel(chan),

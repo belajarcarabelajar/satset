@@ -319,7 +319,7 @@ describe("fix-storage-mime script", () => {
 describe("client shim upload", () => {
   const originalFetch = globalThis.fetch;
   const globals = globalThis as Record<string, unknown>;
-  let supabase: typeof import("../../apps/web/src/integrations/supabase/client").supabase;
+  let api: typeof import("../../apps/web/src/api/client").api;
   let session: string | null = null;
 
   beforeAll(async () => {
@@ -335,7 +335,7 @@ describe("client shim upload", () => {
     globals.window = { location: { origin: ORIGIN } };
     globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) =>
       call(new Request(new URL(String(input), ORIGIN), init))) as typeof fetch;
-    ({ supabase } = await import("../../apps/web/src/integrations/supabase/client"));
+    ({ api } = await import("../../apps/web/src/api/client"));
   });
 
   afterAll(() => {
@@ -346,7 +346,7 @@ describe("client shim upload", () => {
 
   it("uploads an ArrayBuffer avatar whose bytes come back unchanged", async () => {
     session = JSON.stringify({ access_token: tokenA, user: { id: USER_A } });
-    const { error } = await supabase.storage
+    const { error } = await api.storage
       .from("avatars")
       .upload(`${USER_A}/me.png`, PNG.slice().buffer, { contentType: "image/png", upsert: true });
     expect(error).toBeNull();

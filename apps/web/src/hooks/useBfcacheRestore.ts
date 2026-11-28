@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 
 /**
  * @file useBfcacheRestore.ts
@@ -44,7 +44,7 @@ export function useBfcacheRestore(): void {
       // the page was frozen in bfcache is renewed before the auto-refresh timer
       // is restarted.  getSession() uses the stored refresh token to renew an
       // expired access token; startAutoRefresh then resumes normal scheduling.
-      void supabase.auth
+      void api.auth
         .getSession()
         .catch((error: unknown) => {
           if (import.meta.env.DEV) {
@@ -53,7 +53,7 @@ export function useBfcacheRestore(): void {
         })
         .finally(() => {
           try {
-            supabase.auth.startAutoRefresh();
+            api.auth.startAutoRefresh();
           } catch (error: unknown) {
             if (import.meta.env.DEV) {
               console.debug('[useBfcacheRestore] Failed to restart auth auto-refresh on restore:', error);

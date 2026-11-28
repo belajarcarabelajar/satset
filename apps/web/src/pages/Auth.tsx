@@ -4,15 +4,15 @@
  * @route /auth
  * @access Public — redirects authenticated users to the app.
  * @exports Auth — Default page component handling sign-in, sign-up, magic link, and password reset flows.
- * @see src/hooks/useSupabaseAuth.ts for the underlying auth state and actions.
+ * @see src/hooks/useAuth.ts for the underlying auth state and actions.
  * @see AuthConfirm.tsx for the post-confirmation redirect handler.
  */
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
+import { api } from "@/api/client";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
@@ -41,7 +41,7 @@ import { CharacterCount } from "@/components/ui/character-count";
  * @returns The Auth page UI.
  */
 const Auth = () => {
-  const { user, isLoading, signIn, signUp, resetPassword, sendMagicLink } = useSupabaseAuth();
+  const { user, isLoading, signIn, signUp, resetPassword, sendMagicLink } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -240,7 +240,7 @@ const Auth = () => {
     setIsResending(true);
     let result: { error: { message: string; code?: string } | null };
     try {
-      result = await supabase.auth.resendVerification(pendingEmail, captchaToken || undefined);
+      result = await api.auth.resendVerification(pendingEmail, captchaToken || undefined);
     } finally {
       consumeCaptchaToken();
       setIsResending(false);
@@ -265,7 +265,7 @@ const Auth = () => {
     setError(null);
 
     try {
-      const { error } = await supabase.auth.signInWithOAuth({
+      const { error } = await api.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/app`

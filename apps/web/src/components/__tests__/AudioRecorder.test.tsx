@@ -15,8 +15,8 @@ vi.mock('@/hooks/use-toast', () => ({
 
 // Mock Supabase client
 const mockInvoke = vi.fn();
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     functions: {
       invoke: (...args: unknown[]) => mockInvoke(...args),
     },
@@ -26,7 +26,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 // Mock error utilities
 vi.mock('@/utils/errorUtils', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/utils/errorUtils')>()),
-  getSupabaseFunctionError: vi.fn().mockImplementation((error) => {
+  getFunctionError: vi.fn().mockImplementation((error) => {
     if (error && error.message) return error.message;
     return 'Could not transcribe audio';
   }),

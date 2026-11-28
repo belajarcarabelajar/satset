@@ -14,7 +14,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router';
 import { Home, Edit, Trophy, Award } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import { cn } from '@/lib/utils';
 
 /** Shape of a forum category row returned by Supabase. */
@@ -57,7 +57,7 @@ const ForumNav = () => {
   const fetchCategories = useCallback(async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await api
         .from('forum_categories')
         .select('id, name, slug, color, icon, thread_count, sort_order')
         .order('sort_order');

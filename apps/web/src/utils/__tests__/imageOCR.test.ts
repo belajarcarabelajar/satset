@@ -1,15 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-const { mockInvoke, mockGetSupabaseFunctionError, mockPhotoConsent } = vi.hoisted(() => {
+const { mockInvoke, mockGetFunctionError, mockPhotoConsent } = vi.hoisted(() => {
   return {
     mockInvoke: vi.fn(),
-    mockGetSupabaseFunctionError: vi.fn(),
+    mockGetFunctionError: vi.fn(),
     mockPhotoConsent: vi.fn()
   };
 });
 
-vi.mock('@/integrations/supabase/client', () => ({ 
-  supabase: {
+vi.mock('@/api/client', () => ({ 
+  api: {
     functions: {
       invoke: mockInvoke
     }
@@ -17,7 +17,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 vi.mock('@/utils/errorUtils', () => ({ 
-  getSupabaseFunctionError: mockGetSupabaseFunctionError 
+  getFunctionError: mockGetFunctionError 
 }));
 
 vi.mock('@/utils/aiContentUtils', async (importOriginal) => ({
@@ -85,7 +85,7 @@ describe('extractTextFromImage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockPhotoConsent.mockResolvedValue(true);
-    mockGetSupabaseFunctionError.mockImplementation(async (error: unknown, fallback: string) =>
+    mockGetFunctionError.mockImplementation(async (error: unknown, fallback: string) =>
       error instanceof Error && error.message ? error.message : fallback
     );
   });
@@ -143,10 +143,10 @@ describe('extractTextFromImage', () => {
   it('falls back to the generic error text for an unknown failure', async () => {
     const mockError = new Error('Function failed');
     mockInvoke.mockResolvedValueOnce({ data: null, error: mockError });
-    mockGetSupabaseFunctionError.mockResolvedValueOnce('Translated error message');
+    mockGetFunctionError.mockResolvedValueOnce('Translated error message');
 
     await expect(extractTextFromImage(createMockFile('image/png'), fakeCodec)).rejects.toThrow('Translated error message');
-    expect(mockGetSupabaseFunctionError).toHaveBeenCalledWith(mockError, expect.any(String));
+    expect(mockGetFunctionError).toHaveBeenCalledWith(mockError, expect.any(String));
   });
 
   it('says the photo cannot be read when decoding fails', async () => {

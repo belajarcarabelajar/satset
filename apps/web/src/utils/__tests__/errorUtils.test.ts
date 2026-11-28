@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { getSupabaseFunctionError } from '../errorUtils';
+import { getFunctionError } from '../errorUtils';
 
-describe('getSupabaseFunctionError', () => {
+describe('getFunctionError', () => {
   it('should extract error from context.json()', async () => {
     const error = {
       context: {
@@ -9,7 +9,7 @@ describe('getSupabaseFunctionError', () => {
       },
     };
 
-    const result = await getSupabaseFunctionError(error, 'Something went wrong');
+    const result = await getFunctionError(error, 'Something went wrong');
 
     expect(result).toBe('Rate limit exceeded');
   });
@@ -17,7 +17,7 @@ describe('getSupabaseFunctionError', () => {
   it('should fall back to Error.message when no context', async () => {
     const error = new Error('Connection timeout');
 
-    const result = await getSupabaseFunctionError(error, 'Fallback');
+    const result = await getFunctionError(error, 'Fallback');
 
     expect(result).toBe('Connection timeout');
   });
@@ -25,19 +25,19 @@ describe('getSupabaseFunctionError', () => {
   it('should return fallback when error is not Error and has no context', async () => {
     const error = 'some string error';
 
-    const result = await getSupabaseFunctionError(error, 'Default message');
+    const result = await getFunctionError(error, 'Default message');
 
     expect(result).toBe('Default message');
   });
 
   it('should return fallback for null error', async () => {
-    const result = await getSupabaseFunctionError(null, 'Null fallback');
+    const result = await getFunctionError(null, 'Null fallback');
 
     expect(result).toBe('Null fallback');
   });
 
   it('should return fallback for undefined error', async () => {
-    const result = await getSupabaseFunctionError(undefined, 'Undefined fallback');
+    const result = await getFunctionError(undefined, 'Undefined fallback');
 
     expect(result).toBe('Undefined fallback');
   });
@@ -49,7 +49,7 @@ describe('getSupabaseFunctionError', () => {
       },
     };
 
-    const result = await getSupabaseFunctionError(error, 'JSON parse failed');
+    const result = await getFunctionError(error, 'JSON parse failed');
 
     expect(result).toBe('JSON parse failed');
   });
@@ -61,7 +61,7 @@ describe('getSupabaseFunctionError', () => {
       },
     };
 
-    const result = await getSupabaseFunctionError(error, 'Missing error prop fallback');
+    const result = await getFunctionError(error, 'Missing error prop fallback');
 
     expect(result).toBe('Missing error prop fallback');
   });
@@ -69,7 +69,7 @@ describe('getSupabaseFunctionError', () => {
   it('should return fallback when error is Error instance but message is empty', async () => {
     const error = new Error('');
 
-    const result = await getSupabaseFunctionError(error, 'Empty message fallback');
+    const result = await getFunctionError(error, 'Empty message fallback');
 
     expect(result).toBe('Empty message fallback');
   });

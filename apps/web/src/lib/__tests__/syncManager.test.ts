@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-const { supabaseFrom } = vi.hoisted(() => ({ supabaseFrom: vi.fn() }));
+const { apiFrom } = vi.hoisted(() => ({ apiFrom: vi.fn() }));
 
-// Mock supabase client (imported transitively by syncManager)
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: { from: supabaseFrom },
+// Mock api client (imported transitively by syncManager)
+vi.mock('@/api/client', () => ({
+  api: { from: apiFrom },
 }));
 
 // In-memory stand-in for the Dexie tables, so queue state can be asserted
@@ -204,7 +204,7 @@ function serverRejectsUpsert() {
 describe('SyncManager enqueueOperation', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('keeps a queued delete when an update is enqueued after it', async () => {
@@ -231,7 +231,7 @@ describe('SyncManager enqueueOperation', () => {
 
   it('re-arms a failed item when the note is enqueued again, so the next push retries it', async () => {
     const manager = createTestManager();
-    supabaseFrom.mockImplementation(() => serverRejectsUpsert());
+    apiFrom.mockImplementation(() => serverRejectsUpsert());
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -250,19 +250,19 @@ describe('SyncManager enqueueOperation', () => {
     expect(item.retries).toBe(0);
 
     await manager.pushLocalDifferences(USER_ID);
-    expect(supabaseFrom).toHaveBeenCalled();
+    expect(apiFrom).toHaveBeenCalled();
   });
 });
 
 describe('SyncManager pushLocalDifferences and the Free plan note limit', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('drops a queued create the server refuses with note_limit, and its local row, instead of retrying', async () => {
     const manager = createTestManager();
-    supabaseFrom.mockImplementation(() => ({
+    apiFrom.mockImplementation(() => ({
       ...serverRejectsUpsert(),
       upsert: async () => ({ error: { message: 'Paket Free maksimal 50 catatan.', code: 'note_limit' } }),
     }));
@@ -284,7 +284,7 @@ describe('SyncManager pushLocalDifferences and the Free plan note limit', () => 
 
   it('keeps the local row when a queued update is refused with note_limit', async () => {
     const manager = createTestManager();
-    supabaseFrom.mockImplementation(() => ({
+    apiFrom.mockImplementation(() => ({
       ...serverRejectsUpsert(),
       upsert: async () => ({ error: { message: 'Paket Free maksimal 50 catatan.', code: 'note_limit' } }),
     }));
@@ -308,12 +308,12 @@ describe('SyncManager pushLocalDifferences and the Free plan note limit', () => 
 describe('SyncManager pushLocalDifferences retry limit', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('keeps an item that failed MAX_RETRIES times, marks it failed and still counts it as pending', async () => {
     const manager = createTestManager();
-    supabaseFrom.mockImplementation(() => serverRejectsUpsert());
+    apiFrom.mockImplementation(() => serverRejectsUpsert());
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -337,7 +337,7 @@ describe('SyncManager pushLocalDifferences retry limit', () => {
 
   it('does not retry an item that is already marked failed', async () => {
     const manager = createTestManager();
-    supabaseFrom.mockImplementation(() => serverRejectsUpsert());
+    apiFrom.mockImplementation(() => serverRejectsUpsert());
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -351,7 +351,7 @@ describe('SyncManager pushLocalDifferences retry limit', () => {
 
     await manager.pushLocalDifferences(USER_ID);
 
-    expect(supabaseFrom).not.toHaveBeenCalled();
+    expect(apiFrom).not.toHaveBeenCalled();
     expect(fakeDb.sync_queue.all()).toHaveLength(1);
     expect(await manager.getPendingCount(USER_ID)).toBe(1);
   });
@@ -382,13 +382,13 @@ function serverWithUpsert(upsert: (row: Record<string, unknown>) => Promise<Upse
 describe('SyncManager pushLocalDifferences queued payload', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('sends the queued offline edit instead of the stale IndexedDB copy', async () => {
     const manager = createTestManager();
     const upsert = vi.fn(async (_row: Record<string, unknown>): Promise<UpsertResult> => ({ error: null }));
-    supabaseFrom.mockImplementation(() => serverWithUpsert(upsert));
+    apiFrom.mockImplementation(() => serverWithUpsert(upsert));
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -418,7 +418,7 @@ describe('SyncManager pushLocalDifferences queued payload', () => {
   it('ignores unset fields and the unreadable placeholder in a queued payload', async () => {
     const manager = createTestManager();
     const upsert = vi.fn(async (_row: Record<string, unknown>): Promise<UpsertResult> => ({ error: null }));
-    supabaseFrom.mockImplementation(() => serverWithUpsert(upsert));
+    apiFrom.mockImplementation(() => serverWithUpsert(upsert));
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -444,7 +444,7 @@ describe('SyncManager pushLocalDifferences queued payload', () => {
   it('does not apply a queued payload that is older than the local note', async () => {
     const manager = createTestManager();
     const upsert = vi.fn(async (_row: Record<string, unknown>): Promise<UpsertResult> => ({ error: null }));
-    supabaseFrom.mockImplementation(() => serverWithUpsert(upsert));
+    apiFrom.mockImplementation(() => serverWithUpsert(upsert));
     await fakeDb.notes.put({ ...localNote('note-1'), title: 'Judul terbaru', timestamp: 3000 });
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -466,7 +466,7 @@ describe('SyncManager pushLocalDifferences queued payload', () => {
     const manager = createTestManager();
     const pending = deferred<UpsertResult>();
     const upsert = vi.fn((_row: Record<string, unknown>) => pending.promise);
-    supabaseFrom.mockImplementation(() => serverWithUpsert(upsert));
+    apiFrom.mockImplementation(() => serverWithUpsert(upsert));
     await fakeDb.notes.put(localNote('note-1'));
     await fakeDb.sync_queue.add({
       operation: 'update',
@@ -493,7 +493,7 @@ describe('SyncManager pushLocalDifferences queued payload', () => {
 describe('SyncManager dequeueOperation', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('removes the entry of a note that was not enqueued again since the given time', async () => {
@@ -581,7 +581,7 @@ function serverForPull(
 describe('SyncManager pullRemoteNotes', () => {
   beforeEach(() => {
     fakeDb.reset();
-    supabaseFrom.mockReset();
+    apiFrom.mockReset();
   });
 
   it('keeps a local edit made while the remote content was being fetched', async () => {
@@ -590,7 +590,7 @@ describe('SyncManager pullRemoteNotes', () => {
     const pending = deferred<{ data: RemoteRow[]; error: null }>();
     const fetchContent = vi.fn(() => pending.promise);
     const { builder } = serverForPull(rows, fetchContent);
-    supabaseFrom.mockImplementation(() => builder);
+    apiFrom.mockImplementation(() => builder);
     await fakeDb.notes.put({ ...localNote('note-1'), synced_at: 900 });
 
     const pull = manager.pullRemoteNotes(USER_ID);
@@ -611,7 +611,7 @@ describe('SyncManager pullRemoteNotes', () => {
     const manager = createTestManager();
     const rows = [remoteRow('note-1', 2000)];
     const { builder, order } = serverForPull(rows, async () => ({ data: rows, error: null }));
-    supabaseFrom.mockImplementation(() => builder);
+    apiFrom.mockImplementation(() => builder);
 
     const result = await manager.pullRemoteNotes(USER_ID);
 

@@ -15,7 +15,7 @@ const offlineCleanup = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/offlineCleanup', () => offlineCleanup);
 
-import { supabase } from '../client';
+import { api } from '../client';
 
 const SESSION_KEY = 'satset-session';
 const session = { access_token: 'token-a', user: { id: 'user-1', email: 'a@example.com' } };
@@ -35,7 +35,7 @@ beforeEach(async () => {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
   globalThis.fetch = vi.fn(async () => unauthorized()) as typeof fetch;
   listener = vi.fn();
-  unsubscribe = supabase.auth.onAuthStateChange(listener).data.subscription.unsubscribe;
+  unsubscribe = api.auth.onAuthStateChange(listener).data.subscription.unsubscribe;
   // onAuthStateChange fires its initial event on a 0 ms timer; let it pass first.
   await new Promise((resolve) => setTimeout(resolve, 0));
   listener.mockClear();
@@ -49,11 +49,11 @@ afterEach(() => {
 });
 
 const callSites: Array<[string, () => PromiseLike<unknown>]> = [
-  ["from('notes').select()", () => supabase.from('notes').select()],
-  ['rpc()', () => supabase.rpc('some_fn')],
-  ['storage.upload()', () => supabase.storage.from('avatars').upload('a.png', new Blob(['x']))],
-  ['storage.remove()', () => supabase.storage.from('avatars').remove(['a.png'])],
-  ['functions.invoke()', () => supabase.functions.invoke('generate-ai-content', { body: {} })],
+  ["from('notes').select()", () => api.from('notes').select()],
+  ['rpc()', () => api.rpc('some_fn')],
+  ['storage.upload()', () => api.storage.from('avatars').upload('a.png', new Blob(['x']))],
+  ['storage.remove()', () => api.storage.from('avatars').remove(['a.png'])],
+  ['functions.invoke()', () => api.functions.invoke('generate-ai-content', { body: {} })],
 ];
 
 describe('401 from the API', () => {
@@ -66,7 +66,7 @@ describe('401 from the API', () => {
   });
 
   it('leaves the offline data and sync queue untouched', async () => {
-    await supabase.from('notes').select();
+    await api.from('notes').select();
 
     expect(localStorage.getItem(SESSION_KEY)).toBeNull();
     expect(offlineCleanup.prepareLogout).not.toHaveBeenCalled();
@@ -82,7 +82,7 @@ describe('401 from the API', () => {
       return unauthorized();
     }) as typeof fetch;
 
-    await supabase.from('notes').select();
+    await api.from('notes').select();
 
     expect(JSON.parse(localStorage.getItem(SESSION_KEY) ?? 'null')).toEqual(newer);
     expect(listener).not.toHaveBeenCalledWith('SIGNED_OUT', null);

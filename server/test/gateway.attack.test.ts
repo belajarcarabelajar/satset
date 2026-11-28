@@ -23,7 +23,7 @@ interface CallResult {
   headers: Headers;
 }
 
-// Mirrors the body the client shim sends (apps/web/src/integrations/supabase/client.ts).
+// Mirrors the body the client shim sends (apps/web/src/api/client.ts).
 function shimBody(table: string, action: string, extra: Record<string, unknown> = {}) {
   return {
     table,

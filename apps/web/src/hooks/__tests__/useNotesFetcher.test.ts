@@ -3,8 +3,8 @@ import { renderHook, act, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import type { User } from '@/api/types';
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {},
+vi.mock('@/api/client', () => ({
+  api: {},
 }));
 
 import { useNotesFetcher } from '../useNotesFetcher';

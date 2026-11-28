@@ -8,7 +8,7 @@
  * from the in-memory decryption cache of the notes list first, from the server otherwise.
  * Counts live in memory only, so a hard browser reload starts cold.
  */
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import {
   getCachedDecryption,
   mapRawNoteToNote,
@@ -63,7 +63,7 @@ export async function fetchCharactersProgress(params: {
 
   const probe: ProbeRow[] = [];
   for (let offset = 0; ; offset += PROBE_PAGE) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('notes')
       .select('id, updated_at')
       .eq('user_id', userId)
@@ -104,7 +104,7 @@ export async function fetchCharactersProgress(params: {
   const rows: ContentRow[] = [];
   for (let i = 0; i < missing.length; i += CONTENT_BATCH) {
     const ids = missing.slice(i, i + CONTENT_BATCH).map((row) => row.id);
-    const { data, error: contentError } = await supabase
+    const { data, error: contentError } = await api
       .from('notes')
       .select('id, title, content, encrypted')
       .eq('user_id', userId)

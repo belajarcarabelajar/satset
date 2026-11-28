@@ -28,7 +28,7 @@ function unlined<T extends { line: number }>({ line: _line, ...rest }: T): Unlin
 const DYN = '<dynamic>';
 const HOLE = '\u0000';
 const SRC_DIR = 'apps/web/src';
-const SHIM = 'apps/web/src/integrations/supabase/client.ts';
+const SHIM = 'apps/web/src/api/client.ts';
 const OUT = 'server/test/fixtures/client-calls.json';
 
 const FILTERS = new Set(['eq', 'neq', 'is', 'lt', 'lte', 'gt', 'gte', 'like', 'ilike', 'in', 'not', 'order']);
@@ -278,7 +278,7 @@ function readChain(s: Source, pos: number): { methods: Method[]; end: number } {
   for (;;) {
     let j = pos;
     while (j < t.length && /\s/.test(t[j])) j++;
-    // `(supabase.from('x') as any).select(...)`: skip the cast and the closing paren of the wrapper.
+    // `(api.from('x') as any).select(...)`: skip the cast and the closing paren of the wrapper.
     const cast = /^(?:as|satisfies)\s+[A-Za-z_$][\w$.]*(?:<[^()]*?>)?(?:\[\])?\s*\)/.exec(t.slice(j, j + 120));
     if (cast && s.code[j]) { pos = j + cast[0].length; continue; }
     if ((t[j] === '!' || t[j] === '?') && t[j + 1] === '.') j++;
@@ -390,12 +390,12 @@ function extractFile(file: string, src: string, out: Collected): void {
     const args = splitTop(s, open + 1, close);
     const nameArg = args[0] ? t.slice(args[0][0], args[0][1]).trim() : '';
     const name = literal(nameArg);
-    if (receiver.name !== 'supabase') {
+    if (receiver.name !== 'api') {
       if (name === null) {
         out.skipped.push({ file, line, message: `${receiver.name}.${kind}(${nameArg}) has an unknown receiver` });
         continue;
       }
-      out.notes.push({ file, line, message: `receiver "${receiver.name}" is not supabase; recorded anyway` });
+      out.notes.push({ file, line, message: `receiver "${receiver.name}" is not api; recorded anyway` });
     }
     if (kind === 'rpc') {
       const columns = norm(args[1] ? objectKeys(s, args[1]) : []);

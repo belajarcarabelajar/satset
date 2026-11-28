@@ -402,6 +402,16 @@
       ]
     },
     {
+      "file": "apps/web/src/hooks/useAuth.ts",
+      "table": "profiles",
+      "action": "insert",
+      "columns": [
+        "display_name",
+        "id",
+        "phone_number"
+      ]
+    },
+    {
       "file": "apps/web/src/hooks/useE2ee.ts",
       "table": "notes",
       "action": "select",
@@ -566,16 +576,6 @@
         "created_at",
         "mode",
         "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/hooks/useSupabaseAuth.ts",
-      "table": "profiles",
-      "action": "insert",
-      "columns": [
-        "display_name",
-        "id",
-        "phone_number"
       ]
     },
     {

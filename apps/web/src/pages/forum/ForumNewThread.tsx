@@ -7,8 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Loader2 } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { api } from '@/api/client';
+import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import AttachmentUploader, { type Attachment } from '@/components/forum/AttachmentUploader';
 
@@ -26,7 +26,7 @@ interface UserProfile {
 
 const ForumNewThread = () => {
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
 
   const [categories, setCategories] = useState<ForumCategory[]>([]);
@@ -61,7 +61,7 @@ const ForumNewThread = () => {
 
     setLoading(true);
     try {
-      const { data: profileData, error: profileError } = await supabase
+      const { data: profileData, error: profileError } = await api
         .from('profiles')
         .select('forum_role')
         .eq('id', user.id)
@@ -71,7 +71,7 @@ const ForumNewThread = () => {
       const profile = profileData as UserProfile;
       _setUserForumRole(profile.forum_role || 'member');
 
-      const { data: categoriesData, error: categoriesError } = await supabase
+      const { data: categoriesData, error: categoriesError } = await api
         .from('forum_categories')
         .select('id, name, slug, icon, is_restricted')
         .order('sort_order');
@@ -137,7 +137,7 @@ const ForumNewThread = () => {
 
     setIsSubmitting(true);
     try {
-      const { data: newThread, error } = await supabase
+      const { data: newThread, error } = await api
         .from('forum_threads')
         .insert({
           category_id: selectedCategory,

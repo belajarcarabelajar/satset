@@ -91,7 +91,7 @@ async function webhook(sqlite: Database, update: unknown, secret: string | null 
 const setupWebhook = (sqlite: Database, action: string, userId = USER_ID, env: Record<string, unknown> = {}) =>
   callFunction("telegram-setup-webhook", sqlite, { action }, tgEnv(env), userId);
 
-/** Calls /api/db as the client shim does (apps/web/src/integrations/supabase/client.ts). */
+/** Calls /api/db as the client shim does (apps/web/src/api/client.ts). */
 async function db(sqlite: Database, action: string, extra: Record<string, unknown>): Promise<Response> {
   const token = await signTestToken({ sub: USER_ID, email: "tg@example.com" }, SECRET);
   const request = new Request("http://localhost/api/db", {

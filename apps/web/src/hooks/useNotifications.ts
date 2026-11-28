@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createUserRealtimeChannel } from '@/utils/realtimeUtils';
-import { useSupabaseAuth } from './useSupabaseAuth';
+import { useAuth } from './useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 
 export interface Notification {
   id: string;
@@ -27,7 +27,7 @@ export interface UseNotificationsReturn {
 }
 
 export function useNotifications(): UseNotificationsReturn {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
@@ -54,13 +54,13 @@ export function useNotifications(): UseNotificationsReturn {
 
       // Run both queries concurrently instead of sequentially
       const [dataResult, countResult] = await Promise.all([
-        supabase
+        api
           .from('notifications')
           .select('id, user_id, type, title, body, reference_type, reference_id, is_read, created_at')
           .eq('user_id', user.id)
           .order('created_at', { ascending: false })
           .limit(20),
-        supabase
+        api
           .from('notifications')
           .select('id', { count: 'exact', head: true })
           .eq('user_id', user.id)
@@ -115,7 +115,7 @@ export function useNotifications(): UseNotificationsReturn {
     setUnreadCount(prev => Math.max(0, prev - 1));
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .update({ is_read: true })
         .eq('id', id)
@@ -159,7 +159,7 @@ export function useNotifications(): UseNotificationsReturn {
     setUnreadCount(0);
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .update({ is_read: true })
         .eq('user_id', user.id)
@@ -207,7 +207,7 @@ export function useNotifications(): UseNotificationsReturn {
     }
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .delete()
         .eq('id', id)
@@ -252,7 +252,7 @@ export function useNotifications(): UseNotificationsReturn {
     );
 
     try {
-      const { error } = await supabase
+      const { error } = await api
         .from('notifications')
         .update({ reference_type: refType, reference_id: refId, title: newTitle })
         .eq('id', id)

@@ -4,8 +4,8 @@ import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, Plus, MessageSquare, TrendingUp, Home } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { api } from '@/api/client';
+import { useAuth } from '@/hooks/useAuth';
 import ThreadCard from '@/components/forum/ThreadCard';
 import ForumBreadcrumb from '@/components/forum/ForumBreadcrumb';
 import ForumSkeleton from '@/components/forum/ForumSkeleton';
@@ -14,13 +14,13 @@ import { forumService, ForumCategory, ForumThread } from '@/services/ForumServic
 
 const ForumHome = () => {
   const navigate = useNavigate();
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const { toast } = useToast();
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [latestThreads, setLatestThreads] = useState<ForumThread[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const realtimeChannelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -53,7 +53,7 @@ const ForumHome = () => {
 
   // Setup realtime subscription for new threads
   useEffect(() => {
-    const channel = supabase.channel('forum-threads-home')
+    const channel = api.channel('forum-threads-home')
       .on(
         'postgres_changes',
         {
@@ -82,7 +82,7 @@ const ForumHome = () => {
 
     return () => {
       if (realtimeChannelRef.current) {
-        supabase.removeChannel(realtimeChannelRef.current);
+        api.removeChannel(realtimeChannelRef.current);
         realtimeChannelRef.current = null;
       }
     };

@@ -22,9 +22,9 @@ vi.mock('react-router', async () => {
 });
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@ const mockSubscribe = vi.fn().mockReturnValue({});
 const mockOn = vi.fn();
 const mockChannel = vi.fn();
 
-// Fluent builder for supabase.from()
+// Fluent builder for api.from()
 const buildFrom = (resolvedValue: unknown) => ({
   select: vi.fn().mockReturnThis(),
   eq: vi.fn().mockReturnThis(),
@@ -62,8 +62,8 @@ const buildFrom = (resolvedValue: unknown) => ({
 
 const mockFromFn = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
+vi.mock('@/api/client', () => ({
+  api: {
     channel: (...args: unknown[]) => mockChannel(...args),
     removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
     from: (...args: unknown[]) => mockFromFn(...args),
@@ -156,7 +156,7 @@ describe('ForumThread', () => {
     mockThreadId = 'thread-1';
 
     // Default: regular member
-    mockUseSupabaseAuth.mockReturnValue({ user: USER_MEMBER });
+    mockUseAuth.mockReturnValue({ user: USER_MEMBER });
 
     // Channel mock: returns fluent chain
     mockOn.mockReturnThis();
@@ -166,7 +166,7 @@ describe('ForumThread', () => {
       subscribe: mockSubscribe,
     });
 
-    // Default supabase.from chains
+    // Default api.from chains
     mockFromFn.mockImplementation((table: string) => {
       if (table === 'forum_threads') {
         return {
@@ -358,7 +358,7 @@ describe('ForumThread', () => {
 
   // ── Auth gate ────────────────────────────────────────────────────────────
   it('shows login CTA when user is not authenticated', async () => {
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
 
     renderPage();
 
@@ -465,7 +465,7 @@ describe('ForumThread', () => {
   // ── Moderator actions ────────────────────────────────────────────────────
   describe('moderator actions', () => {
     beforeEach(() => {
-      mockUseSupabaseAuth.mockReturnValue({ user: USER_ADMIN });
+      mockUseAuth.mockReturnValue({ user: USER_ADMIN });
 
       mockFromFn.mockImplementation((table: string) => {
         if (table === 'forum_threads') {

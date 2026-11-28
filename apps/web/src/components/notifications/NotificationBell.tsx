@@ -14,7 +14,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Bell } from 'lucide-react';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useAppUpdate } from '@/hooks/useAppUpdate';
-import { useSupabaseAuth } from '@/hooks/useSupabaseAuth';
+import { useAuth } from '@/hooks/useAuth';
 import NotificationDropdown from './NotificationDropdown';
 import { cn } from '@/lib/utils';
 import {
@@ -34,7 +34,7 @@ import {
  * screen readers.
  */
 const NotificationBell = () => {
-  const { user } = useSupabaseAuth();
+  const { user } = useAuth();
   const {
     notifications,
     unreadCount,

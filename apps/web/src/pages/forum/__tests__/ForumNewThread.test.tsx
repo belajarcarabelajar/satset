@@ -17,9 +17,9 @@ vi.mock('react-router', async () => {
 });
 
 // ─── Auth ─────────────────────────────────────────────────────────────────────
-const mockUseSupabaseAuth = vi.fn();
-vi.mock('@/hooks/useSupabaseAuth', () => ({
-  useSupabaseAuth: () => mockUseSupabaseAuth(),
+const mockUseAuth = vi.fn();
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => mockUseAuth(),
 }));
 
 // ─── Toast ────────────────────────────────────────────────────────────────────
@@ -29,11 +29,11 @@ vi.mock('@/hooks/use-toast', () => ({
 }));
 
 // ─── Supabase ─────────────────────────────────────────────────────────────────
-const mockSupabaseFrom = vi.fn();
+const mockApiFrom = vi.fn();
 
-vi.mock('@/integrations/supabase/client', () => ({
-  supabase: {
-    from: (...args: unknown[]) => mockSupabaseFrom(...args),
+vi.mock('@/api/client', () => ({
+  api: {
+    from: (...args: unknown[]) => mockApiFrom(...args),
   },
 }));
 
@@ -102,7 +102,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
     vi.clearAllMocks();
 
     // Default: authenticated user
-    mockUseSupabaseAuth.mockReturnValue({
+    mockUseAuth.mockReturnValue({
       user: { id: 'user-1', email: 'user@example.com' },
     });
 
@@ -114,7 +114,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
       order: vi.fn().mockReturnValue(Promise.resolve({ data: CATEGORIES, error: null })),
     };
 
-    mockSupabaseFrom.mockImplementation((table: string) => {
+    mockApiFrom.mockImplementation((table: string) => {
       if (table === 'profiles') return profileChain;
       if (table === 'forum_categories') return categoriesChain;
       if (table === 'forum_threads') {
@@ -133,7 +133,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
   });
 
   it('should return null immediately when user is not authenticated', () => {
-    mockUseSupabaseAuth.mockReturnValue({ user: null });
+    mockUseAuth.mockReturnValue({ user: null });
     renderForumNewThread();
     // Loading spinner shown; null guard fires before loading resolves
     // The component returns null when user is null
@@ -146,7 +146,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
     const pendingChain = {
       select: vi.fn().mockReturnValue({ eq: vi.fn().mockReturnValue({ single: vi.fn().mockReturnValue(new Promise(() => {})) }) }),
     };
-    mockSupabaseFrom.mockReturnValue(pendingChain);
+    mockApiFrom.mockReturnValue(pendingChain);
 
     renderForumNewThread();
     // During loading, the spinner element should be present (Loader2)
@@ -196,7 +196,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
       select: vi.fn().mockReturnValue({ order: vi.fn().mockReturnValue(categoriesResult) }),
     };
 
-    mockSupabaseFrom.mockImplementation((table: string) => {
+    mockApiFrom.mockImplementation((table: string) => {
       if (table === 'profiles') return adminProfileChain;
       if (table === 'forum_categories') return categoriesChain;
       return buildChain([]);
@@ -312,7 +312,7 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
       }),
     };
 
-    mockSupabaseFrom.mockImplementation((table: string) => {
+    mockApiFrom.mockImplementation((table: string) => {
       if (table === 'profiles') return buildChain({ forum_role: 'member' });
       if (table === 'forum_categories') {
         return {

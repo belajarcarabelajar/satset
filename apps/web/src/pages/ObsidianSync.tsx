@@ -5,7 +5,7 @@
  * @access Protected — requires authentication.
  * @exports ObsidianSync — Default page component for setting up and managing Obsidian bidirectional sync.
  * @see satset-obsidian-sync/ git submodule for the companion Obsidian plugin.
- * @see supabase/functions/sync-notes/ for the Edge Function that handles sync events.
+ * @see api/functions/sync-notes/ for the Edge Function that handles sync events.
  */
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";

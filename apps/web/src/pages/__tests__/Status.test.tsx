@@ -26,7 +26,7 @@ describe('Status Page - Functional, Navigation, and Helmet SEO Tests', () => {
 
   beforeAll(async () => {
     // Stub environment variables before importing
-    vi.stubEnv('VITE_SUPABASE_URL', 'https://mock-supabase-url.supabase.co');
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://mock-api-url.supabase.co');
     vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'mock-anon-key-123');
 
     // Dynamically import to ensure environment variables are evaluated correctly

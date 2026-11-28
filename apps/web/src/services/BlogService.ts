@@ -1,4 +1,4 @@
-import { supabase } from '@/integrations/supabase/client';
+import { api } from '@/api/client';
 import type {
   BlogPost,
   BlogCategory,
@@ -28,7 +28,7 @@ export const blogService = {
     const start = (page - 1) * pageSize;
     const end = start + pageSize - 1;
 
-    const { data, error, count } = await supabase
+    const { data, error, count } = await api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url)',
@@ -46,7 +46,7 @@ export const blogService = {
 
   /** Get a single published post by slug (public). */
   async getBySlug(slug: string) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url), blog_post_tags(blog_tags(*))'
@@ -73,7 +73,7 @@ export const blogService = {
    * - Unauthenticated / reader-role callers can only read published posts.
    */
   async getById(id: string) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_posts')
       .select('*')
       .eq('id', id)
@@ -85,7 +85,7 @@ export const blogService = {
 
   /** List all categories sorted by sort_order. */
   async getCategories() {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_categories')
       .select('*')
       .order('sort_order');
@@ -96,7 +96,7 @@ export const blogService = {
 
   /** Get a single category by slug. */
   async getCategoryBySlug(slug: string) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_categories')
       .select('*')
       .eq('slug', slug)
@@ -112,7 +112,7 @@ export const blogService = {
     const start = (page - 1) * pageSize;
     const end = start + pageSize - 1;
 
-    const { data, error, count } = await supabase
+    const { data, error, count } = await api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url)',
@@ -131,7 +131,7 @@ export const blogService = {
 
   /** List all tags. */
   async getTags() {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_tags')
       .select('*')
       .order('name');
@@ -142,7 +142,7 @@ export const blogService = {
 
   /** Get a tag by slug. */
   async getTagBySlug(slug: string) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_tags')
       .select('*')
       .eq('slug', slug)
@@ -162,7 +162,7 @@ export const blogService = {
 
     // One roundtrip using an INNER JOIN via PostgREST embedded filter, replacing
     // the previous approach of fetching all post_ids then querying blog_posts.
-    const { data, error, count } = await supabase
+    const { data, error, count } = await api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url), blog_post_tags!inner(tag_id)',
@@ -181,7 +181,7 @@ export const blogService = {
 
   /** Get related posts via RPC. */
   async getRelatedPosts(postId: string, limit: number = 3) {
-    const { data, error } = await supabase.rpc('get_related_posts', {
+    const { data, error } = await api.rpc('get_related_posts', {
       p_post_id: postId,
       p_limit: limit,
     });
@@ -200,7 +200,7 @@ export const blogService = {
       safeOrIlike('excerpt', query),
     ].join(',');
 
-    const { data, error, count } = await supabase
+    const { data, error, count } = await api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url)',
@@ -227,7 +227,7 @@ export const blogService = {
       throw new Error(messages);
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_posts')
       .insert(parsed.data)
       .select()
@@ -245,7 +245,7 @@ export const blogService = {
       throw new Error(messages);
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_posts')
       .update(parsed.data)
       .eq('id', id)
@@ -258,7 +258,7 @@ export const blogService = {
 
   /** Soft-delete a blog post. */
   async softDelete(id: string) {
-    const { error } = await supabase
+    const { error } = await api
       .from('blog_posts')
       .update({ deleted_at: new Date().toISOString() })
       .eq('id', id);
@@ -268,7 +268,7 @@ export const blogService = {
 
   /** Permanently delete a blog post. */
   async deletePermanent(id: string) {
-    const { error } = await supabase
+    const { error } = await api
       .from('blog_posts')
       .delete()
       .eq('id', id);
@@ -278,7 +278,7 @@ export const blogService = {
 
   /** Restore a soft-deleted blog post. */
   async restore(id: string) {
-    const { error } = await supabase
+    const { error } = await api
       .from('blog_posts')
       .update({ deleted_at: null })
       .eq('id', id);
@@ -306,7 +306,7 @@ export const blogService = {
     const start = (page - 1) * pageSize;
     const end = start + pageSize - 1;
 
-    let query = supabase
+    let query = api
       .from('blog_posts')
       .select(
         '*, blog_categories(*), profiles!author_id(display_name, avatar_url)',
@@ -350,7 +350,7 @@ export const blogService = {
     // Uses the set_post_tags RPC which wraps the delete + insert in a single
     // transaction, preventing the race condition where a failed insert could
     // leave the post with no tags at all.
-    const { error } = await supabase.rpc('set_post_tags', {
+    const { error } = await api.rpc('set_post_tags', {
       p_post_id: postId,
       p_tag_ids: tagIds,
     });
@@ -360,7 +360,7 @@ export const blogService = {
 
   /** Create a new tag (admin). */
   async createTag(name: string, slug: string) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_tags')
       .insert({ name, slug })
       .select()
@@ -374,7 +374,7 @@ export const blogService = {
 
   /** Create a new category (admin). */
   async createCategory(categoryData: Partial<BlogCategory>) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_categories')
       .insert(categoryData)
       .select()
@@ -386,7 +386,7 @@ export const blogService = {
 
   /** Update a category (admin). */
   async updateCategory(id: string, categoryData: Partial<BlogCategory>) {
-    const { data, error } = await supabase
+    const { data, error } = await api
       .from('blog_categories')
       .update(categoryData)
       .eq('id', id)
@@ -400,7 +400,7 @@ export const blogService = {
   /** Delete a category (admin). Throws if any non-deleted posts still use it. */
   async deleteCategory(id: string) {
     // Prevent orphaned category_id references on live posts.
-    const { count, error: checkError } = await supabase
+    const { count, error: checkError } = await api
       .from('blog_posts')
       .select('id', { count: 'exact', head: true })
       .eq('category_id', id)
@@ -413,7 +413,7 @@ export const blogService = {
       );
     }
 
-    const { error } = await supabase
+    const { error } = await api
       .from('blog_categories')
       .delete()
       .eq('id', id);

@@ -16,7 +16,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePlanStatus } from "@/hooks/usePlanStatus";
-import { useSupabaseAuth } from "@/hooks/useSupabaseAuth";
+import { useAuth } from "@/hooks/useAuth";
 import {
     useTeam,
     useTeamAnalytics,
@@ -65,7 +65,7 @@ import { Label } from "@/components/ui/label";
 const TeamDashboard = () => {
     const navigate = useNavigate();
     const { isTeam, isLoading: isSubLoading, subscription, isCreatorBypass } = useSubscription();
-    const { user } = useSupabaseAuth();
+    const { user } = useAuth();
     const { creatorTeamIds } = usePlanStatus();
 
     const metadata = subscription?.metadata as Record<string, unknown> | undefined;
