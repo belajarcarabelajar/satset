@@ -126,4 +126,11 @@ describe("expires_at", () => {
     expect(pairingError(encodeRaw({ ...sample, expires_at: 1767225600000 }))).toBe("bad_pairing");
     expect(pairingError(encodeRaw({ ...sample, expires_at: "" }))).toBe("bad_pairing");
   });
+
+  test("an expires_at must be an ISO 8601 date-time, not any string Date.parse accepts", () => {
+    expect(pairingError(encodeRaw({ ...sample, expires_at: "2027" }))).toBe("bad_pairing");
+    expect(pairingError(encodeRaw({ ...sample, expires_at: "Feb 26 2027" }))).toBe("bad_pairing");
+    expect(parsePairing(encodeRaw({ ...sample, expires_at: "2027-02-26T10:00:00.000Z" })).expires_at).toBe("2027-02-26T10:00:00.000Z");
+    expect(parsePairing(encodeRaw({ ...sample, expires_at: "2027-02-26T17:00:00+07:00" })).expires_at).toBe("2027-02-26T17:00:00+07:00");
+  });
 });

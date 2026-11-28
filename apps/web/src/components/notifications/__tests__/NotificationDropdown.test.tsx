@@ -154,4 +154,16 @@ describe('NotificationBell badge', () => {
 
     await screen.findByRole('button', { name: 'Notifikasi (2 belum dibaca)' });
   });
+
+  it('opening the bell picks up agent items that arrived after the page loaded', async () => {
+    render(withKeys({ dek: null, keyId: null }, <NotificationBell />));
+    const bell = await screen.findByRole('button', { name: 'Notifikasi (3 belum dibaca)' });
+    agentInbox.set('agent-3', agentRow('agent-3', 3));
+
+    fireEvent.click(bell);
+
+    await screen.findByRole('button', { name: 'Notifikasi (4 belum dibaca)' });
+    const section = await screen.findByRole('region', { name: 'Inbox agen' });
+    await waitFor(() => expect(within(section).getAllByRole('listitem')).toHaveLength(3));
+  });
 });

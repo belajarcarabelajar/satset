@@ -30,6 +30,9 @@ function assertBaseUrl(raw: string): void {
  * with "bad_pairing:" and names https when the base URL is plain http on a non-loopback host.
  * Shared by the string parser and the local store.
  */
+/** ISO 8601 date-time with a zone, as Date.prototype.toISOString writes it (offsets allowed). */
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+
 export function assertPairing(value: unknown): Pairing {
   if (typeof value !== "object" || value === null || Array.isArray(value)) throw new Error("bad_pairing");
   const v = value as Record<string, unknown>;
@@ -45,7 +48,7 @@ export function assertPairing(value: unknown): Pairing {
   if (pub.length !== 65) throw new Error("bad_pairing");
   assertBaseUrl(p.base_url);
   if (v.expires_at !== undefined) {
-    if (v.expires_at !== null && (typeof v.expires_at !== "string" || Number.isNaN(Date.parse(v.expires_at)))) throw new Error("bad_pairing");
+    if (v.expires_at !== null && (typeof v.expires_at !== "string" || !ISO_DATE_TIME.test(v.expires_at) || Number.isNaN(Date.parse(v.expires_at)))) throw new Error("bad_pairing");
     p.expires_at = v.expires_at as string | null;
   }
   return p;

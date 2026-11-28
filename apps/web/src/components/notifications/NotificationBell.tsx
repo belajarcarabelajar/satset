@@ -67,6 +67,12 @@ const NotificationBell = () => {
     prevUnreadCount.current = totalUnread;
   }, [totalUnread]);
 
+  // Agent items have no realtime channel, so opening the bell re-reads the inbox.
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (next) void agentInbox.refetch();
+  };
+
   // Don't render if user is not logged in
   if (!user) {
     return null;
@@ -86,7 +92,7 @@ const NotificationBell = () => {
         {announcement}
       </div>
 
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={handleOpenChange}>
         <PopoverTrigger asChild>
           <button
             className={cn(

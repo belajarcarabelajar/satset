@@ -16,7 +16,7 @@ Node.js 20 or newer.
 
 | Command | What it does |
 |---|---|
-| `satset pair -` | Reads the pairing string from the web app (Integrations, card Agen AI) from stdin and stores it in `~/.config/satset/pairing.json` with mode 0600 and prints the fingerprint. Check that the web app shows the same fingerprint. Without an argument it also reads stdin, prompting on a terminal. `satset pair <pairing>` works too, but leaves the API key in the process list and shell history. The base URL must be https (plain http only for localhost). |
+| `satset pair -` | Reads the pairing string from the web app (Integrations, card Agen AI) from stdin and stores it in `~/.config/satset/pairing.json` with mode 0600 and prints the fingerprint. Check that the web app shows the same fingerprint. Without an argument it also reads stdin, prompting on a terminal. `satset pair <pairing>` works too, but leaves the API key in the process list and shell history. A pasted string still shows on screen and in the terminal scrollback. The base URL must be https (plain http only for localhost). |
 | `satset status` | Shows whether you are paired, the base URL, the last four characters of the API key, the key expiry and the fingerprint. Exits 1 when not paired. |
 | `satset save [--title t] [--labels a,b] [file]` | Seals the file (or stdin) and sends it. The title defaults to the first line, cut to 120 characters. Prints the inbox item id on success; on failure exits non-zero and prints the server code, for example `key_revoked`, `rate_limited` or `network_error`. |
 | `satset init <harness> [--project]` | Adds the Satset MCP server (`npx -y @satset/mcp`) to a harness config. User scope by default; `--project` writes the project file in the current directory. |
