@@ -245,6 +245,21 @@ const SEED: Record<string, Row[]> = {
       migrated_at: null,
       created_at: NOW,
       updated_at: NOW,
+      inbox_public_key: "inbox-pub-a",
+      inbox_private_key_enc: "aXY=.Y3Q=",
+      inbox_key_id: "inbox-key-a",
+      inbox_key_created_at: NOW,
+    },
+  ],
+  agent_inbox: [
+    {
+      id: "agent-inbox-1",
+      user_id: A,
+      api_key_id: "api-key-1",
+      inbox_key_id: "inbox-key-a",
+      envelope: "s1|p256|eph|salt|iv|ct",
+      byte_size: 22,
+      created_at: NOW,
     },
   ],
 };

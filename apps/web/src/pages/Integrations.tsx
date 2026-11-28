@@ -18,6 +18,7 @@ import { Helmet } from "react-helmet-async";
 import { ObsidianSyncCard } from '@/components/integrations/ObsidianSyncCard';
 import { TelegramIntegrationCard } from '@/components/integrations/TelegramIntegrationCard';
 import { ApiKeysManager } from '@/components/integrations/ApiKeysManager';
+import { AgentPairingCard } from '@/components/integrations/AgentPairingCard';
 
 /**
  * Integrations page component.
@@ -166,6 +167,7 @@ const Integrations = () => {
                             <ObsidianSyncCard />
                             <TelegramIntegrationCard />
                             <ApiKeysManager />
+                            <AgentPairingCard hasPlanAccess={hasIntegrationAccess} />
                         </div>
                     </div>
                 </div>

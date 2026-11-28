@@ -374,6 +374,39 @@
       ]
     },
     {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "agent_inbox",
+      "action": "count",
+      "columns": [
+        "id",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "user_keys",
+      "action": "select",
+      "columns": [
+        "inbox_key_created_at",
+        "inbox_key_id",
+        "inbox_private_key_enc",
+        "inbox_public_key",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/components/integrations/AgentPairingCard.tsx",
+      "table": "user_keys",
+      "action": "update",
+      "columns": [
+        "inbox_key_created_at",
+        "inbox_key_id",
+        "inbox_private_key_enc",
+        "inbox_public_key",
+        "user_id"
+      ]
+    },
+    {
       "file": "apps/web/src/components/note-editor/ShareNoteDialog.tsx",
       "table": "shared_notes",
       "action": "delete",
@@ -1493,22 +1526,25 @@
   ],
   "dynamic": [],
   "counts": {
-    "calls": 128,
+    "calls": 131,
     "rpc": 16,
     "dynamic": 0,
-    "tables": 25,
+    "tables": 26,
     "callsWithDynamicColumns": 21,
     "byAction": {
-      "count": 8,
+      "count": 9,
       "delete": 14,
       "insert": 9,
-      "select": 67,
-      "update": 24,
+      "select": 68,
+      "update": 25,
       "upsert": 6
     },
     "byTable": {
       "achievements": {
         "select": 1
+      },
+      "agent_inbox": {
+        "count": 1
       },
       "api_keys": {
         "delete": 1,
@@ -1607,8 +1643,8 @@
       },
       "user_keys": {
         "insert": 1,
-        "select": 3,
-        "update": 2
+        "select": 4,
+        "update": 3
       },
       "user_stats": {
         "count": 1,
