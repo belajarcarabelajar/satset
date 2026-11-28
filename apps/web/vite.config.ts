@@ -69,7 +69,7 @@ export default defineConfig(({ mode }) => ({
         clientsClaim: true,
         runtimeCaching: [
           {
-            // Supabase REST API — NetworkFirst with 5s timeout.
+            // Legacy REST API host (/rest/v1/) — NetworkFirst with 5s timeout.
             // Serves cached responses when the device is offline or the
             // backend is slow.
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/rest\/v1\/.*/i,
@@ -85,7 +85,7 @@ export default defineConfig(({ mode }) => ({
             },
           },
           {
-            // Supabase Storage (avatars, attachments) — CacheFirst because
+            // Legacy storage host (/storage/v1/: avatars, attachments) — CacheFirst because
             // these blobs rarely change once uploaded.
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/storage\/v1\/.*/i,
             handler: 'CacheFirst',

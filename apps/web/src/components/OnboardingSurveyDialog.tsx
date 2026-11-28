@@ -3,7 +3,7 @@
  * @description Multi-step onboarding survey dialog shown to new users on their
  * first session.  Collects role, usage goals (up to 3), experience level, and
  * discovery source.  Results are persisted via `useOnboarding` which writes to
- * the `onboarding_surveys` Supabase table.
+ * the `onboarding_surveys` D1 table.
  *
  * Key exports:
  * - `OnboardingSurveyDialog` (default) — five-step modal survey

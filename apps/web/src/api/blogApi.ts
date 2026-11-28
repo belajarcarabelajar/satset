@@ -46,7 +46,7 @@ export const blogApi = {
         const safeFilename = sanitiseFilename(file.name);
         const path = `${safePostId}/${timestamp}-${safeFilename}`;
 
-        // Convert to ArrayBuffer so the Supabase client sends raw binary
+        // Convert to ArrayBuffer so the api client sends raw binary
         // (Content-Type: image/*) instead of multipart/form-data.
         const arrayBuffer = await file.arrayBuffer();
 

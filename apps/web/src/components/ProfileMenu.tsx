@@ -66,9 +66,9 @@ interface ProfileMenuProps {
  * 3. `picture` field from Google OAuth
  * 4. Initials fallback (first character of display name)
  *
- * Real-time avatar updates are received via a Supabase Postgres channel
- * (`profile-avatar-toolbar`) so changes made in other tabs are immediately
- * reflected without a page reload.
+ * The component subscribes to an `api.channel` (`profile-avatar-toolbar`) for
+ * avatar changes made in other tabs. On the D1 client that channel is a no-op
+ * stub, so no live updates arrive today.
  *
  * @param props - See {@link ProfileMenuProps}.
  */

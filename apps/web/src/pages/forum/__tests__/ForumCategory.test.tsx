@@ -44,7 +44,7 @@ vi.mock('@/services/ForumService', () => ({
   },
 }));
 
-// ─── Supabase ─────────────────────────────────────────────────────────────────
+// ─── API client ───────────────────────────────────────────────────────────────
 const mockRemoveChannel = vi.fn();
 const mockSubscribe = vi.fn().mockReturnValue({});
 const mockOn = vi.fn();

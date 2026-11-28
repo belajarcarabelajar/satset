@@ -1,14 +1,14 @@
 /**
  * @file noteDraftStorage.ts
  * @description Persists note drafts to localStorage as a fallback when the
- * Supabase session disconnects or the browser closes unexpectedly.
+ * the server session disconnects or the browser closes unexpectedly.
  *
  * Uses {@link safeStorage} for quota-safe JSON serialization so that writes
  * never throw in private-browsing or quota-exceeded scenarios.
  *
  * Draft lifecycle:
  * 1. Every content/title change writes a draft via {@link saveDraft}.
- * 2. After a successful Supabase save the draft is cleared via {@link clearDraft}.
+ * 2. After a successful server save the draft is cleared via {@link clearDraft}.
  * 3. On note open, {@link loadDraft} checks for a newer local draft.
  *
  * @module lib

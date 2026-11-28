@@ -6,7 +6,7 @@
  * verifying the Telegram webhook.
  *
  * Uses {@link useTelegramIntegration} for pairing state/mutations and directly
- * calls the `telegram-setup-webhook` Supabase Edge Function for admin-only
+ * calls the `telegram-setup-webhook` Pages Function for admin-only
  * webhook operations.
  *
  * Exported: {@link TelegramIntegrationCard}

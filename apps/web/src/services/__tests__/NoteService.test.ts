@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
-// Mock Supabase client before importing modules that depend on it
+// Mock the api client before importing modules that depend on it
 vi.mock('@/api/client', () => ({
   api: {},
 }));

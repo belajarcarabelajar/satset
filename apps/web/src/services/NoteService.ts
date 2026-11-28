@@ -24,7 +24,7 @@ export class NoteService {
   /**
    * Universal gateway for creating a new note (organic or imported).
    * Handles optional client-side encryption, IndexedDB fallback (offline-first),
-   * and Supabase synchronization.
+   * and server (D1) synchronization.
    */
   static async createEncryptedNote({
     id,
@@ -121,7 +121,7 @@ export class NoteService {
     localNote.content = contentToSave;
     localNote.encrypted = encrypted;
 
-    // Phase 2: Write to IndexedDB BEFORE Supabase (offline-first write).
+    // Phase 2: Write to IndexedDB BEFORE the server (offline-first write).
     // synced_at=0 marks this note as not yet confirmed by the server.
     try {
       await syncManager.putLocalNote({ ...localNote, synced_at: 0 } as LocalNote);
@@ -139,7 +139,7 @@ export class NoteService {
       if (import.meta.env.DEV) console.log("[WARN]", "[NoteService] enqueueOperation ignored:", err);
     }
 
-    // Insert to Supabase
+    // Insert through the D1 API
     const { error } = await notesApi.insertNote({
       id: noteId,
       user_id: userId,
@@ -166,7 +166,7 @@ export class NoteService {
 
     if (error) {
       if (import.meta.env.DEV) {
-        console.log("[ERROR]", "[NoteService] Error creating note in Supabase:", error);
+        console.log("[ERROR]", "[NoteService] Error creating note on the server:", error);
       }
       // Phase 2: Offline-first: the note stays in IndexedDB and in the queue for a later sync.
       if (queuedAt === null) {
@@ -180,7 +180,7 @@ export class NoteService {
       return { note, error: new Error(error.message), isNetworkError: true };
     }
 
-    // Supabase confirmed: mark synced in IndexedDB
+    // Server confirmed: mark synced in IndexedDB
     try {
       await syncManager.putLocalNote({ ...localNote, synced_at: Date.now() } as LocalNote);
     } catch (err) {

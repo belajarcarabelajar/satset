@@ -5,7 +5,7 @@
  *
  * The note content is encrypted client-side using AES-GCM via
  * {@link encryptContent} / {@link generateEncryptionKey} before being stored
- * in Supabase through {@link sharedNoteApi}. The encryption key is embedded
+ * in D1 through {@link sharedNoteApi}. The encryption key is embedded
  * in the share URL fragment (never sent to the server) so only recipients
  * with the full URL can decrypt the content.
  *

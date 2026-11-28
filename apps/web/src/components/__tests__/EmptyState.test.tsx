@@ -16,7 +16,7 @@ vi.mock('@/hooks/use-toast', () => ({
   }),
 }));
 
-// Mock Supabase client
+// Mock the api client
 const mockInvoke = vi.fn();
 vi.mock('@/api/client', () => ({
   api: {

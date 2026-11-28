@@ -3,7 +3,7 @@ import { api } from "@/api/client";
 import type { User, Session } from "@/api/types";
 
 // Track how many useAuth instances are mounted.
-// Supabase auto-refresh and the visibility-change listener are global —
+// `api.auth` auto-refresh and the visibility-change listener are global —
 // reference counting ensures they are started once (first hook) and stopped
 // once (last hook unmounts).
 let activeAuthHooksCount = 0;
@@ -125,7 +125,7 @@ export function useAuth() {
         data: {
           display_name: userData?.display_name || '',
           phone_number: userData?.phone_number || '',
-          phone: userData?.phone_number || '' // Supabase also uses 'phone' field
+          phone: userData?.phone_number || '' // also sent as the legacy 'phone' field
         }
       }
     });

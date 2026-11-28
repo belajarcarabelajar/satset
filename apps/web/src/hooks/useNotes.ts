@@ -16,7 +16,7 @@ export interface Note {
 /**
  * useNotes — localStorage-backed note management for demo mode.
  *
- * This is the simplified (non-Supabase, non-encrypted) version used
+ * This is the simplified (local-only, non-encrypted) version used
  * when no user is authenticated. Notes are persisted in localStorage
  * and sorted by archive → pinned → timestamp for sidebar display.
  */

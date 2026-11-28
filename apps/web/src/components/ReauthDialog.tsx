@@ -9,7 +9,7 @@
  * - `ReauthDialog` — modal dialog with password input and confirm/cancel buttons
  *
  * Related modules:
- * - `@/api/client` — Supabase client for re-authentication
+ * - `@/api/client` — D1 / Pages Functions client for re-authentication
  * - `Profile.tsx` — primary consumer for account-deletion and email-change flows
  */
 
@@ -36,7 +36,7 @@ interface ReauthDialogProps {
     open: boolean;
     /** Called when the dialog should open or close. */
     onOpenChange: (open: boolean) => void;
-    /** The authenticated user's email, used to re-authenticate with Supabase. */
+    /** The authenticated user's email, used to re-authenticate through `api.auth`. */
     userEmail: string;
     /** Short label for the action being confirmed (shown in the description). */
     actionLabel: string;

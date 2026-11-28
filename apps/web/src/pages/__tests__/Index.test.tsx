@@ -250,7 +250,7 @@ vi.mock('@/hooks/useSearchShortcut', () => ({
   useSearchShortcut: vi.fn(),
 }));
 
-// Mock Supabase client to prevent missing env variable check errors
+// Mock the api client so the test makes no network calls
 vi.mock('@/api/client', () => ({
   api: {
     from: vi.fn(() => ({

@@ -37,7 +37,7 @@ vi.mock('@/hooks/useAuth', () => ({
   }),
 }));
 
-// Mock Supabase client query chains
+// Mock api client query chains
 const mockMaybeSingle = vi.fn();
 const mockLimit = vi.fn();
 const mockOrder = vi.fn();
@@ -162,7 +162,7 @@ describe('Stats Page - Comprehensive Functional, Analytics, Realtime & SEO Helme
     resolveDb({ data: null, error: null });
   });
 
-  it('should load user stats and frequency trends from Supabase and render metrics correctly', async () => {
+  it('should load user stats and frequency trends from the API and render metrics correctly', async () => {
     renderStats();
 
     // 1. Authoritative totals (user_stats table)

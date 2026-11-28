@@ -17,7 +17,7 @@
  * On fetch:
  *   - Layer 1 is checked first (fast, in-memory)
  *   - Layer 2 is checked when all notes have been loaded (loadAllNotes)
- *   - Server (Supabase) is the source of truth
+ *   - Server (D1) is the source of truth
  */
 import type { Note } from "@/hooks/useNotes";
 

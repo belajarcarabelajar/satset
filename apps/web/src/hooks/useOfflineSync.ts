@@ -5,13 +5,13 @@
  *
  *  ① Tracks online/offline browser state
  *  ② Flushes the IndexedDB sync queue when reconnecting  (Phase 2)
- *  ③ Pulls fresh data from Supabase after flushing       (Phase 3)
+ *  ③ Pulls fresh data from the server after flushing     (Phase 3)
  *  ④ Registers Background Sync tags (progressive)         (Phase 3)
  *  ⑤ Runs a periodic + visibility-aware sync scheduler    (Phase 3)
  *  ⑥ Dispatches 'satset-notes-refresh' after pull changes  (Phase 3)
  *
  * Full sync cycle (executed on reconnect, periodic, or visibility trigger):
- *  1. flushQueue()        — push pending local writes to Supabase
+ *  1. flushQueue()        — push pending local writes to the server
  *  2. pullRemoteNotes()   — pull remote changes, resolve conflicts
  *  3. backgroundSync()    — register SW sync tag if items remain
  *  4. dispatch event      — tell useCloudNotes to re-read notes
@@ -68,7 +68,7 @@ export function useOfflineSync(userId: string | null) {
 
   /**
    * Execute a complete sync cycle:
-   *  1. Push pending local writes to Supabase
+   *  1. Push pending local writes to the server
    *  2. Pull remote changes and resolve conflicts
    *  3. Register Background Sync tag if items remain
    *  4. Notify useCloudNotes to re-read (if anything changed)
@@ -79,7 +79,7 @@ export function useOfflineSync(userId: string | null) {
     setIsSyncing(true);
 
     try {
-      // Step 1: Push pending writes to Supabase
+      // Step 1: Push pending writes to the server
       await syncManager.pushLocalDifferences(userId);
 
       // Step 2: Pull remote changes and resolve conflicts

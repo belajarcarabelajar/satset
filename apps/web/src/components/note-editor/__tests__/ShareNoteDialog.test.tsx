@@ -24,7 +24,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Mock Supabase client query builder
+// Mock the api client query builder
 const mockSelect = vi.fn();
 const mockEq = vi.fn();
 const mockUpsert = vi.fn();
@@ -53,7 +53,7 @@ describe('ShareNoteDialog Component', () => {
       configurable: true,
     });
 
-    // Default mock behavior for Supabase client
+    // Default mock behavior for the api client
     vi.mocked(api.auth.getUser).mockResolvedValue({
       data: { user: { id: 'user-123' } },
     } as unknown as Awaited<ReturnType<typeof api.auth.getUser>>);

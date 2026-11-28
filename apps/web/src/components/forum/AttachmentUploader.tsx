@@ -1,7 +1,7 @@
 /**
  * @file AttachmentUploader.tsx
  * @description Drag-and-drop / click-to-browse file uploader for forum posts and replies.
- * Uploads accepted files to the `forum-attachments` Supabase Storage bucket,
+ * Uploads accepted files to the `forum-attachments` bucket (`/api/storage`),
  * compresses images to WebP before uploading, and calls the `onAttachmentsChange`
  * callback with the updated attachment list.
  *
@@ -20,7 +20,7 @@ import { toMediaUrl } from '@/lib/storageUrl';
 import { useToast } from '@/hooks/use-toast';
 import imageCompression from 'browser-image-compression';
 
-/** Metadata for a single uploaded attachment stored in Supabase Storage. */
+/** Metadata for a single uploaded attachment stored through `/api/storage`. */
 export interface Attachment {
   name: string;
   url: string;
@@ -30,7 +30,7 @@ export interface Attachment {
 
 /** Props for the {@link AttachmentUploader} component. */
 interface AttachmentUploaderProps {
-  /** Supabase user ID used to namespace the storage path. */
+  /** User ID used to namespace the storage path. */
   userId: string;
   /** Currently attached files, managed by the parent. */
   attachments: Attachment[];
@@ -62,7 +62,7 @@ const storagePathFromUrl = (url: string): string | null => {
  * File uploader with drag-and-drop support for forum attachments.
  *
  * Handles file validation, image compression (to WebP via `browser-image-compression`),
- * and upload to the `forum-attachments` Supabase Storage bucket.
+ * and upload to the `forum-attachments` bucket (`/api/storage`).
  * Renders thumbnail previews for uploaded files with a remove button.
  *
  * @param props - {@link AttachmentUploaderProps}

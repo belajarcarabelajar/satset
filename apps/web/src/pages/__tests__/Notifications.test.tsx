@@ -23,7 +23,7 @@ vi.mock('@/hooks/use-toast', () => ({
   }),
 }));
 
-// Setup chainable mock for Supabase
+// Setup chainable mock for the api client
 let dbResolveValue: { data: unknown; error: unknown } = { data: [], error: null };
 const mockDbCall = vi.fn().mockImplementation(() => Promise.resolve(dbResolveValue));
 

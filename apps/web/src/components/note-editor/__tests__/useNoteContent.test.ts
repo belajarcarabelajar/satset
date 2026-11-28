@@ -21,7 +21,7 @@ vi.mock('@/utils/summaryGenerator', () => ({
 vi.mock('@/utils/writingAssistantGenerator', () => ({
   generateWritingAssistant: vi.fn(),
 }));
-// Mock useNotesFetcher to avoid Supabase client import chain
+// Mock useNotesFetcher to avoid the api client import chain
 vi.mock('@/hooks/useNotesFetcher', () => ({
   UNREADABLE_MARKER: '[Unreadable]',
 }));
@@ -565,7 +565,7 @@ describe('useNoteContent', () => {
 
     // Draft should be saved to localStorage so content survives bfcache eviction
     expect(saveDraft).toHaveBeenCalledWith('note-1', 'Test Note', 'Bfcache change');
-    // No Supabase network call during bfcache freeze — only draft flush
+    // No API network call during bfcache freeze — only draft flush
     expect(onUpdateNote).not.toHaveBeenCalled();
   });
 

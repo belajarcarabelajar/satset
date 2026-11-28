@@ -28,7 +28,7 @@ interface UserUsageData {
  * Usage dashboard page component.
  *
  * Fetches the user's current usage metrics (notes count, AI title generations,
- * AI labels, audio transcriptions, image OCR, and API calls) from Supabase and
+ * AI labels, audio transcriptions, image OCR, and API calls) from the D1 API and
  * renders progress bars against the limits defined for the user's subscription
  * tier. Supports manual refresh.
  *

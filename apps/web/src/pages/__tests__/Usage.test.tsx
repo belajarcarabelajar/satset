@@ -35,7 +35,7 @@ vi.mock('@/hooks/useSubscription', async () => {
   };
 });
 
-// Mock Supabase client
+// Mock the api client
 let mockUserUsageData: Record<string, unknown>[] = [];
 let mockNotesCount: number = 0;
 let mockFetchUsageError: unknown = null;

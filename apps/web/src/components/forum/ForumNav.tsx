@@ -1,7 +1,7 @@
 /**
  * @file ForumNav.tsx
  * @description Sidebar and mobile navigation for the community forum.
- * Fetches forum categories from Supabase and renders them as navigation
+ * Fetches forum categories through the `api` client and renders them as navigation
  * items. On desktop a sticky sidebar is shown; on mobile a horizontally
  * scrollable pill row is shown instead.
  *
@@ -17,7 +17,7 @@ import { Home, Edit, Trophy, Award } from 'lucide-react';
 import { api } from '@/api/client';
 import { cn } from '@/lib/utils';
 
-/** Shape of a forum category row returned by Supabase. */
+/** Shape of a forum category row returned by the API. */
 interface ForumCategory {
   id: string;
   name: string;
@@ -41,7 +41,7 @@ const COLOR_DOTS: Record<string, string> = {
 /**
  * Forum navigation component.
  *
- * Fetches `forum_categories` from Supabase on mount and renders:
+ * Fetches `forum_categories` through the `api` client on mount and renders:
  * - A sticky desktop sidebar with "Menu", "Kategori", and "Lainnya" sections.
  * - A horizontally-scrollable mobile pill row with category filters.
  *

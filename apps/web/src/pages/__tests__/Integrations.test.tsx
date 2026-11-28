@@ -53,7 +53,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Mock Supabase client
+// Mock the api client
 const mockFunctionsInvoke = vi.fn();
 vi.mock('@/api/client', () => ({
   api: {
@@ -130,7 +130,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     vi.mocked(telegramHook.useTelegramIntegration).mockReturnValue(defaultTelegramValue as unknown as ReturnType<typeof telegramHook.useTelegramIntegration>);
     vi.mocked(apiKeysHook.useApiKeys).mockReturnValue(defaultApiKeysValue as unknown as ReturnType<typeof apiKeysHook.useApiKeys>);
     
-    // Default Supabase edge function checks (non-admin)
+    // Default Pages Function checks (non-admin)
     mockFunctionsInvoke.mockResolvedValue({ data: { success: true, is_admin: false }, error: null });
   });
  

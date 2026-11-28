@@ -51,7 +51,7 @@ vi.mock('react-router', async () => {
   };
 });
 
-// Setup dynamic chainable mock for Supabase
+// Setup dynamic chainable mock for the api client
 let mockProfilesData: unknown = { avatar_url: 'http://avatar.url' };
 let mockUserStatsData: unknown[] = [];
 let mockAchievementsData: unknown[] = [];

@@ -153,7 +153,7 @@ const FloatingAudioButton = ({ onTranscriptionComplete, textareaRef }: FloatingA
       const formData = new FormData();
       formData.append('file', audioBlob, 'recording.webm');
 
-      // Call Supabase Edge Function
+      // Call the transcribe-audio Pages Function (/api/functions)
       const { data, error } = await api.functions.invoke('transcribe-audio', {
         body: formData,
       });

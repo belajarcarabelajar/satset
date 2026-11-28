@@ -2,7 +2,7 @@
  * @file ForumSearch.tsx
  * @description Live-search input for the community forum.
  * Shows a dropdown with recent searches (persisted in `localStorage`) and
- * instant search results from Supabase. Debounced at 300 ms to reduce
+ * instant search results from the API. Debounced at 300 ms to reduce
  * database queries. On Enter or "View all results" press, navigates to
  * the full-text search results page.
  *
@@ -17,7 +17,7 @@ import { safeOrIlike } from '@/lib/queryUtils';
 import ForumCategoryBadge from './ForumCategoryBadge';
 import { cn } from '@/lib/utils';
 
-/** Shape of a search result row returned by Supabase. */
+/** Shape of a search result row returned by the API. */
 interface SearchResult {
   id: string;
   title: string;
@@ -42,7 +42,7 @@ interface ForumSearchProps {
 
 /** Maximum number of recent searches to persist in `localStorage`. */
 const MAX_RECENT_SEARCHES = 5;
-/** Debounce delay in milliseconds before firing the Supabase search query. */
+/** Debounce delay in milliseconds before firing the search query. */
 const SEARCH_DEBOUNCE_MS = 300;
 /** Minimum query length before live search is triggered. */
 const MIN_SEARCH_LENGTH = 2;

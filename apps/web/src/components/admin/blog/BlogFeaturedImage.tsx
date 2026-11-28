@@ -39,7 +39,7 @@ interface BlogFeaturedImageProps {
  * Workflow:
  * 1. User selects an image file via the hidden file input.
  * 2. The file is compressed with `browser-image-compression` (max 1 MB, max 1920 px).
- * 3. The compressed file is uploaded to the `blog-images` Supabase Storage bucket
+ * 3. The compressed file is uploaded to the `blog-images` bucket (`/api/storage`)
  *    under the `covers/` prefix with a timestamp-based unique filename.
  * 4. The resulting public URL is passed to `onChange`.
  *
@@ -81,7 +81,7 @@ export function BlogFeaturedImage({ value, onChange }: BlogFeaturedImageProps) {
             // Nginx static alias serves them correctly.
             const filePath = `covers/${fileName}`;
 
-            // Convert to ArrayBuffer so the Supabase client sends raw binary
+            // Convert to ArrayBuffer so the api client sends raw binary
             // (Content-Type: image/*) instead of multipart/form-data, which
             // the upload proxy can handle directly via express.raw().
             const arrayBuffer = await fileToUpload.arrayBuffer();

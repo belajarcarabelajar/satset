@@ -39,7 +39,7 @@ interface FreqStats {
 /**
  * Writing statistics dashboard page component.
  *
- * Metrics sourced entirely from Supabase — no dependency on useCloudNotes.
+ * Metrics sourced entirely from the D1 API — no dependency on useCloudNotes.
  * Avoids the infinite re-render that was caused by getAllNotesForExport including
  * `notes` in its useCallback deps, which triggered this page's useEffect on every
  * paginated batch load.

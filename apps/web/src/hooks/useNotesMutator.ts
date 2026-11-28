@@ -107,7 +107,7 @@ export function useNotesMutator({
       // The effect that syncs the ref runs only after a render; the checks below may come first.
       activeNoteIdRef.current = tempId;
 
-      // 2. Network & Storage Layer (NoteService handles encryption, local DB, & Supabase)
+      // 2. Network & Storage Layer (NoteService handles encryption, local DB, & the D1 API)
       const { note: finalNote, error } = await NoteService.createEncryptedNote({
         id: tempId,
         timestamp: tempNote.timestamp,

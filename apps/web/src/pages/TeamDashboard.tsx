@@ -5,7 +5,7 @@
  * @access Protected — requires authentication and an active Team subscription.
  * @exports TeamDashboard — Default page component for managing team members, roles, analytics, and audit logs.
  * @see src/hooks/useTeam.ts for team data hooks and role management mutations.
- * @see src/api/teamApi.ts for the underlying Supabase team queries.
+ * @see src/api/teamApi.ts for the underlying D1 team queries.
  */
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";

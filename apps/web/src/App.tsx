@@ -103,7 +103,7 @@ const BlogTrash = lazy(() => import("./pages/admin/blog/BlogTrash"));
  */
 const AppContent = () => {
   // Re-initialize after Back/Forward Cache restore: invalidate stale React
-  // Query data and restart Supabase auth auto-refresh so the UI reflects the
+  // Query data and restart `api.auth` auto-refresh so the UI reflects the
   // latest server state instead of a frozen bfcache snapshot.
   useBfcacheRestore();
 

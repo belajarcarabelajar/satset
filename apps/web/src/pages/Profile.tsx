@@ -295,7 +295,7 @@ const Profile = () => {
         }
       }
 
-      // Upload file to Supabase Storage as raw binary
+      // Upload file to the avatars bucket (/api/storage) as raw binary
       const arrayBuffer = await fileToUpload.arrayBuffer();
       const { error: uploadError } = await api.storage
         .from('avatars')

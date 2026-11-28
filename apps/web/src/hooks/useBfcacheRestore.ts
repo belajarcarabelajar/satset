@@ -14,7 +14,7 @@ import { api } from '@/api/client';
  *    the page was frozen may now be stale.  We invalidate all queries so the
  *    UI refetches and reflects the latest server state.
  *
- * 2. **Auth session** — The Supabase auto-refresh timer is paused while the
+ * 2. **Auth session** — The `api.auth` auto-refresh timer is paused while the
  *    page is frozen.  We explicitly restart it so the session is validated
  *    immediately rather than waiting for the next scheduled tick.
  *

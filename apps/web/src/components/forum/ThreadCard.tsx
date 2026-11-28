@@ -17,7 +17,7 @@ import { formatRelativeTime } from '@/lib/utils';
 
 /** Props for the {@link ThreadCard} component. */
 interface ThreadCardProps {
-  /** Thread data fetched from Supabase (joined with profiles and forum_categories). */
+  /** Thread data fetched from the API (joined with profiles and forum_categories). */
   thread: {
     id: string;
     title: string;

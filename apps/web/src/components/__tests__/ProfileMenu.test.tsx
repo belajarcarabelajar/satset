@@ -40,7 +40,7 @@ vi.mock('sonner', () => ({
   },
 }));
 
-// Mock Supabase client
+// Mock the api client
 vi.mock('@/api/client', () => ({
   api: {
     from: vi.fn(),

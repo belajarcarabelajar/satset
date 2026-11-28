@@ -9,7 +9,7 @@
  * - Syncs from the parent `note` prop only when switching to a different note,
  *   or when the content arrives from a lazy-load (paginated list fetch) and
  *   the user has not yet made local edits.
- * - Debounces persisting changes to Supabase (via `onUpdateNote`) by 1 s to
+ * - Debounces persisting changes to the server (via `onUpdateNote`) by 1 s to
  *   avoid excessive writes on every keystroke.
  * - Guards against overwriting encrypted notes that could not be decrypted
  *   (content equals `UNREADABLE_MARKER`).
@@ -319,7 +319,7 @@ export const useNoteContent = ({ note, onUpdateNote }: UseNoteContentProps) => {
   useEffect(() => {
     const handleBeforeUnload = () => {
       if (pendingSaveRef.current) {
-        // Best-effort immediate save to Supabase
+        // Best-effort immediate save to the server
         const updates: Partial<Note> = {};
         if (title !== note.title) updates.title = title;
         if (content !== note.content) updates.content = content;
@@ -327,7 +327,7 @@ export const useNoteContent = ({ note, onUpdateNote }: UseNoteContentProps) => {
         if (Object.keys(updates).length > 0) {
           onUpdateNote(note.id, updates);
         }
-        // Also keep the localStorage draft in case the Supabase call is cut short. A keyed
+        // Also keep the localStorage draft in case the server call is cut short. A keyed
         // draft was already written on the last edit; a sync write here would be plaintext.
         if (!draftKey) saveDraft(note.id, title, content);
       }
@@ -338,7 +338,7 @@ export const useNoteContent = ({ note, onUpdateNote }: UseNoteContentProps) => {
     // entries, so it is used here as a belt-and-suspenders guard: if the page
     // is frozen into bfcache with unsaved changes, we ensure the localStorage
     // draft is written so content survives if the user closes the tab after
-    // returning via a bfcache restore.  We skip the Supabase network call for
+    // returning via a bfcache restore.  We skip the server network call for
     // bfcache entries (`event.persisted === true`) because async network
     // requests initiated during bfcache freeze are unreliable and may prevent
     // the page from being cached at all.

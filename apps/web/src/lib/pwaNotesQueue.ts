@@ -25,7 +25,7 @@ export interface QueuePayload {
 }
 
 /**
- * Queue a failed note update for later sync with Supabase.
+ * Queue a failed note update for later sync with the server.
  *
  * Called from useCloudNotes whenever a network request fails inside
  * the updateNote handler. The item is persisted in IndexedDB and flushed

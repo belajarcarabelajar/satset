@@ -7,8 +7,8 @@
  *
  * The editor surface is paired with a fully custom toolbar (`Toolbar`) that
  * provides formatting, alignment, list, link, image, table, and embed controls.
- * Images uploaded via the toolbar are stored in the `blog-images` Supabase
- * Storage bucket.
+ * Images uploaded via the toolbar are stored in the `blog-images`
+ * bucket through `/api/storage`.
  *
  * Key exports:
  * - `BlogWysiwygEditor` — controlled Tiptap editor with toolbar

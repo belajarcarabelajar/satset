@@ -1,7 +1,7 @@
 /**
  * @file AudioRecorder.tsx
  * @description Inline audio-recording button that captures microphone input, uploads
- * the resulting WebM blob to the `transcribe-audio` Supabase Edge Function, and
+ * the resulting WebM blob to the `transcribe-audio` Pages Function, and
  * delivers the transcription text to the parent via a callback.
  *
  * Key exports:
@@ -10,7 +10,7 @@
  * Related modules:
  * - `FloatingAudioButton` — mobile-only floating variant of the same functionality
  * - `api/functions/transcribe-audio` — backend transcription handler
- * - `@/utils/errorUtils` — normalises Supabase function error messages
+ * - `@/utils/errorUtils` — normalises Pages Function error messages
  */
 
 import { useState, useRef, useEffect } from 'react';
@@ -151,7 +151,7 @@ const AudioRecorder = ({ onTranscriptionComplete, textareaRef }: AudioRecorderPr
       const formData = new FormData();
       formData.append('file', audioBlob, 'recording.webm');
 
-      // Call Supabase Edge Function
+      // Call the transcribe-audio Pages Function (/api/functions)
       const { data, error } = await api.functions.invoke('transcribe-audio', {
         body: formData,
       });

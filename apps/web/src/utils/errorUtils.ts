@@ -1,9 +1,10 @@
 /**
- * Extracts a user-friendly error message from a Supabase Edge Function error.
+ * Extracts a user-friendly error message from an `api.functions.invoke()`
+ * (Pages Function) error.
  *
- * Supabase `functions.invoke()` wraps the body in `error.context` when the
- * function returns a non-2xx status.  The actual JSON payload lives inside
- * `context.json()` (or `context.text()`).
+ * If the error carries a Response in `error.context`, the `{ error }` field of
+ * its JSON body wins; otherwise `error.message` (for Error instances) or the
+ * fallback message is returned.
  */
 export async function getFunctionError(error: unknown, fallbackMessage: string): Promise<string> {
   try {
