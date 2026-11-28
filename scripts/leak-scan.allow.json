@@ -26,7 +26,8 @@
     "uuid": [
       "0f8fad5b-d9cb-469f-a165-70867728950e",
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c"
+      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c",
+      "3c726c3b-1a33-88e2-be79-1aa2040547f4"
     ],
     "id-phone": [
       "081234567890",
@@ -70,7 +71,8 @@
     "uuid": {
       "0f8fad5b-d9cb-469f-a165-70867728950e": "test fixture, not in production data",
       "a1b2c3d4-e5f6-7890-abcd-ef1234567890": "sequential sample id used in tests",
-      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c": "test fixture, not in production data"
+      "7b0d8c1e-3f52-4a8e-9d61-2c4f5e6a7b8c": "test fixture, not in production data",
+      "3c726c3b-1a33-88e2-be79-1aa2040547f4": "expected agentNoteId of a test inbox item, computed independently in the test; not production data"
     },
     "id-phone": {
       "081234567890": "test fixture with sequential digits, not in production data",

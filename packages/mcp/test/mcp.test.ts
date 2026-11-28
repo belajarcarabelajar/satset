@@ -41,7 +41,9 @@ function writePairing(name: string, baseUrl: string): string {
   return path;
 }
 
-type RpcResponse = { id: number; result?: any; error?: { code: number; message: string } };
+/** A JSON-RPC result as the tests read it. Every property is again a LooseJson, so nested reads need no `any`. */
+type LooseJson = { readonly [key: string]: LooseJson } & { readonly length?: number } & Iterable<LooseJson>;
+type RpcResponse = { id: number; result?: LooseJson; error?: { code: number; message: string } };
 
 /** Spawns the server and speaks newline-delimited JSON-RPC to it. */
 async function connect(pairingPath: string) {
@@ -101,7 +103,7 @@ async function connect(pairingPath: string) {
   };
 }
 
-const textOf = (result: any): string => result.content.map((c: { text: string }) => c.text).join("\n");
+const textOf = (result: { content: { text: string }[] }): string => result.content.map((c: { text: string }) => c.text).join("\n");
 const reset = (r: () => Response) => {
   seen.length = 0;
   reply = r;
@@ -116,7 +118,7 @@ describe("satset-mcp over stdio", () => {
     const c = await connect(writePairing("list.json", "http://127.0.0.1:" + inbox.port));
     try {
       expect(c.init.result.capabilities.tools).toBeDefined();
-      const tools = (await c.request("tools/list")).result.tools as { name: string; inputSchema: any }[];
+      const tools = (await c.request("tools/list")).result.tools as unknown as { name: string; inputSchema: Record<string, unknown> }[];
       expect(tools.map((t) => t.name).sort()).toEqual(["satset_save_note", "satset_status"]);
       const save = tools.find((t) => t.name === "satset_save_note")!;
       expect(save.inputSchema.type).toBe("object");
