@@ -75,7 +75,7 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/rest\/v1\/.*/i,
             handler: 'NetworkFirst',
             options: {
-              cacheName: 'supabase-api',
+              cacheName: 'rest-api',
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 5, // 5 min
@@ -90,7 +90,7 @@ export default defineConfig(({ mode }) => ({
             urlPattern: /^https:\/\/api\.belajarcarabelajar\.com\/storage\/v1\/.*/i,
             handler: 'CacheFirst',
             options: {
-              cacheName: 'supabase-storage',
+              cacheName: 'storage-files',
               expiration: {
                 maxEntries: 100,
                 maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
