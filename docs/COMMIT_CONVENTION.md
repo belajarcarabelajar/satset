@@ -59,7 +59,7 @@ Closes #42
 | `api` | API endpoints |
 | `ui` | General UI components |
 | `mobile` | Mobile-specific changes |
-| `db` | Database/Supabase changes |
+| `db` | Database (D1) and migration changes |
 | `security` | Security improvements |
 | `i18n` | Localization |
 

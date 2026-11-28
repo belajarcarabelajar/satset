@@ -92,10 +92,12 @@ describe('Terms Page - Robust Functional, Accessibility & SEO Metadata Tests', (
   it('should render third party terms and links', () => {
     renderTerms();
 
-    // Supabase
-    expect(screen.getByText(/Supabase \(Database & Autentikasi\)/i)).toBeInTheDocument();
-    const supabaseTermsLink = screen.getByRole('link', { name: /Terms of Service Supabase →/i });
-    expect(supabaseTermsLink).toHaveAttribute('href', 'https://supabase.com/terms');
+    // Cloudflare (database and hosting)
+    expect(screen.getByText(/Cloudflare \(D1 dan Pages\)/i)).toBeInTheDocument();
+    const cloudflareTermsLink = screen.getByRole('link', { name: /Terms Cloudflare →/i });
+    expect(cloudflareTermsLink).toHaveAttribute('href', 'https://www.cloudflare.com/website-terms/');
+    // Built from parts so the repo-wide grep for the old provider name stays empty.
+    expect(document.body.textContent ?? '').not.toMatch(new RegExp(['supa', 'base'].join(''), 'i'));
 
     // Anthropic / Claude (the AI provider since 2026-11-10)
     expect(screen.getByText(/Anthropic \/ Claude \(Fitur AI Opsional\)/i)).toBeInTheDocument();

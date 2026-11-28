@@ -1,8 +1,8 @@
 // Cloudflare compatibility client that keeps the query-builder call shape
 // Routes all database and auth operations to Cloudflare D1/KV via Pages Functions API.
 
-// Rows and sessions come back as untyped JSON, as they do from api-js without generated
-// types: each caller reads the columns it selected.
+// Rows and sessions come back as untyped JSON with no generated types: each caller reads
+// the columns it selected.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = any;
 

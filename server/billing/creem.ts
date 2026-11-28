@@ -1,6 +1,6 @@
 // Creem billing: checkout and subscription management, plus the row helpers the signed webhook
 // (creemWebhook.ts) shares. Creem is called with fetch (no SDK). Product ids and tiers come from
-// the Supabase functions this replaces (creem-checkout and creem-webhook, removed in 2c2cb78).
+// the edge functions this replaces (creem-checkout and creem-webhook, removed in 2c2cb78).
 import type { DbPort } from "../db/port";
 
 export type CreemMode = "live" | "test";

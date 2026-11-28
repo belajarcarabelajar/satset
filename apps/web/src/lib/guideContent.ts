@@ -420,7 +420,7 @@ export const guideSections: GuideSection[] = [
           "Text langsung tersimpan di note Anda",
         ],
         tips: [
-          "Transkripsi menggunakan AI dari Supabase",
+          "Transkripsi menggunakan Whisper di Cloudflare Workers AI",
           "Hasil terbaik dengan audio yang jelas",
           "Bisa mengenali berbagai aksen dan bahasa",
           "Jika gagal, akan muncul error notification",
@@ -718,7 +718,7 @@ export const faqs: FAQItem[] = [
   {
     question: "Bagaimana cara kerja fitur AI?",
     answer:
-      "Fitur AI menggunakan model AI terkini melalui Supabase Edge Functions. Untuk generate title (Ctrl+G), AI membaca maksimal 2000 karakter pertama dari note Anda dan menghasilkan judul yang relevan. Untuk generate label (Ctrl+L), AI menganalisis konten dan menyarankan 2 label topik yang paling sesuai. Jika AI tidak tersedia, sistem akan fallback ke ekstraksi keyword otomatis.",
+      "Fitur AI menggunakan Claude dari Anthropic melalui server Satset di Cloudflare. Untuk generate title (Ctrl+G), AI membaca isi note Anda (maksimal 12.000 karakter) dan menghasilkan judul yang relevan. Untuk generate label (Ctrl+L), AI menganalisis konten dan menyarankan 2 label topik yang paling sesuai. Jika AI tidak tersedia, sistem akan fallback ke ekstraksi keyword otomatis.",
   },
   {
     question: "Apakah bisa digunakan offline?",
@@ -748,7 +748,7 @@ export const faqs: FAQItem[] = [
   {
     question: "Bagaimana cara mengubah email atau profile?",
     answer:
-      "Buka halaman Profile dari dropdown menu di header. Di sana Anda bisa edit display name, phone number, ganti email, dan change password. Semua perubahan akan langsung disimpan ke akun Supabase Anda.",
+      "Buka halaman Profile dari dropdown menu di header. Di sana Anda bisa edit display name, phone number, ganti email, dan change password. Semua perubahan akan langsung disimpan ke akun Satset Anda.",
   },
   {
     question: "Apa itu Satset Principles?",

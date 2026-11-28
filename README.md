@@ -236,13 +236,12 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Google Gemini** - AI-powered title generation & label suggestions
 - **Web Crypto API** - Enkripsi browser-native (AES-GCM, PBKDF2)
 
-> **ℹ️ Catatan Migrasi Backend**: Aplikasi ini pernah berjalan di Supabase
-> (PostgreSQL + Edge Functions). Runtime sekarang sepenuhnya di Cloudflare
-> (Pages + Functions + D1). Supabase SDK call shape
-> (`from('table').select(...)`, `auth.signInWithPassword(...)`, dll.)
-> dipertahankan melalui shim di `src/integrations/supabase/client.ts` yang
-> meneruskan request ke Pages Functions — jadi kode aplikasi tidak perlu
-> diubah, dan tidak ada panggilan runtime ke `@supabase/supabase-js`.
+> **Catatan Backend**: Runtime sepenuhnya di Cloudflare (Pages + Pages
+> Functions + D1). Kode aplikasi memanggil `api` dari `src/api/client.ts`
+> (`api.from('table').select(...)`, `api.auth.signInWithPassword(...)`, dll.),
+> yang meneruskan request ke Pages Functions (`/api/db`, `/api/auth/*`,
+> `/api/storage/*`, `/api/functions/*`). Tipe tabel dan respons ada di
+> `src/api/types.ts`.
 
 ### **Testing & Quality**
 
@@ -309,8 +308,8 @@ satset-notetaking/
 │   │       └── ForumThread.tsx    # Thread detail (replies, attachments)
 │   │
 │   ├── hooks/               # Custom React hooks
-│   │   ├── useSupabaseAuth.ts       # Authentication logic
-│   │   ├── useSupabaseNotes.ts      # Notes CRUD + caching
+│   │   ├── useAuth.ts               # Authentication logic
+│   │   ├── useCloudNotes.ts         # Notes CRUD + caching
 │   │   ├── useApiKeys.ts            # API key management
 │   │   ├── useEncryption.ts         # E2EE key management
 │   │   ├── useOnboarding.ts         # Onboarding survey logic
@@ -331,8 +330,9 @@ satset-notetaking/
 │   │   ├── labelGenerator.ts
 │   │   └── validation.ts
 │   │
-│   ├── integrations/        # External service integrations
-│   │   └── supabase/        # Supabase-API shim (proxies to Pages Functions)
+│   ├── api/                 # Klien API ke Pages Functions
+│   │   ├── client.ts        # `api`: query D1, auth, storage, functions
+│   │   └── types.ts         # Tipe tabel dan respons
 │
 ├── functions/               # Cloudflare Pages Functions
 │   ├── [[path]].ts          # SPA catch-all
@@ -713,7 +713,7 @@ Jangan laporkan kerentanan lewat issue publik. Pakai [GitHub private vulnerabili
 
    ```typescript
    import { Button } from '@/components/ui/button';
-   import { useSupabaseNotes } from '@/hooks/useSupabaseNotes';
+   import { useCloudNotes } from '@/hooks/useCloudNotes';
    ```
 
 2. **Type Safety:** Semua komponen sudah full TypeScript dengan zero `any` types

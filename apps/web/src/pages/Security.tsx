@@ -256,7 +256,7 @@ const Security = () => {
                       </div>
                       <div className="flex items-center gap-3">
                         <Badge variant="outline" className="bg-white dark:bg-gray-700">Step 5</Badge>
-                        <p className="text-sm text-gray-700 dark:text-gray-300">Ciphertext dikirim ke Supabase database via HTTPS</p>
+                        <p className="text-sm text-gray-700 dark:text-gray-300">Ciphertext dikirim ke database Cloudflare D1 via HTTPS</p>
                       </div>
                     </div>
                   </div>
@@ -363,7 +363,7 @@ const Security = () => {
                     <div className="border-2 border-orange-500 rounded-lg p-4">
                       <h4 className="font-bold text-orange-600 mb-3 flex items-center gap-2">
                         <Database className="h-5 w-5" />
-                        SERVER SIDE (Supabase)
+                        SERVER SIDE (Cloudflare D1)
                       </h4>
                       <div className="space-y-2 text-sm">
                         <div className="bg-white dark:bg-gray-700 p-3 rounded">
@@ -418,10 +418,10 @@ const Security = () => {
                   <div className="border rounded-lg p-4">
                     <h4 className="font-semibold mb-2 flex items-center gap-2">
                       <Shield className="h-4 w-4 text-purple-600" />
-                      Row Level Security (RLS)
+                      Kebijakan Akses di Server
                     </h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Database policies Supabase memastikan user hanya bisa akses data mereka sendiri.
+                      Semua akses database lewat gateway Pages Functions yang menolak secara default: setiap tabel punya kebijakan di server, dan user hanya bisa mengubah data mereka sendiri.
                     </p>
                   </div>
                   <div className="border rounded-lg p-4">
@@ -661,11 +661,11 @@ const Security = () => {
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Authentication</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Supabase Auth (JWT tokens)</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">JWT HS256 dari Pages Functions, berlaku 30 hari</p>
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Database Security</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400">Row Level Security (RLS) policies</p>
+                      <p className="text-xs text-gray-600 dark:text-gray-400">Gateway /api/db dengan kebijakan per tabel, tolak secara default</p>
                     </div>
                     <div className="border rounded p-3">
                       <p className="text-sm font-semibold">Key Rotation</p>
@@ -707,7 +707,7 @@ const Security = () => {
                   </p>
                 </div>
                 <div>
-                  <p className="font-semibold mb-1">Q: Apakah data saya aman dari Supabase/hosting provider?</p>
+                  <p className="font-semibold mb-1">Q: Apakah data saya aman dari Cloudflare/hosting provider?</p>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
                     A: Staff hosting yang hanya melihat database akan melihat ciphertext.
                     Namun, secara teori pihak dengan akses database + kode derivasi bisa merekonstruksi key.

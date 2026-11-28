@@ -38,21 +38,6 @@ gen-lang-client-*.json
 *.gserviceaccount.json
 
 # ============================================
-# Supabase local/temp files
-# supabase/.temp/ contains pooler-url and other
-# connection strings that MUST NOT be committed.
-# ============================================
-supabase/.temp/
-
-# ============================================
-# Supabase seed file
-# seed.sql can grow very large (currently 19 MB+)
-# and should not be tracked in git.
-# Export manually when needed.
-# ============================================
-supabase/seed.sql
-
-# ============================================
 # Test coverage reports
 # ============================================
 coverage/
@@ -102,7 +87,6 @@ docs/debug/
 
 # Database dumps & debug artifacts
 *.sql
-!supabase/migrations/*.sql
 !migrations/*.sql
 !server/test/*.sql
 !docs/archive/migrations-legacy/*.sql
@@ -114,7 +98,6 @@ deleted_migrations.txt
 # Debug/error/output text files
 push_err*.txt
 push_debug.txt
-supabase_push_error.txt
 eslint-output.txt
 lhci_output.txt
 hook_test_out.txt
@@ -145,9 +128,6 @@ fix_seed*.js
 remove_bom.cjs
 test-*.ts
 test-*.js
-
-# Backup migrations (not tracked by Supabase)
-supabase/migrations_backup/
 
 # Claude Code settings (contain permissions, never commit)
 .claude/

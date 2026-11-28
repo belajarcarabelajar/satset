@@ -64,7 +64,7 @@ const apiKeyExpiry: ValueCheck = (value, now) => {
 };
 
 // satset: the URL an upload writes (getPublicUrl on the production origin).
-// media: legacy Supabase Storage URLs still in older rows. lh3: Google profile pictures.
+// media: URLs from the old storage host, still in older rows. lh3: Google profile pictures.
 const AVATAR_HOSTS = new Set(["satset.belajarcarabelajar.com", "media.belajarcarabelajar.com", "lh3.googleusercontent.com"]);
 
 const avatarUrl: ValueCheck = (value) => {

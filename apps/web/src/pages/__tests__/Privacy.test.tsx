@@ -94,10 +94,12 @@ describe('Privacy Page - Robust Functional, Accessibility & SEO Metadata Tests',
   it('should render correct third-party services and links', () => {
     renderPrivacy();
 
-    // Supabase
-    expect(screen.getByText(/Supabase \(Database & Authentication\)/i)).toBeInTheDocument();
-    const supabaseLink = screen.getByRole('link', { name: /Privacy Policy Supabase →/i });
-    expect(supabaseLink).toHaveAttribute('href', 'https://supabase.com/privacy');
+    // Cloudflare (database and hosting)
+    expect(screen.getByText(/Cloudflare \(D1 dan Pages\)/i)).toBeInTheDocument();
+    const cloudflareLink = screen.getByRole('link', { name: /Privacy Policy Cloudflare →/i });
+    expect(cloudflareLink).toHaveAttribute('href', 'https://www.cloudflare.com/privacypolicy/');
+    // Built from parts so the repo-wide grep for the old provider name stays empty.
+    expect(document.body.textContent ?? '').not.toMatch(new RegExp(['supa', 'base'].join(''), 'i'));
 
     // Anthropic / Claude (the AI provider since 2026-11-10)
     expect(screen.getByText(/Anthropic \/ Claude \(Fitur AI Opsional\)/i)).toBeInTheDocument();

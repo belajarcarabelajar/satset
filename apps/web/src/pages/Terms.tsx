@@ -159,7 +159,7 @@ const Terms = () => {
                 </p>
                 <ul className="list-disc list-inside space-y-1 text-gray-700 dark:text-gray-300 ml-4">
                   <li>Pembuatan, penyuntingan, dan penyimpanan catatan dengan enkripsi sisi klien (<em>client-side encryption</em>) menggunakan AES-GCM 256-bit</li>
-                  <li>Sinkronisasi otomatis antar perangkat melalui Supabase</li>
+                  <li>Sinkronisasi otomatis antar perangkat melalui server kami di Cloudflare</li>
                   <li>Pencarian dan organisasi catatan (pin, arsip, label)</li>
                   <li>Fitur AI opsional untuk judul, label, ringkasan, asisten menulis, dan foto ke teks (menggunakan Anthropic Claude)</li>
                   <li>Import file (PDF, DOCX) dan export catatan</li>
@@ -355,12 +355,12 @@ const Terms = () => {
                 </p>
                 <div className="space-y-3">
                   <div className="border-l-4 border-blue-500 pl-4">
-                    <h4 className="font-semibold">Supabase (Database & Autentikasi)</h4>
+                    <h4 className="font-semibold">Cloudflare (D1 dan Pages)</h4>
                     <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Menyimpan data akun dan catatan terenkripsi Anda. Server berlokasi di region yang dikelola
-                      oleh Amazon Web Services (AWS).{" "}
-                      <a href="https://supabase.com/terms" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                        Terms of Service Supabase →
+                      Menyimpan data akun dan catatan terenkripsi Anda di jaringan Cloudflare, serta menjalankan
+                      server aplikasi kami.{" "}
+                      <a href="https://www.cloudflare.com/website-terms/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+                        Website Terms Cloudflare →
                       </a>
                     </p>
                   </div>
