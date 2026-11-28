@@ -114,7 +114,8 @@ describe('Security Page - Robust Functional, Accessibility & SEO Metadata Tests'
 
     expect(screen.getByRole('heading', { name: /Lapisan Keamanan Tambahan/i })).toBeInTheDocument();
     expect(screen.getByText(/HTTPS\/TLS 1.3/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/Row Level Security \(RLS\)/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Kebijakan Akses di Server/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/tolak secara default/i).length).toBeGreaterThan(0);
   });
 
   it('should render limitations section (what encryption does not protect)', () => {
