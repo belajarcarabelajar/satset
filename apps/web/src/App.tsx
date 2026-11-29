@@ -128,6 +128,8 @@ const AppContent = () => {
             <Route path="/app/profile" element={<Profile />} />
             <Route path="/app/stats" element={<Stats />} />
             <Route path="/app/leaderboard" element={<Leaderboard />} />
+            {/* The agent card reads the DEK to create and open the agent inbox key */}
+            <Route path="/app/integrations" element={<Integrations />} />
           </Route>
           <Route path="/app/notifications" element={<ProtectedRoute><NotificationsPage /></ProtectedRoute>} />
           <Route path="/app/community" element={<ProtectedRoute><ForumHome /></ProtectedRoute>} />
@@ -136,7 +138,6 @@ const AppContent = () => {
           <Route path="/app/community/forum/c/:categorySlug" element={<ProtectedRoute><ForumCategory /></ProtectedRoute>} />
           <Route path="/app/community/forum/t/:threadId" element={<ProtectedRoute><ForumThread /></ProtectedRoute>} />
           <Route path="/app/community/forum/search" element={<ProtectedRoute><ForumSearchResults /></ProtectedRoute>} />
-          <Route path="/app/integrations" element={<ProtectedRoute><Integrations /></ProtectedRoute>} />
           <Route path="/app/obsidian-sync" element={<ProtectedRoute><ObsidianSync /></ProtectedRoute>} />
           <Route path="/app/shortcuts" element={<ProtectedRoute><Shortcuts /></ProtectedRoute>} />
 
