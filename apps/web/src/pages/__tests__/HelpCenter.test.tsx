@@ -237,6 +237,14 @@ describe('HelpCenter Page - Robust Functional, Accessibility & SEO Metadata Test
     });
   });
 
+  it('shows the Agen AI article when searching "mcp"', () => {
+    renderHelpCenter();
+
+    fireEvent.change(screen.getByPlaceholderText(/Cari artikel bantuan.../i), { target: { value: 'mcp' } });
+
+    expect(screen.getByRole('button', { name: /Agen AI \(Claude Code, Codex, MCP\)/i })).toBeInTheDocument();
+  });
+
   it('should render bottom contact card with correct mailto and routing buttons', () => {
     renderHelpCenter();
 

@@ -155,6 +155,13 @@ describe('AgentPairingCard', () => {
     expect(writes(server.calls)).toEqual([]);
   });
 
+  it('locked: links to the Agen AI guide', async () => {
+    fakeServer({ row: noKeyRow, pending: 0 });
+    renderCard(e2ee({ status: 'locked', dek: null, keyId: null }));
+    await settle();
+    expect(screen.getByRole('link', { name: /Panduan Agen AI/i })).toHaveAttribute('href', '/panduan/agen-ai');
+  });
+
   it('Free plan: shows the upgrade paywall and creates nothing', async () => {
     const server = fakeServer({ row: noKeyRow, pending: 0 });
     renderCard(e2ee({}), false);

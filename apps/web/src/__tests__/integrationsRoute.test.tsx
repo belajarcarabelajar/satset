@@ -72,3 +72,18 @@ describe('/app/integrations route', () => {
     60_000,
   );
 });
+
+describe('/panduan/agen-ai route', () => {
+  it(
+    'is public, so a signed-out visitor sees the guide',
+    async () => {
+      localStorage.clear();
+      window.history.pushState({}, '', '/panduan/agen-ai');
+      render(<App />);
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Simpan catatan dari agen AI ke Satset' }, SLOW),
+      ).toBeInTheDocument();
+    },
+    60_000,
+  );
+});
