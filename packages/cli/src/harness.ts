@@ -3,7 +3,7 @@
 import { join } from "node:path";
 
 export const SERVER_COMMAND = "npx";
-export const SERVER_ARGS = ["-y", "@satset/mcp"];
+export const SERVER_ARGS = ["-y", "satset-mcp"];
 
 export type RenderResult =
   | { content: string }

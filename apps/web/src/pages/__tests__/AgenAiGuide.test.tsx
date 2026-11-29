@@ -36,13 +36,13 @@ describe('AgenAiGuide page', () => {
     expect(h1.textContent).toBe('Simpan catatan dari agen AI ke Satset');
   });
 
-  it('shows the pairing and status commands with the scoped CLI package', () => {
+  it('shows the pairing and status commands with the CLI package', () => {
     renderPage();
     expect(screen.getByText(`npx -y ${AGENT_CLI_PACKAGE} pair -`)).toBeInTheDocument();
     expect(screen.getByText(`npx -y ${AGENT_CLI_PACKAGE} status`)).toBeInTheDocument();
   });
 
-  it('shows the manual MCP config with the scoped MCP package', () => {
+  it('shows the manual MCP config with the MCP package', () => {
     renderPage();
     const config = screen.getByTestId('mcp-config');
     expect(JSON.parse(config.textContent ?? '')).toEqual({

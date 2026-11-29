@@ -18,7 +18,7 @@ import { cleanup, runCli, tempDir } from "./fixtures/run";
 
 afterAll(cleanup);
 
-const ARGS = ["-y", "@satset/mcp"];
+const ARGS = ["-y", "satset-mcp"];
 const OTHER = { command: "other-server", args: ["--flag"] };
 
 type JsonCase = {
@@ -77,7 +77,7 @@ for (const h of JSON_HARNESSES) {
       await put(join(home, h.user), before);
       const r = await runCli(["init", h.name], { home, cwd });
       expect(r.code).toBe(0);
-      expect(r.stdout).toContain("@satset/mcp");
+      expect(r.stdout).toContain("satset-mcp");
       expect(r.stdout).toContain("already");
       expect(await readFile(join(home, h.user), "utf8")).toBe(before);
     });
@@ -100,7 +100,7 @@ describe("init with files it must not rewrite", () => {
     await put(join(home, ".cursor/mcp.json"), before);
     const r = await runCli(["init", "cursor"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".cursor/mcp.json"), "utf8")).toBe(before);
   });
 
@@ -112,7 +112,7 @@ describe("init with files it must not rewrite", () => {
     await chmod(path, 0o444);
     const r = await runCli(["init", "gemini"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(r.stdout).toContain("not writable");
     expect(await readFile(path, "utf8")).toBe(before);
   });
@@ -123,7 +123,7 @@ describe("init with files it must not rewrite", () => {
     await put(join(home, ".cursor/mcp.json"), before);
     const r = await runCli(["init", "cursor"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".cursor/mcp.json"), "utf8")).toBe(before);
   });
 
@@ -138,7 +138,7 @@ describe("init with files it must not rewrite", () => {
 });
 
 describe("init codex (TOML)", () => {
-  const TABLE = '[mcp_servers.satset]\ncommand = "npx"\nargs = ["-y", "@satset/mcp"]\n';
+  const TABLE = '[mcp_servers.satset]\ncommand = "npx"\nargs = ["-y", "satset-mcp"]\n';
 
   test("new file holds exactly the satset table", async () => {
     const { home, cwd } = await dirs();
@@ -162,7 +162,7 @@ describe("init codex (TOML)", () => {
     await put(join(home, ".codex/config.toml"), before);
     const r = await runCli(["init", "codex"], { home, cwd });
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(r.stdout).toContain("already");
     expect(await readFile(join(home, ".codex/config.toml"), "utf8")).toBe(before);
   });
@@ -177,8 +177,8 @@ describe("init codex (TOML)", () => {
 });
 
 describe("init opencode", () => {
-  const V2 = { type: "local", command: ["npx", "-y", "@satset/mcp"] };
-  const LEGACY = { type: "local", command: ["npx", "-y", "@satset/mcp"], enabled: true };
+  const V2 = { type: "local", command: ["npx", "-y", "satset-mcp"] };
+  const LEGACY = { type: "local", command: ["npx", "-y", "satset-mcp"], enabled: true };
 
   /** A stand-in `opencode` on PATH: the installed tool is an external boundary. */
   async function fakeOpencode(home: string, versionLine: string): Promise<string> {
@@ -240,7 +240,7 @@ describe("init opencode", () => {
     const { home, cwd } = await dirs();
     const r = await runCli(["init", "opencode"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await Bun.file(join(home, ".config/opencode/opencode.json")).exists()).toBe(false);
   });
 
@@ -252,7 +252,7 @@ describe("init opencode", () => {
     const r = await runCli(["init", "opencode"], { home, cwd, path });
     expect(r.code).not.toBe(0);
     expect(r.stdout).toContain("opencode.jsonc");
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".config/opencode/opencode.jsonc"), "utf8")).toBe(before);
     expect(await Bun.file(join(home, ".config/opencode/opencode.json")).exists()).toBe(false);
   });

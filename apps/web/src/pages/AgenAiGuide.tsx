@@ -261,7 +261,7 @@ const AgenAiGuide = () => {
                                     Hubungkan harness
                                 </CardTitle>
                                 <CardDescription>
-                                    Selalu pakai nama paket bertanda <InlineCode>@satset/</InlineCode>. Paket npm bernama <InlineCode>satset</InlineCode> saja
+                                    Selalu pakai nama paket lengkap <InlineCode>{AGENT_CLI_PACKAGE}</InlineCode> dan <InlineCode>{AGENT_MCP_PACKAGE}</InlineCode>. Paket npm bernama <InlineCode>satset</InlineCode> saja
                                     adalah paket lain yang tidak terkait.
                                 </CardDescription>
                             </CardHeader>

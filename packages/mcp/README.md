@@ -1,4 +1,4 @@
-# @satset/mcp
+# satset-mcp
 
 A local stdio [MCP](https://modelcontextprotocol.io) server that lets an AI agent save notes into your Satset agent inbox.
 
@@ -13,7 +13,7 @@ Notes are sealed on your machine to your inbox public key before they are sent, 
 ```json
 {
   "mcpServers": {
-    "satset": { "command": "npx", "args": ["-y", "@satset/mcp"] }
+    "satset": { "command": "npx", "args": ["-y", "satset-mcp"] }
   }
 }
 ```

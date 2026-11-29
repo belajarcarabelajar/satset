@@ -97,8 +97,8 @@ describe("agent docs", () => {
   test("the guards catch the phrases they are meant to catch", () => {
     expect(BARE_NPX.test("run npx -y satset init")).toBe(true);
     expect(BARE_NPX.test("run npx satset")).toBe(true);
-    expect(BARE_NPX.test("npx -y @satset/mcp")).toBe(false);
-    expect(BARE_NPX.test("npx -y @satset/cli save")).toBe(false);
+    expect(BARE_NPX.test("npx -y satset-mcp")).toBe(false);
+    expect(BARE_NPX.test("npx -y satset-cli save")).toBe(false);
     expect(READ_CLAIM.test("The agent can read your notes.") && !NEGATION.test("The agent can read your notes.")).toBe(true);
     expect(NEGATION.test("Agents cannot read or search notes.")).toBe(true);
   });
