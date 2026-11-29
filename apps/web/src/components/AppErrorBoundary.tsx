@@ -20,10 +20,9 @@ export class AppErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    if (import.meta.env.DEV) {
-      // eslint-disable-next-line no-console
-      console.error('[AppErrorBoundary] Uncaught error:', error, errorInfo);
-    }
+    // Logged in production too: the fallback screen hides the cause, and the console is the only place a user or developer can still see it.
+    // eslint-disable-next-line no-console
+    console.error('[AppErrorBoundary] Uncaught error:', error, errorInfo.componentStack);
   }
 
   handleReset = async () => {

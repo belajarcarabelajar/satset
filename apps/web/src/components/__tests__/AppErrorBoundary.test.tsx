@@ -28,6 +28,7 @@ describe('AppErrorBoundary', () => {
 
   afterEach(() => {
     window.location = originalLocation;
+    vi.unstubAllEnvs();
   });
 
   it('renders children when no error occurs', () => {
@@ -57,6 +58,29 @@ describe('AppErrorBoundary', () => {
     expect(
       screen.getByRole('button', { name: /Muat Ulang Aplikasi/i })
     ).toBeInTheDocument();
+
+    consoleSpy.mockRestore();
+  });
+
+  it('logs the caught error to the console in production builds', () => {
+    vi.stubEnv('DEV', false);
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const thrown = new Error('Production render crash');
+    const ThrowingChild = () => {
+      throw thrown;
+    };
+
+    render(
+      <AppErrorBoundary>
+        <ThrowingChild />
+      </AppErrorBoundary>
+    );
+
+    expect(consoleSpy).toHaveBeenCalledWith(
+      expect.stringContaining('[AppErrorBoundary]'),
+      thrown,
+      expect.anything()
+    );
 
     consoleSpy.mockRestore();
   });
