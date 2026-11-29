@@ -331,6 +331,32 @@ describe("gateway attacks", () => {
     expect(res.status).toBe(400);
   });
 
+  test("a PostgREST column alias in fields is 400 unknown_column, not silently dropped", async () => {
+    const res = await call(shimBody("api_keys", "select", { fields: "id, name, token:token_preview" }), tokenA);
+    expect(res.status).toBe(400);
+    expect((res.json as { code?: string }).code).toBe("unknown_column");
+  });
+
+  for (const item of ["notes.title", "title::text"]) {
+    test(`a non-identifier select item ${item} is 400 unknown_column`, async () => {
+      const res = await call(shimBody("notes", "select", { fields: `id, ${item}` }), tokenA);
+      expect(res.status).toBe(400);
+      expect((res.json as { code?: string }).code).toBe("unknown_column");
+    });
+  }
+
+  test("an embedded resource in fields is still accepted and dropped", async () => {
+    const res = await call(shimBody("notes", "select", { fields: "id, rel(*)" }), tokenA);
+    expect(res.status).toBe(200);
+    expect(rows(res).map((r) => Object.keys(r))).toEqual([["id"]]);
+  });
+
+  test("a plain readable column in fields still works", async () => {
+    const res = await call(shimBody("notes", "select", { fields: "title" }), tokenA);
+    expect(res.status).toBe(200);
+    expect(rows(res).map((r) => Object.keys(r))).toEqual([["title"]]);
+  });
+
   test("(j) anonymous select of published blog_posts is 200", async () => {
     const res = await call(
       shimBody("blog_posts", "select", {

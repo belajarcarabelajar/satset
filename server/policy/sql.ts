@@ -8,8 +8,6 @@ export interface Fragment {
   params: unknown[];
 }
 
-const IDENT = /^[A-Za-z0-9_]+$/;
-
 export function quoteIdent(name: string): string {
   return `"${name.replace(/"/g, '""')}"`;
 }
@@ -262,8 +260,11 @@ function splitTopLevel(list: string): string[] {
 
 /**
  * Select list from the request. `*` expands to the readable columns, never
- * to a bare `SELECT *`. Embedded resources (`rel(*)`, `rel!fk(...)`) are
- * dropped because the shim never joined them; a plain unknown column is a 400.
+ * to a bare `SELECT *`. Embedded resources (any item with `(`, such as
+ * `rel(*)`, `rel!fk(...)`, `alias:rel(...)`) are dropped because the shim
+ * never joined them. Any other item that is not a readable plain column is a
+ * 400 `unknown_column`, including PostgREST aliases (`token:token_preview`),
+ * dotted paths and casts, since dropping them hands the client a missing key.
  */
 export function compileFields(fields: unknown, readable: readonly string[]): string {
   const readableSet = new Set(readable);
@@ -274,7 +275,7 @@ export function compileFields(fields: unknown, readable: readonly string[]): str
       chosen.push(...readable);
       continue;
     }
-    if (!IDENT.test(item)) continue;
+    if (item.includes("(")) continue;
     checkColumn(item, readableSet);
     chosen.push(item);
   }
