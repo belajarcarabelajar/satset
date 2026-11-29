@@ -1,14 +1,21 @@
 import { api } from "./client";
 
 export const apiKeysApi = {
-  /** Fetch all API keys for a user. `token` is aliased from `token_preview`
-   *  (the first/last few chars) — the full token hash is never returned. */
+  /** Fetch all API keys for a user. `token` is copied from `token_preview`
+   *  (the first/last few chars) — the full token hash is never returned.
+   *  The D1 gateway compiles plain column names only and drops a PostgREST
+   *  alias such as `token:token_preview`, so the rename happens here. */
   async fetchApiKeys(userId: string) {
-    return await api
+    const res = await api
       .from("api_keys")
-      .select("id, name, token:token_preview, created_at, last_used_at, expires_at, revoked")
+      .select("id, name, token_preview, created_at, last_used_at, expires_at, revoked")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
+    if (!Array.isArray(res.data)) return res;
+    return {
+      ...res,
+      data: res.data.map(({ token_preview, ...row }: { token_preview?: string | null }) => ({ ...row, token: token_preview ?? "" })),
+    };
   },
 
   async insertApiKey(data: {
