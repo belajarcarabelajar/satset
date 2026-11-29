@@ -242,4 +242,24 @@ describe('ApiKeysManager Component Tests', () => {
 
     expect(mockDeleteApiKey).toHaveBeenCalledWith('key_rev');
   });
+
+  it('renders a revoked key whose row has no token (shape the D1 gateway returned)', () => {
+    // Production crash 2026-11-29: maskToken read .length of an undefined token.
+    setupMock({
+      revokedKeys: [
+        {
+          id: 'key_rev',
+          name: 'Old Sync Key',
+          created_at: '2026-03-30T00:00:00Z',
+          expires_at: null,
+          last_used_at: null,
+          revoked: true,
+        },
+      ],
+    });
+
+    render(<ApiKeysManager />);
+
+    expect(screen.getByText('Old Sync Key')).toBeInTheDocument();
+  });
 });

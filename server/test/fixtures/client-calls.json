@@ -67,7 +67,7 @@
         "last_used_at",
         "name",
         "revoked",
-        "token:token_preview",
+        "token_preview",
         "user_id"
       ]
     },

@@ -111,8 +111,8 @@ export function ApiKeysManager() {
         }
     };
 
-    const maskToken = (token: string) => {
-        if (token.length <= 14) return '••••••••';
+    const maskToken = (token: string | null | undefined) => {
+        if (!token || token.length <= 14) return '••••••••';
         return token.slice(0, 10) + '••••••••' + token.slice(-4);
     };
 
