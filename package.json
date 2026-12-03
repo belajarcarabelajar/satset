@@ -45,6 +45,7 @@
     "@anthropic-ai/sdk": "1.14.0"
   },
   "overrides": {
-    "basic-ftp": "^6.2.6"
+    "basic-ftp": "^6.2.6",
+    "ws": "^8.23.0"
   }
 }
