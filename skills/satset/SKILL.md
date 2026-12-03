@@ -21,7 +21,7 @@ satset save --title "Release decision" --labels work,decisions notes.md
 echo "text" | satset save --title "Quick note"
 ```
 
-If `satset` is not installed, run it as `npx -y satset-cli save ...`. Never run the bare package name through npx: that name belongs to an unrelated package.
+If `satset` is not installed, run it through Bun as `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset save ...`. The package is not on npm, so `npx` cannot fetch it. Never run the bare name `satset` through bunx or npx: that name belongs to an unrelated package.
 
 ## What to tell the user
 
@@ -42,7 +42,7 @@ The tools and the CLI report a code. React to it like this:
 | `rate_limited` | More than 30 saves in a minute. Wait a minute, then retry once. |
 | `inbox_full` | 500 notes are waiting. Ask the user to import them from the bell in the web app, then retry. |
 | `too_large` | The note is over about 256 KB sealed. Split it into smaller notes. |
-| `bad_envelope` | The client sent a malformed envelope. Update `satset-mcp` or `satset-cli` and tell the user. |
+| `bad_envelope` | The client sent a malformed envelope, usually because it is out of date. Tell the user to replace the `satset` entry in the harness MCP config with the one in the Satset guide (`/panduan/agen-ai`) and restart the harness. |
 | `network_error` | The server could not be reached. Retry later. |
 
 Do not retry the same note more than once without telling the user.

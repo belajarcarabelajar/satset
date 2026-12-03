@@ -40,6 +40,8 @@ async function registeredToolNames(): Promise<string[]> {
 
 // "npx satset" or "npx -y satset" would run an unrelated npm package that owns the bare name.
 const BARE_NPX = /\b(?:npx|bunx|pnpm dlx)(?:\s+-{1,2}[\w-]+)*\s+satset(?![\w@/-])/;
+// satset-cli and satset-mcp are not on npm (they ship as GitHub Release tarballs), so npx cannot fetch them.
+const NPX_AGENT = /\bnpx\b[^\n`]*\bsatset-(?:cli|mcp)\b/;
 // A sentence that pairs an agent with reading, searching or listing notes must also say it cannot.
 const READ_CLAIM = /\b(?:read|reads|search|searches|list|lists|fetch|fetches|retrieve|retrieves|get)\b[^.\n]*\bnotes?\b/i;
 const NEGATION = /\b(?:cannot|can't|not|no|never|nor|without)\b/i;
@@ -84,6 +86,14 @@ describe("agent docs", () => {
     });
   }
 
+  for (const rel of [SKILL, AGENT_DOC, "README.md", "packages/cli/README.md", "packages/mcp/README.md"]) {
+    test(`${rel} never runs the agent packages through npx`, () => {
+      const md = read(rel);
+      expect(md).not.toBeNull();
+      expect((md ?? "").match(NPX_AGENT)?.[0] ?? null).toBeNull();
+    });
+  }
+
   for (const rel of [SKILL, AGENT_DOC]) {
     test(`${rel} never claims an agent can read notes`, () => {
       const md = read(rel);
@@ -99,6 +109,11 @@ describe("agent docs", () => {
     expect(BARE_NPX.test("run npx satset")).toBe(true);
     expect(BARE_NPX.test("npx -y satset-mcp")).toBe(false);
     expect(BARE_NPX.test("npx -y satset-cli save")).toBe(false);
+    expect(BARE_NPX.test("bunx satset status")).toBe(true);
+    expect(BARE_NPX.test("bunx --bun satset status")).toBe(true);
+    expect(BARE_NPX.test("bunx --bun --package https://example.com/satset-cli-0.1.0.tgz satset status")).toBe(false);
+    expect(NPX_AGENT.test("npx -y satset-mcp")).toBe(true);
+    expect(NPX_AGENT.test("bunx --bun --package https://example.com/satset-mcp-0.1.0.tgz satset-mcp")).toBe(false);
     expect(READ_CLAIM.test("The agent can read your notes.") && !NEGATION.test("The agent can read your notes.")).toBe(true);
     expect(NEGATION.test("Agents cannot read or search notes.")).toBe(true);
   });

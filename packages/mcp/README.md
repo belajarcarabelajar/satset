@@ -6,14 +6,19 @@ Notes are sealed on your machine to your inbox public key before they are sent, 
 
 ## Setup
 
+satset-mcp is not on npm. Each version is a tarball on the GitHub Release `agent-v<version>` of this repository, and it runs with [Bun](https://bun.sh).
+
 1. In the Satset web app, create a pairing string for the agent inbox.
-2. Pair this machine with the CLI: run `satset pair -` and paste the pairing string. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
+2. Pair this machine with the CLI: run `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset pair -` and paste the pairing string. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
 3. Add the server to your harness, or let `satset init <harness>` write it for you:
 
 ```json
 {
   "mcpServers": {
-    "satset": { "command": "npx", "args": ["-y", "satset-mcp"] }
+    "satset": {
+      "command": "bunx",
+      "args": ["--bun", "--package", "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz", "satset-mcp"]
+    }
   }
 }
 ```

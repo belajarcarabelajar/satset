@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import AgenAiGuide from '../AgenAiGuide';
-import { AGENT_CLI_PACKAGE, AGENT_MCP_PACKAGE } from '@/lib/agentPackages';
+import { AGENT_CLI_TARBALL, AGENT_MCP_TARBALL } from '@/lib/agentPackages';
 import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
@@ -38,16 +38,23 @@ describe('AgenAiGuide page', () => {
 
   it('shows the pairing and status commands with the CLI package', () => {
     renderPage();
-    expect(screen.getByText(`npx -y ${AGENT_CLI_PACKAGE} pair -`)).toBeInTheDocument();
-    expect(screen.getByText(`npx -y ${AGENT_CLI_PACKAGE} status`)).toBeInTheDocument();
+    expect(screen.getByText(`bunx --bun --package ${AGENT_CLI_TARBALL} satset pair -`)).toBeInTheDocument();
+    expect(screen.getByText(`bunx --bun --package ${AGENT_CLI_TARBALL} satset status`)).toBeInTheDocument();
   });
 
   it('shows the manual MCP config with the MCP package', () => {
     renderPage();
     const config = screen.getByTestId('mcp-config');
     expect(JSON.parse(config.textContent ?? '')).toEqual({
-      mcpServers: { satset: { command: 'npx', args: ['-y', AGENT_MCP_PACKAGE] } },
+      mcpServers: { satset: { command: 'bunx', args: ['--bun', '--package', AGENT_MCP_TARBALL, 'satset-mcp'] } },
     });
+  });
+
+  it('names Bun, not npx, as the requirement on the agent machine', () => {
+    renderPage();
+    const page = document.body.textContent ?? '';
+    expect(page).toContain('Bun');
+    expect(page).not.toMatch(/\bnpx\b/);
   });
 
   it('lists the troubleshooting codes inbox_full and inbox_key_rotated', () => {

@@ -8,7 +8,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AGENT_CLI_PACKAGE, AGENT_MCP_PACKAGE } from "@/lib/agentPackages";
+import { AGENT_CLI_COMMAND, AGENT_CLI_PACKAGE, AGENT_MCP_PACKAGE, AGENT_MCP_SERVER } from "@/lib/agentPackages";
 import { Helmet } from "react-helmet-async";
 import {
     ArrowLeft,
@@ -28,7 +28,7 @@ import {
 import { Link, useNavigate } from "react-router";
 import type { ReactNode } from "react";
 
-const CLI = `npx -y ${AGENT_CLI_PACKAGE}`;
+const CLI = AGENT_CLI_COMMAND;
 
 const HARNESSES: { name: string; label: string }[] = [
     { name: "claude-code", label: "Claude Code" },
@@ -41,7 +41,7 @@ const HARNESSES: { name: string; label: string }[] = [
 ];
 
 const MCP_CONFIG = JSON.stringify(
-    { mcpServers: { satset: { command: "npx", args: ["-y", AGENT_MCP_PACKAGE] } } },
+    { mcpServers: { satset: AGENT_MCP_SERVER } },
     null,
     2,
 );
@@ -85,7 +85,7 @@ const ERROR_CODES: { codes: string[]; meaning: string; action: string }[] = [
     {
         codes: ["bad_envelope"],
         meaning: "Agen mengirim catatan dalam format yang rusak.",
-        action: `Perbarui ${AGENT_CLI_PACKAGE} atau ${AGENT_MCP_PACKAGE} ke versi terbaru.`,
+        action: "Klien agen sudah usang. Ganti entri satset di konfigurasi MCP harness dengan blok di bagian Manual halaman ini, lalu mulai ulang harness.",
     },
     {
         codes: ["network_error"],
@@ -222,7 +222,7 @@ const AgenAiGuide = () => {
                                     </li>
                                     <li className="flex items-start gap-2">
                                         <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
-                                        Terminal di mesin agen untuk menjalankan <InlineCode>npx</InlineCode>.
+                                        Bun di mesin agen (lihat bun.sh) untuk menjalankan <InlineCode>bunx</InlineCode>.
                                     </li>
                                 </ul>
                             </CardContent>
@@ -261,8 +261,8 @@ const AgenAiGuide = () => {
                                     Hubungkan harness
                                 </CardTitle>
                                 <CardDescription>
-                                    Selalu pakai nama paket lengkap <InlineCode>{AGENT_CLI_PACKAGE}</InlineCode> dan <InlineCode>{AGENT_MCP_PACKAGE}</InlineCode>. Paket npm bernama <InlineCode>satset</InlineCode> saja
-                                    adalah paket lain yang tidak terkait.
+                                    <InlineCode>{AGENT_CLI_PACKAGE}</InlineCode> dan <InlineCode>{AGENT_MCP_PACKAGE}</InlineCode> tidak ada di npm. Perintah di halaman ini mengambilnya dari rilis GitHub Satset
+                                    dan menjalankannya dengan Bun. Paket npm bernama <InlineCode>satset</InlineCode> saja adalah paket lain yang tidak terkait.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-6 text-sm text-gray-600 dark:text-gray-400">

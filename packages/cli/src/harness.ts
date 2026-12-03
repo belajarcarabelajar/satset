@@ -2,8 +2,11 @@
 // MCP documentation as checked on 2026-11-28 (URLs in test/harness.test.ts).
 import { join } from "node:path";
 
-export const SERVER_COMMAND = "npx";
-export const SERVER_ARGS = ["-y", "satset-mcp"];
+// satset-mcp is not on npm: it runs through Bun from its tarball on the GitHub Release agent-v<version>.
+// test/release.test.ts keeps this URL in step with packages/mcp/package.json.
+export const MCP_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz";
+export const SERVER_COMMAND = "bunx";
+export const SERVER_ARGS = ["--bun", "--package", MCP_TARBALL, "satset-mcp"];
 
 export type RenderResult =
   | { content: string }

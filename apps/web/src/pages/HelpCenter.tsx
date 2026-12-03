@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/accordion";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { securityClaims, SECURITY_LIMIT_TOPICS } from "@/content/securityClaims";
-import { AGENT_CLI_PACKAGE } from "@/lib/agentPackages";
+import { AGENT_CLI_COMMAND } from "@/lib/agentPackages";
 
 interface HelpArticle {
   id: string;
@@ -233,15 +233,16 @@ const HelpCenter = () => {
 **2. Syarat**
 - Paket Pro atau Team
 - Catatan sudah dibuka (passphrase enkripsi sudah dimasukkan) di web app
+- Bun terpasang di mesin agen (lihat bun.sh)
 
 **3. Cara Menghubungkan**
 - Langkah 1: buka Profile → Integrations, lalu klik "Hubungkan agen" di kartu "Agen AI". String pairing hanya ditampilkan sekali dan bersifat rahasia karena berisi API key
 - Langkah 2: di mesin agen, jalankan perintah berikut lalu tempelkan string pairing:
-\`npx -y ${AGENT_CLI_PACKAGE} pair -\`
+\`${AGENT_CLI_COMMAND} pair -\`
 - Langkah 3: jalankan perintah berikut dan cocokkan sidik jari kunci inbox dengan yang tampil di kartu "Agen AI":
-\`npx -y ${AGENT_CLI_PACKAGE} status\`
+\`${AGENT_CLI_COMMAND} status\`
 - Langkah 4: hubungkan harness agen (claude-code, codex, opencode, cursor, antigravity, gemini, atau vscode); tambahkan --project untuk konfigurasi di folder proyek saja:
-\`npx -y ${AGENT_CLI_PACKAGE} init claude-code\`
+\`${AGENT_CLI_COMMAND} init claude-code\`
 
 **4. Jika Agen Ditolak**
 - key_revoked, key_expired, invalid_key, atau inbox_key_rotated: hubungkan ulang agen
