@@ -1,11 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
-import { fingerprint, saveNote, unb64u, type Pairing } from "@satset/core";
+import { PAIR_COMMAND, fingerprint, saveNote, unb64u, type Pairing } from "@satset/core";
 import { loadPairing, pairingPath } from "@satset/core/node";
 import { z } from "zod";
 
-export const PAIR_HINT = "Run: satset pair <pairing string>";
-const VERSION = "0.1.0";
+export const PAIR_HINT = `run ${PAIR_COMMAND} in a terminal and paste the string.`;
+const VERSION = "0.1.1";
 
 type Env = Record<string, string | undefined>;
 type Loaded = { pairing: Pairing } | { pairing: null; code: "not_paired" | "bad_pairing" };

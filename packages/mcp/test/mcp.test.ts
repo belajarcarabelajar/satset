@@ -9,7 +9,8 @@ import { b64u, parsePayload, rawFromJwk, unseal } from "@satset/core";
 const PKG = join(import.meta.dir, "..");
 const DIST = join(PKG, "dist", "index.js");
 const API_KEY = "satset_sk_test_only_not_a_real_key";
-const PAIR_HINT = "Run: satset pair <pairing string>";
+// The full pairing command: the agent's user may have no satset command on PATH.
+const PAIR_HINT = "bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset pair -";
 
 type Seen = { method: string; path: string; auth: string | null; body: string };
 const seen: Seen[] = [];

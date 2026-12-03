@@ -16,11 +16,11 @@ Pieces:
 Neither package is on npm. Each version is the `bun pm pack` tarball of its package, attached to the GitHub Release `agent-v<version>`, and runs with [Bun](https://bun.sh):
 
 ```sh
-bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset status
-bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp
+bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset status
+bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz satset-mcp
 ```
 
-`bun add -g https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz` installs the `satset` command instead. Never run the bare name `satset` through bunx or npx: the npm package with that name is unrelated.
+`bun add -g https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz` installs the `satset` command instead. Never run the bare name `satset` through bunx or npx: the npm package with that name is unrelated.
 
 ## Pairing
 
@@ -208,7 +208,7 @@ Paths checked against the vendor documentation on 2026-11-28: [Antigravity MCP](
 
 `init` keeps every other server and setting in the file. It writes nothing and prints the snippet to add by hand when the file already has a `satset` entry, has comments, is not plain JSON, or is not writable. For OpenCode it runs `opencode --version` to pick the shape; when that does not report a version it recognizes, it prints the OpenCode 2 snippet instead of writing. Restart the harness afterwards.
 
-Some harnesses have their own command for the same thing, for example `claude mcp add --transport stdio satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp` or `codex mcp add satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp`.
+Some harnesses have their own command for the same thing, for example `claude mcp add --transport stdio satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz satset-mcp` or `codex mcp add satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz satset-mcp`.
 
 ### Skill
 

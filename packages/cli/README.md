@@ -8,9 +8,9 @@ satset-cli is not on npm. Each version is a tarball on the GitHub Release `agent
 
 ```sh
 # run it once without installing
-bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset status
+bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset status
 # or install the satset command
-bun add -g https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz
+bun add -g https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz
 ```
 
 Never run the bare name `satset` through bunx or npx: the npm package with that name is unrelated.

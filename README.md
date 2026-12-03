@@ -607,8 +607,8 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke **inbox agen** (paket Pro atau Team). Catatan disegel di mesin agen ke kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen; buka lonceng notifikasi di web app lalu impor dari bagian **Inbox agen**. Agen hanya bisa menulis: agen tidak bisa membaca atau mencari catatan.
 
 1. Di web app buka **Integrations** → kartu **Agen AI** → **Hubungkan agen**, lalu salin string pairing (rahasia, tampil sekali).
-2. Di mesin agen (butuh [Bun](https://bun.sh)): `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
-3. Pasang MCP server: `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset init <harness>` (scope user; `--project` untuk file proyek).
+2. Di mesin agen (butuh [Bun](https://bun.sh)): `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
+3. Pasang MCP server: `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset init <harness>` (scope user; `--project` untuk file proyek).
 
 | Harness | `init` |
 |---|---|

@@ -60,6 +60,9 @@ async function pairedHome(baseUrl: string) {
 
 afterAll(cleanup);
 
+// Messages name the full pairing command: someone who ran the CLI through bunx has no satset on PATH.
+const PAIR_COMMAND = "bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset pair -";
+
 describe("satset pair", () => {
   test("stores the pairing with mode 0600", async () => {
     const { home } = await pairedHome("https://satset.example");
@@ -169,6 +172,7 @@ describe("satset status", () => {
     const r = await runCli(["status"], { home, cwd: home });
     expect(r.code).toBe(1);
     expect(r.stdout + r.stderr).toContain("Not paired");
+    expect(r.stdout + r.stderr).toContain(PAIR_COMMAND);
   });
 });
 
@@ -261,6 +265,7 @@ describe("satset save", () => {
     const r = await runCli(["save"], { home, cwd: home, stdin: "x" });
     expect(r.code).not.toBe(0);
     expect(r.stderr).toContain("not_paired");
+    expect(r.stderr).toContain(PAIR_COMMAND);
   });
 
   test("empty input is a usage error (exit 2) and sends nothing", async () => {

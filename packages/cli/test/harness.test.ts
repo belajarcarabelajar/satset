@@ -19,7 +19,7 @@ import { cleanup, runCli, tempDir } from "./fixtures/run";
 afterAll(cleanup);
 
 // The MCP server runs from the satset-mcp tarball on the GitHub Release, through Bun.
-const MCP_URL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz";
+const MCP_URL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz";
 const ARGS = ["--bun", "--package", MCP_URL, "satset-mcp"];
 const OTHER = { command: "other-server", args: ["--flag"] };
 
@@ -60,6 +60,7 @@ for (const h of JSON_HARNESSES) {
       const { home, cwd } = await dirs();
       const r = await runCli(["init", h.name], { home, cwd });
       expect(r.code).toBe(0);
+      expect(r.stdout).toContain("bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset pair -");
       const got = JSON.parse(await readFile(join(home, h.user), "utf8"));
       expect(got).toEqual(nest(h.key, { satset: h.entry }));
     });

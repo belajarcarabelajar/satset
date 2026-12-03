@@ -6,3 +6,4 @@ export { encodePairing, parsePairing } from "./pairing";
 export type { Pairing } from "./pairing";
 export { buildPayload, parsePayload, saveNote } from "./inboxClient";
 export type { InboxResult, NotePayload } from "./inboxClient";
+export { CLI_TARBALL, PAIR_COMMAND } from "./release";

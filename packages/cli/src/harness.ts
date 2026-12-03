@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 // satset-mcp is not on npm: it runs through Bun from its tarball on the GitHub Release agent-v<version>.
 // test/release.test.ts keeps this URL in step with packages/mcp/package.json.
-export const MCP_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz";
+export const MCP_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz";
 export const SERVER_COMMAND = "bunx";
 export const SERVER_ARGS = ["--bun", "--package", MCP_TARBALL, "satset-mcp"];
 

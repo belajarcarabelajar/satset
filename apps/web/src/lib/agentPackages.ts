@@ -6,8 +6,8 @@
  */
 export const AGENT_CLI_PACKAGE = "satset-cli";
 export const AGENT_MCP_PACKAGE = "satset-mcp";
-export const AGENT_CLI_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz";
-export const AGENT_MCP_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz";
+export const AGENT_CLI_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz";
+export const AGENT_MCP_TARBALL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz";
 
 /** Runs the CLI (bin `satset`) without installing it. */
 export const AGENT_CLI_COMMAND = `bunx --bun --package ${AGENT_CLI_TARBALL} satset`;

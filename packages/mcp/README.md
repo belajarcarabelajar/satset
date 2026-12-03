@@ -9,7 +9,7 @@ Notes are sealed on your machine to your inbox public key before they are sent, 
 satset-mcp is not on npm. Each version is a tarball on the GitHub Release `agent-v<version>` of this repository, and it runs with [Bun](https://bun.sh).
 
 1. In the Satset web app, create a pairing string for the agent inbox.
-2. Pair this machine with the CLI: run `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset pair -` and paste the pairing string. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
+2. Pair this machine with the CLI: run `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset pair -` and paste the pairing string. It stores the pairing in `~/.config/satset/pairing.json` (owner-only permissions) and prints the inbox key fingerprint. Check that it matches the one shown in the web app.
 3. Add the server to your harness, or let `satset init <harness>` write it for you:
 
 ```json
@@ -17,7 +17,7 @@ satset-mcp is not on npm. Each version is a tarball on the GitHub Release `agent
   "mcpServers": {
     "satset": {
       "command": "bunx",
-      "args": ["--bun", "--package", "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz", "satset-mcp"]
+      "args": ["--bun", "--package", "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-mcp-0.1.1.tgz", "satset-mcp"]
     }
   }
 }
@@ -32,7 +32,7 @@ satset-mcp is not on npm. Each version is a tarball on the GitHub Release `agent
 
 There is no tool to read or search notes: the server cannot decrypt anything.
 
-Errors come back as tool results with `isError: true` and a machine-readable code in the text, for example `key_revoked`, `key_expired`, `inbox_full`, `rate_limited` or `network_error`. When the machine is not paired, both tools answer with `Run: satset pair <pairing string>`.
+Errors come back as tool results with `isError: true` and a machine-readable code in the text, for example `key_revoked`, `key_expired`, `inbox_full`, `rate_limited` or `network_error`. When the machine is not paired, both tools answer with the full pairing command (`bunx --bun --package <satset-cli tarball> satset pair -`), since the user may not have the `satset` command installed.
 
 ## Environment
 
