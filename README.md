@@ -607,8 +607,8 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke **inbox agen** (paket Pro atau Team). Catatan disegel di mesin agen ke kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen; buka lonceng notifikasi di web app lalu impor dari bagian **Inbox agen**. Agen hanya bisa menulis: agen tidak bisa membaca atau mencari catatan.
 
 1. Di web app buka **Integrations** → kartu **Agen AI** → **Hubungkan agen**, lalu salin string pairing (rahasia, tampil sekali).
-2. Di mesin agen: `npx -y @satset/cli pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
-3. Pasang MCP server: `npx -y @satset/cli init <harness>` (scope user; `--project` untuk file proyek).
+2. Di mesin agen (butuh [Bun](https://bun.sh)): `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset pair -`, tempel string pairing (agar API key tidak tersimpan di riwayat shell), lalu cocokkan sidik jari yang dicetak dengan yang tampil di web app.
+3. Pasang MCP server: `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset init <harness>` (scope user; `--project` untuk file proyek).
 
 | Harness | `init` |
 |---|---|
@@ -622,7 +622,7 @@ Agen AI seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, d
 
 Skill untuk Claude Code: salin atau symlink `skills/satset` ke `~/.claude/skills/satset`, misalnya `cp -r skills/satset ~/.claude/skills/satset`.
 
-Selalu pakai nama paket ber-scope (`@satset/mcp`, `@satset/cli`): nama npm `satset` tanpa scope milik paket lain. Format amplop, kontrak endpoint, kode error, dan batasnya ada di [docs/AGENT_API.md](./docs/AGENT_API.md).
+`satset-cli` dan `satset-mcp` tidak ada di npm: tiap versi berupa tarball di GitHub Release `agent-v<versi>` dan dijalankan dengan Bun. Jangan jalankan nama `satset` saja lewat bunx atau npx: nama npm itu milik paket lain. Format amplop, kontrak endpoint, kode error, dan batasnya ada di [docs/AGENT_API.md](./docs/AGENT_API.md).
 
 ---
 

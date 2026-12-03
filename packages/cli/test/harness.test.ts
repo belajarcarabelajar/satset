@@ -18,7 +18,9 @@ import { cleanup, runCli, tempDir } from "./fixtures/run";
 
 afterAll(cleanup);
 
-const ARGS = ["-y", "@satset/mcp"];
+// The MCP server runs from the satset-mcp tarball on the GitHub Release, through Bun.
+const MCP_URL = "https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz";
+const ARGS = ["--bun", "--package", MCP_URL, "satset-mcp"];
 const OTHER = { command: "other-server", args: ["--flag"] };
 
 type JsonCase = {
@@ -32,11 +34,11 @@ type JsonCase = {
 
 // Shapes from the spec table "Per-harness MCP config written by satset init" and the vendor docs above.
 const JSON_HARNESSES: JsonCase[] = [
-  { name: "claude-code", user: ".claude.json", project: ".mcp.json", key: ["mcpServers"], entry: { type: "stdio", command: "npx", args: ARGS } },
-  { name: "cursor", user: ".cursor/mcp.json", project: ".cursor/mcp.json", key: ["mcpServers"], entry: { command: "npx", args: ARGS } },
-  { name: "antigravity", user: ".gemini/config/mcp_config.json", project: ".agents/mcp_config.json", key: ["mcpServers"], entry: { command: "npx", args: ARGS } },
-  { name: "gemini", user: ".gemini/settings.json", project: ".gemini/settings.json", key: ["mcpServers"], entry: { command: "npx", args: ARGS } },
-  { name: "vscode", user: ".config/Code/User/mcp.json", project: ".vscode/mcp.json", key: ["servers"], entry: { type: "stdio", command: "npx", args: ARGS } },
+  { name: "claude-code", user: ".claude.json", project: ".mcp.json", key: ["mcpServers"], entry: { type: "stdio", command: "bunx", args: ARGS } },
+  { name: "cursor", user: ".cursor/mcp.json", project: ".cursor/mcp.json", key: ["mcpServers"], entry: { command: "bunx", args: ARGS } },
+  { name: "antigravity", user: ".gemini/config/mcp_config.json", project: ".agents/mcp_config.json", key: ["mcpServers"], entry: { command: "bunx", args: ARGS } },
+  { name: "gemini", user: ".gemini/settings.json", project: ".gemini/settings.json", key: ["mcpServers"], entry: { command: "bunx", args: ARGS } },
+  { name: "vscode", user: ".config/Code/User/mcp.json", project: ".vscode/mcp.json", key: ["servers"], entry: { type: "stdio", command: "bunx", args: ARGS } },
 ];
 
 function nest(key: string[], value: unknown): Record<string, unknown> {
@@ -77,7 +79,7 @@ for (const h of JSON_HARNESSES) {
       await put(join(home, h.user), before);
       const r = await runCli(["init", h.name], { home, cwd });
       expect(r.code).toBe(0);
-      expect(r.stdout).toContain("@satset/mcp");
+      expect(r.stdout).toContain("satset-mcp");
       expect(r.stdout).toContain("already");
       expect(await readFile(join(home, h.user), "utf8")).toBe(before);
     });
@@ -100,7 +102,7 @@ describe("init with files it must not rewrite", () => {
     await put(join(home, ".cursor/mcp.json"), before);
     const r = await runCli(["init", "cursor"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".cursor/mcp.json"), "utf8")).toBe(before);
   });
 
@@ -112,7 +114,7 @@ describe("init with files it must not rewrite", () => {
     await chmod(path, 0o444);
     const r = await runCli(["init", "gemini"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(r.stdout).toContain("not writable");
     expect(await readFile(path, "utf8")).toBe(before);
   });
@@ -123,7 +125,7 @@ describe("init with files it must not rewrite", () => {
     await put(join(home, ".cursor/mcp.json"), before);
     const r = await runCli(["init", "cursor"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".cursor/mcp.json"), "utf8")).toBe(before);
   });
 
@@ -138,7 +140,7 @@ describe("init with files it must not rewrite", () => {
 });
 
 describe("init codex (TOML)", () => {
-  const TABLE = '[mcp_servers.satset]\ncommand = "npx"\nargs = ["-y", "@satset/mcp"]\n';
+  const TABLE = `[mcp_servers.satset]\ncommand = "bunx"\nargs = ["--bun", "--package", "${MCP_URL}", "satset-mcp"]\n`;
 
   test("new file holds exactly the satset table", async () => {
     const { home, cwd } = await dirs();
@@ -162,7 +164,7 @@ describe("init codex (TOML)", () => {
     await put(join(home, ".codex/config.toml"), before);
     const r = await runCli(["init", "codex"], { home, cwd });
     expect(r.code).toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(r.stdout).toContain("already");
     expect(await readFile(join(home, ".codex/config.toml"), "utf8")).toBe(before);
   });
@@ -177,8 +179,8 @@ describe("init codex (TOML)", () => {
 });
 
 describe("init opencode", () => {
-  const V2 = { type: "local", command: ["npx", "-y", "@satset/mcp"] };
-  const LEGACY = { type: "local", command: ["npx", "-y", "@satset/mcp"], enabled: true };
+  const V2 = { type: "local", command: ["bunx", ...ARGS] };
+  const LEGACY = { type: "local", command: ["bunx", ...ARGS], enabled: true };
 
   /** A stand-in `opencode` on PATH: the installed tool is an external boundary. */
   async function fakeOpencode(home: string, versionLine: string): Promise<string> {
@@ -240,7 +242,7 @@ describe("init opencode", () => {
     const { home, cwd } = await dirs();
     const r = await runCli(["init", "opencode"], { home, cwd });
     expect(r.code).not.toBe(0);
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await Bun.file(join(home, ".config/opencode/opencode.json")).exists()).toBe(false);
   });
 
@@ -252,7 +254,7 @@ describe("init opencode", () => {
     const r = await runCli(["init", "opencode"], { home, cwd, path });
     expect(r.code).not.toBe(0);
     expect(r.stdout).toContain("opencode.jsonc");
-    expect(r.stdout).toContain("@satset/mcp");
+    expect(r.stdout).toContain("satset-mcp");
     expect(await readFile(join(home, ".config/opencode/opencode.jsonc"), "utf8")).toBe(before);
     expect(await Bun.file(join(home, ".config/opencode/opencode.json")).exists()).toBe(false);
   });

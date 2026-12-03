@@ -4,8 +4,8 @@
  * and the inbox key fingerprint always.
  */
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
-import { AlertTriangle, Bot, Check, Copy, Lock, RefreshCw, Sparkles } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
+import { AlertTriangle, Bot, Check, Copy, ExternalLink, Lock, RefreshCw, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/api/client';
 import { apiKeysApi } from '@/api/apiKeysApi';
@@ -263,6 +263,13 @@ export function AgentPairingCard({ hasPlanAccess }: AgentPairingCardProps) {
         agen, jadi server hanya menyimpan data terenkripsi. Catatan menunggu di inbox agen sampai Anda mengimpornya dari
         lonceng notifikasi.
       </CardDescription>
+      <Link
+        to="/panduan/agen-ai"
+        className="inline-flex items-center gap-2 text-sm text-violet-600 hover:text-violet-700 dark:text-violet-400"
+      >
+        <ExternalLink className="h-4 w-4" />
+        Panduan Agen AI
+      </Link>
     </CardHeader>
   );
 

@@ -9,11 +9,18 @@ Pieces:
 | Piece | Where | License |
 |---|---|---|
 | `POST /api/agent/inbox` | Satset server (`server/agent/inbox.ts`) | AGPL-3.0 |
-| `@satset/mcp` (bin `satset-mcp`), stdio MCP server with `satset_save_note` and `satset_status` | [packages/mcp](../packages/mcp/README.md) | MIT |
-| `@satset/cli` (bin `satset`): `pair`, `status`, `save`, `init` | [packages/cli](../packages/cli/README.md) | MIT |
+| `satset-mcp` (bin `satset-mcp`), stdio MCP server with `satset_save_note` and `satset_status` | [packages/mcp](../packages/mcp/README.md) | MIT |
+| `satset-cli` (bin `satset`): `pair`, `status`, `save`, `init` | [packages/cli](../packages/cli/README.md) | MIT |
 | Agent skill | [skills/satset/SKILL.md](../skills/satset/SKILL.md) | AGPL-3.0 (part of this repository) |
 
-Run the packages as `npx -y @satset/mcp` and `npx -y @satset/cli`. Always use the scoped names: the bare npm name `satset` belongs to an unrelated package.
+Neither package is on npm. Each version is the `bun pm pack` tarball of its package, attached to the GitHub Release `agent-v<version>`, and runs with [Bun](https://bun.sh):
+
+```sh
+bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset status
+bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp
+```
+
+`bun add -g https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz` installs the `satset` command instead. Never run the bare name `satset` through bunx or npx: the npm package with that name is unrelated.
 
 ## Pairing
 
@@ -185,7 +192,7 @@ The web app itself is served by the operator, as for all browser end-to-end encr
 
 ## Connecting a harness
 
-`satset init <harness>` adds the MCP server (`npx -y @satset/mcp`) to a harness config. It writes the user-scope file by default; `--project` writes the project file in the current directory.
+`satset init <harness>` adds the MCP server (`bunx --bun --package <satset-mcp tarball> satset-mcp`, the tarball of the same release as the CLI) to a harness config. It writes the user-scope file by default; `--project` writes the project file in the current directory.
 
 | Harness | `init` name | User scope | `--project` | Shape |
 |---|---|---|---|---|
@@ -201,7 +208,7 @@ Paths checked against the vendor documentation on 2026-11-28: [Antigravity MCP](
 
 `init` keeps every other server and setting in the file. It writes nothing and prints the snippet to add by hand when the file already has a `satset` entry, has comments, is not plain JSON, or is not writable. For OpenCode it runs `opencode --version` to pick the shape; when that does not report a version it recognizes, it prints the OpenCode 2 snippet instead of writing. Restart the harness afterwards.
 
-Some harnesses have their own command for the same thing, for example `claude mcp add --transport stdio satset -- npx -y @satset/mcp` or `codex mcp add satset -- npx -y @satset/mcp`.
+Some harnesses have their own command for the same thing, for example `claude mcp add --transport stdio satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp` or `codex mcp add satset -- bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-mcp-0.1.0.tgz satset-mcp`.
 
 ### Skill
 

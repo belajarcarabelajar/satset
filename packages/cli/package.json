@@ -1,5 +1,5 @@
 {
-  "name": "@satset/cli",
+  "name": "satset-cli",
   "version": "0.1.0",
   "type": "module",
   "license": "MIT",

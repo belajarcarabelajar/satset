@@ -9,7 +9,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Search, HelpCircle, Lock, Smartphone, Zap, Download, Upload, AlertCircle, CheckCircle, Key, RefreshCw, Mic, FileText, MessageCircle, BarChart3, QrCode, Trophy, Keyboard, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Bot, Search, HelpCircle, Lock, Smartphone, Zap, Download, Upload, AlertCircle, CheckCircle, Key, RefreshCw, Mic, FileText, MessageCircle, BarChart3, QrCode, Trophy, Keyboard, type LucideIcon } from "lucide-react";
 import { useNavigate } from "react-router";
 import { Helmet } from "react-helmet-async";
 import {
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/accordion";
 import { BackToTop } from "@/components/ui/back-to-top";
 import { securityClaims, SECURITY_LIMIT_TOPICS } from "@/content/securityClaims";
+import { AGENT_CLI_COMMAND } from "@/lib/agentPackages";
 
 interface HelpArticle {
   id: string;
@@ -49,7 +50,7 @@ const HelpCenter = () => {
   const siteUrl = "https://satset.belajarcarabelajar.com";
   const pageUrl = `${siteUrl}/help`;
   const title = "Pusat Bantuan - Satset Note-taking";
-  const description = "Pusat bantuan Satset Note-taking. Temukan jawaban atas pertanyaan Anda, troubleshooting, dan panduan lengkap untuk menggunakan aplikasi — termasuk Telegram Bot, Obsidian Sync, OCR, dan fitur lainnya.";
+  const description = "Pusat bantuan Satset Note-taking. Temukan jawaban atas pertanyaan Anda, troubleshooting, dan panduan lengkap untuk menggunakan aplikasi — termasuk Telegram Bot, Obsidian Sync, Agen AI, OCR, dan fitur lainnya.";
 
   const helpArticles: HelpArticle[] = [
     {
@@ -212,6 +213,43 @@ const HelpCenter = () => {
 - Batch operations untuk efisiensi
 - ⚠️ Gambar >1MB dalam catatan belum di-sync
 - ⚠️ Plugin belum mendukung Obsidian Mobile
+      `
+    },
+    {
+      id: "agen-ai",
+      title: "Agen AI (Claude Code, Codex, MCP)",
+      category: "Fitur",
+      icon: Bot,
+      keywords: ["agen", "agent", "ai", "mcp", "claude", "codex", "opencode", "cursor", "inbox"],
+      content: `
+**Simpan catatan dari agen AI ke inbox Anda:**
+
+**1. Cara Kerja**
+- Agen seperti Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, dan VS Code Copilot bisa menyimpan catatan ke inbox agen Anda lewat MCP atau CLI
+- Agen hanya bisa menulis: agen tidak bisa membaca, mencari, atau melihat daftar catatan Anda
+- Catatan disegel di mesin agen dengan kunci publik inbox Anda, jadi server hanya menyimpan data terenkripsi
+- Catatan menunggu sampai Anda mengimpornya dari lonceng notifikasi (bagian "Inbox agen")
+
+**2. Syarat**
+- Paket Pro atau Team
+- Catatan sudah dibuka (passphrase enkripsi sudah dimasukkan) di web app
+- Bun terpasang di mesin agen (lihat bun.sh)
+
+**3. Cara Menghubungkan**
+- Langkah 1: buka Profile → Integrations, lalu klik "Hubungkan agen" di kartu "Agen AI". String pairing hanya ditampilkan sekali dan bersifat rahasia karena berisi API key
+- Langkah 2: di mesin agen, jalankan perintah berikut lalu tempelkan string pairing:
+\`${AGENT_CLI_COMMAND} pair -\`
+- Langkah 3: jalankan perintah berikut dan cocokkan sidik jari kunci inbox dengan yang tampil di kartu "Agen AI":
+\`${AGENT_CLI_COMMAND} status\`
+- Langkah 4: hubungkan harness agen (claude-code, codex, opencode, cursor, antigravity, gemini, atau vscode); tambahkan --project untuk konfigurasi di folder proyek saja:
+\`${AGENT_CLI_COMMAND} init claude-code\`
+
+**4. Jika Agen Ditolak**
+- key_revoked, key_expired, invalid_key, atau inbox_key_rotated: hubungkan ulang agen
+- Kunci inbox hanya bisa diganti saat inbox agen kosong, dan setelah itu setiap agen harus dihubungkan ulang
+- Revoke API key "Agent" di Profile → API Keys untuk menghentikan agen tersebut
+
+Panduan lengkap: [Panduan Agen AI](/panduan/agen-ai)
       `
     },
     {

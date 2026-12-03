@@ -62,6 +62,7 @@ const Demo = lazy(() => import("./pages/Demo"));
 const SharedNoteView = lazy(() => import("./pages/SharedNoteView"));
 const Integrations = lazy(() => import("./pages/Integrations"));
 const ObsidianSync = lazy(() => import("./pages/ObsidianSync"));
+const AgenAiGuide = lazy(() => import("./pages/AgenAiGuide"));
 const ReportSecurity = lazy(() => import("./pages/ReportSecurity"));
 const Leaderboard = lazy(() => import("./pages/Community"));
 const NotificationsPage = lazy(() => import("./pages/Notifications"));
@@ -179,6 +180,7 @@ const AppContent = () => {
           <Route path="/security" element={<Security />} />
           <Route path="/report-security" element={<ReportSecurity />} />
           <Route path="/help" element={<HelpCenter />} />
+          <Route path="/panduan/agen-ai" element={<AgenAiGuide />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/status" element={<Status />} />
           <Route path="/demo" element={<Demo />} />
