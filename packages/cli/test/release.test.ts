@@ -13,6 +13,7 @@ const RELEASE_URL = /https:\/\/github\.com\/belajarcarabelajar\/satset\/releases
 
 const FILES_WITH_URLS = [
   "packages/cli/src/harness.ts",
+  "packages/core/src/release.ts",
   "apps/web/src/lib/agentPackages.ts",
   "README.md",
   "docs/AGENT_API.md",
@@ -35,6 +36,10 @@ describe("release tarball URLs", () => {
       `https://github.com/belajarcarabelajar/satset/releases/download/agent-v${v}/satset-mcp-${v}.tgz`,
       "satset-mcp",
     ]);
+  });
+
+  test("satset-mcp reports the package version to the harness", () => {
+    expect(read("packages/mcp/src/tools.ts")).toContain(`const VERSION = "${version("mcp")}";`);
   });
 
   for (const rel of FILES_WITH_URLS) {

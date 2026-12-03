@@ -21,7 +21,7 @@ satset save --title "Release decision" --labels work,decisions notes.md
 echo "text" | satset save --title "Quick note"
 ```
 
-If `satset` is not installed, run it through Bun as `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.0/satset-cli-0.1.0.tgz satset save ...`. The package is not on npm, so `npx` cannot fetch it. Never run the bare name `satset` through bunx or npx: that name belongs to an unrelated package.
+If `satset` is not installed, run it through Bun as `bunx --bun --package https://github.com/belajarcarabelajar/satset/releases/download/agent-v0.1.1/satset-cli-0.1.1.tgz satset save ...`. The package is not on npm, so `npx` cannot fetch it. Never run the bare name `satset` through bunx or npx: that name belongs to an unrelated package.
 
 ## What to tell the user
 
@@ -35,7 +35,7 @@ The tools and the CLI report a code. React to it like this:
 
 | Code | What to do |
 |---|---|
-| `not_paired`, `bad_pairing` | Ask the user to create a pairing string in the web app (Integrations, Agen AI) and run `satset pair -` in a terminal, pasting the string when asked. |
+| `not_paired`, `bad_pairing` | Ask the user to create a pairing string in the web app (Integrations, Agen AI) and run the pairing command from the error message (`bunx --bun --package <satset-cli tarball> satset pair -`) in a terminal, pasting the string when asked. |
 | `invalid_key`, `key_revoked`, `key_expired` | The API key no longer works. Ask the user to pair again from the web app. |
 | `plan_required` | Saving from agents needs a Pro or Team plan. Tell the user. |
 | `inbox_key_rotated` | The user replaced the inbox key. Ask the user to pair again. |

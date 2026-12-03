@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { access, constants, lstat, mkdir, readFile, readlink, realpath, rename, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fingerprint, parsePairing, saveNote, unb64u } from "@satset/core";
+import { PAIR_COMMAND, fingerprint, parsePairing, saveNote, unb64u } from "@satset/core";
 import { loadPairing, pairingPath, savePairing } from "@satset/core/node";
 import { HARNESSES, OPENCODE_LEGACY_RENDER, opencodeMajor, type RenderResult } from "./harness";
 
@@ -98,11 +98,11 @@ async function status(args: string[], io: Io): Promise<number> {
   try {
     p = await loadPairing(pairingPath(io.env));
   } catch {
-    io.err("satset: bad_pairing (the stored pairing is unreadable; run satset pair again)");
+    io.err(`satset: bad_pairing (the stored pairing is unreadable; run ${PAIR_COMMAND} again)`);
     return 1;
   }
   if (!p) {
-    io.out("Not paired. Run: satset pair -");
+    io.out(`Not paired. Run: ${PAIR_COMMAND}`);
     return 1;
   }
   io.out("Paired: yes");
@@ -154,11 +154,11 @@ async function save(args: string[], io: Io): Promise<number> {
   try {
     p = await loadPairing(pairingPath(io.env));
   } catch {
-    io.err("satset: bad_pairing (the stored pairing is unreadable; run satset pair again)");
+    io.err(`satset: bad_pairing (the stored pairing is unreadable; run ${PAIR_COMMAND} again)`);
     return 1;
   }
   if (!p) {
-    io.err("satset: not_paired (run satset pair - first)");
+    io.err(`satset: not_paired (run ${PAIR_COMMAND} first)`);
     return 1;
   }
 
@@ -270,7 +270,7 @@ async function init(args: string[], io: Io): Promise<number> {
   }
   await writeAtomic(path, result.content, existing === null ? null : (await stat(path)).mode & 0o777);
   io.out(`Wrote the satset MCP server to ${path}`);
-  io.out("Restart the harness, then run satset pair if you have not yet.");
+  io.out(`Restart the harness, then pair this machine if you have not yet: ${PAIR_COMMAND}`);
   return 0;
 }
 
