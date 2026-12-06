@@ -45,5 +45,4 @@ export const blogPostUpdateSchema = z.object({
   meta_title: z.string().max(255, 'Meta title must be less than 255 characters').nullable().optional(),
   meta_description: z.string().max(500, 'Meta description must be less than 500 characters').nullable().optional(),
   deleted_at: z.string().datetime({ offset: true, message: 'deleted_at must be a valid ISO 8601 datetime' }).nullable().optional(),
-  updated_by: z.guid('updated_by must be a valid UUID').optional(),
 });

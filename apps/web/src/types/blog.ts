@@ -76,5 +76,4 @@ export interface BlogPostUpdate {
   meta_title?: string | null;
   meta_description?: string | null;
   deleted_at?: string | null;
-  updated_by?: string;
 }
