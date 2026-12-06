@@ -68,7 +68,7 @@ const Auth = () => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAEBDHm_F3WkNRSpN";
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
-  // Set after signup, or when login is refused because the email is not verified yet.
+  // Set after signup, or when the user asks for the link from the login form.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   // False when the user opened the check-your-email screen from the login form, where no link
   // has been sent yet.
@@ -274,6 +274,7 @@ const Auth = () => {
 
   const handleGoogleAuth = async () => {
     setError(null);
+    setLoginFailed(false);
 
     try {
       const { error } = await api.auth.signInWithOAuth({
