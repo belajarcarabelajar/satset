@@ -61,8 +61,12 @@ function ageCooldowns(sqlite: Database): void {
   sqlite.query("UPDATE profiles SET verification_sent_at = ?").run(LONG_AGO);
 }
 
+// Everything but verification_sent_at, which the notice stamps as its cooldown.
 function profileSnapshot(sqlite: Database): unknown {
-  return sqlite.query("SELECT * FROM profiles WHERE lower(email) = ?").get(EMAIL);
+  const row = sqlite.query("SELECT * FROM profiles WHERE lower(email) = ?").get(EMAIL) as Record<string, unknown> | null;
+  if (!row) return null;
+  const { verification_sent_at: _cooldown, ...rest } = row;
+  return rest;
 }
 
 type Account = "unknown" | "verified password account" | "verified Google account";

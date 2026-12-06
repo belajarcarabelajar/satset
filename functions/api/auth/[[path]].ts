@@ -1,7 +1,7 @@
 import { DEFAULT_PROFILE_ROLES, normalizeEmail, resolveGoogleUser, type GoogleUserInfo } from "../../../server/auth/googleLink";
 import { getUser, misconfigured, revokeTokens, signToken } from "../../../server/auth/jwt";
 import { createVerificationToken, readVerificationToken } from "../../../server/auth/emailVerification";
-import { sendEmail, verificationEmail } from "../../../server/email/resend";
+import { accountExistsEmail, sendEmail, verificationEmail } from "../../../server/email/resend";
 
 // Only the error name is logged: a body parse error message can quote the request body,
 // which holds the password.
@@ -51,6 +51,16 @@ async function sendVerification(apiKey: string, secret: string, userId: string, 
     return true;
   } catch (error) {
     console.log("[api/auth] verification email failed:", error instanceof Error ? error.name : typeof error);
+    return false;
+  }
+}
+
+async function sendAccountExists(apiKey: string, email: string): Promise<boolean> {
+  try {
+    await sendEmail(apiKey, accountExistsEmail(email));
+    return true;
+  } catch (error) {
+    console.log("[api/auth] account notice email failed:", error instanceof Error ? error.name : typeof error);
     return false;
   }
 }
@@ -129,14 +139,10 @@ function parseCookies(cookieHeader: string | null): Record<string, string> {
 }
 
 // One conditional UPDATE claims the send, so parallel requests cannot both pass the cooldown.
-// A failed send gives the claim back, so the user can retry at once.
-async function claimAndSendVerification(
-  db: D1Database,
-  apiKey: string,
-  secret: string,
-  userId: string,
-  email: string
-): Promise<"sent" | "failed" | "cooldown"> {
+// A failed send gives the claim back, so the user can retry at once. The same stamp limits the
+// notice to a verified owner, so signup cannot be used to flood their inbox. Callers never see
+// the cooldown: telling "cooldown" from "sent" would show which addresses have a profile.
+async function claimAndSend(db: D1Database, userId: string, send: () => Promise<boolean>): Promise<"sent" | "failed" | "cooldown"> {
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const claimed = await db
@@ -146,7 +152,7 @@ async function claimAndSendVerification(
     .bind(stamp, userId, new Date(now - RESEND_COOLDOWN_MS).toISOString())
     .run();
   if (!claimed.meta?.changes) return "cooldown";
-  if (await sendVerification(apiKey, secret, userId, email)) return "sent";
+  if (await send()) return "sent";
   await db
     .prepare("UPDATE profiles SET verification_sent_at = NULL WHERE id = ? AND verification_sent_at = ?")
     .bind(userId, stamp)
@@ -354,20 +360,28 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       const resendKey = env.RESEND_API_KEY;
       if (!resendKey) return emailUnavailable();
 
+      // Every outcome below answers with this same body, so a caller cannot tell a new address
+      // from one that already has an account (CWE-204). email_sent is false only when Resend
+      // failed, never because a cooldown held the mail back.
+      const checkYourEmail = (emailSent: boolean) => jsonResponse(201, { verification_required: true, email, email_sent: emailSent });
+
       // Older rows may keep the case they were typed with. A verified row sorts first, so any
-      // verified twin refuses the signup.
+      // verified twin keeps its account.
       const existingUser = await env.DB.prepare(
         "SELECT id, email, email_verified FROM profiles WHERE lower(trim(email)) = ? ORDER BY email_verified DESC LIMIT 1"
       )
         .bind(email)
         .first<{ id: string; email: string; email_verified: number }>();
-      const alreadyExists = () =>
-        new Response(JSON.stringify({ error: "User already exists" }), {
-          status: 400,
-          headers: { "Content-Type": "application/json" }
-        });
 
-      if (existingUser && existingUser.email_verified !== 0) return alreadyExists();
+      // The owner gets a notice instead of a link and nothing changes. The hash is computed and
+      // dropped so this branch costs what a new signup costs.
+      const noticeOwner = async (profile: { id: string; email: string }) => {
+        await hashPassword(password, profile.email);
+        const outcome = await claimAndSend(env.DB, profile.id, () => sendAccountExists(resendKey, profile.email));
+        return checkYourEmail(outcome !== "failed");
+      };
+
+      if (existingUser && existingUser.email_verified !== 0) return await noticeOwner(existingUser);
 
       if (existingUser) {
         // Nobody has proved they own this address yet, so whoever signed up first may be squatting
@@ -385,9 +399,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             existingUser.id
           )
           .run();
-        if (!takeover.meta?.changes) return alreadyExists();
-        const outcome = await claimAndSendVerification(env.DB, resendKey, jwtSecret, existingUser.id, existingUser.email);
-        return jsonResponse(201, { verification_required: true, email, email_sent: outcome === "sent" });
+        // Verified between the read and this write: the profile now belongs to its owner.
+        if (!takeover.meta?.changes) return await noticeOwner(existingUser);
+        const outcome = await claimAndSend(env.DB, existingUser.id, () =>
+          sendVerification(resendKey, jwtSecret, existingUser.id, existingUser.email)
+        );
+        return checkYourEmail(outcome !== "failed");
       }
 
       const userId = crypto.randomUUID();
@@ -417,8 +434,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         )
         .run();
 
-      const emailSent = await sendVerification(resendKey, jwtSecret, userId, email);
-      return jsonResponse(201, { verification_required: true, email, email_sent: emailSent });
+      return checkYourEmail(await sendVerification(resendKey, jwtSecret, userId, email));
     } catch (error: unknown) {
       return internalError("signup", error);
     }
@@ -522,8 +538,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
   }
 
-  // An unknown or already verified email gets the same 200 as a successful send; only the
-  // cooldown (429) shows that an unverified profile exists, which signup reveals anyway.
+  // Every email gets the same 200: unknown, already verified, sent, or held back by the cooldown.
+  // A 429 inside the cooldown would show that the signup just before it created a profile, which
+  // it does for a new address and not for one that already has an account (CWE-204).
   if (path === "/api/auth/resend-verification" && request.method === "POST") {
     try {
       const body = jsonObject(await request.json());
@@ -542,10 +559,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         .first<{ id: string; email: string }>();
       if (!profile) return jsonResponse(200, { ok: true });
 
-      const outcome = await claimAndSendVerification(env.DB, resendKey, jwtSecret, profile.id, profile.email);
-      if (outcome === "cooldown") {
-        return jsonResponse(429, { error: "Please wait before asking for another link", code: "rate_limited" });
-      }
+      await claimAndSend(env.DB, profile.id, () => sendVerification(resendKey, jwtSecret, profile.id, profile.email));
       return jsonResponse(200, { ok: true });
     } catch (error: unknown) {
       return internalError("resend-verification", error);
