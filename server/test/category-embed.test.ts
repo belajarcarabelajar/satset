@@ -69,8 +69,8 @@ describe("category card on forum thread rows", () => {
     const res = await handleDb(req("forum_threads", "select", { fields }), as(A), db);
     expect(res.status).toBe(200);
     expect(byId(res.body)).toEqual({
-      "thread-1": { name: "name-cat-1", slug: "slug-cat-1", color: "#123456", icon: "icon-x", is_restricted: 0 },
-      "thread-2": { name: "name-cat-2", slug: "slug-cat-2", color: "#123456", icon: "icon-x", is_restricted: 1 },
+      "thread-1": { name: "name-cat-1", slug: "slug-cat-1", color: "#123456", icon: "icon-x", is_restricted: false },
+      "thread-2": { name: "name-cat-2", slug: "slug-cat-2", color: "#123456", icon: "icon-x", is_restricted: true },
       "thread-gone": null,
     });
   });
@@ -85,7 +85,7 @@ describe("category card on forum thread rows", () => {
       description: "desc",
       icon: "icon-x",
       color: "#123456",
-      is_restricted: 0,
+      is_restricted: false,
       thread_count: 2,
       sort_order: 1,
       created_at: NOW,
@@ -139,5 +139,26 @@ describe("category card on forum thread rows", () => {
   test("a signed-out caller cannot read threads, so never sees a category card", async () => {
     const res = await handleDb(req("forum_threads", "select", { fields: "id, forum_categories(name)" }), null, db);
     expect(res.status).toBe(401);
+  });
+});
+
+// The forum's 0/1 columns reach the client as true/false, so a JSX `{flag && ...}`
+// never renders a stray "0".
+describe("forum flags come back as booleans", () => {
+  test("a direct forum_categories read gives is_restricted as a boolean", async () => {
+    const res = await handleDb(req("forum_categories", "select", { fields: "id, is_restricted" }), as(A), db);
+    expect(res.status).toBe(200);
+    const flags = Object.fromEntries(rows(res.body).map((r) => [r.id, r.is_restricted]));
+    expect(flags["cat-1"]).toBe(false);
+    expect(flags["cat-2"]).toBe(true);
+  });
+
+  test("forum_threads gives is_pinned and is_locked as booleans", async () => {
+    await exec("UPDATE forum_threads SET is_pinned = 1, is_locked = 1 WHERE id = 'thread-2'");
+    const res = await handleDb(req("forum_threads", "select", { fields: "id, is_pinned, is_locked" }), as(A), db);
+    expect(res.status).toBe(200);
+    const flags = Object.fromEntries(rows(res.body).map((r) => [r.id, [r.is_pinned, r.is_locked]]));
+    expect(flags["thread-1"]).toEqual([false, false]);
+    expect(flags["thread-2"]).toEqual([true, true]);
   });
 });
