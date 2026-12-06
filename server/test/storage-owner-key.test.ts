@@ -8,8 +8,8 @@ import { signTestToken } from "./token";
 
 const ORIGIN = "https://satset.test";
 const SECRET = "owner-key-test-secret";
-const USER_A = "3f2b8c1e-5a4d-4e6f-9b7a-0c1d2e3f4a5b";
-const USER_B = "9a8b7c6d-1e2f-4a3b-8c5d-6e7f8a9b0c1d";
+const USER_A = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+const USER_B = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 const SIGNED_KEY = /^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}\/a\.png$/;
 
 // A real 1x1 PNG, so magic-byte detection sees a complete file.
