@@ -63,14 +63,17 @@ describe('AttachmentUploader Component Tests', () => {
     mockFrom.mockReset();
     mockToast.mockReset();
     mockCompress.mockImplementation((file: File) => Promise.resolve(file));
-    mockUpload.mockResolvedValue({ error: null });
+    // The server signs the key: it answers with "<nonce>.<tag>/<name>" for the bare name it was sent.
+    mockUpload.mockImplementation(async (path: string) => ({
+      data: { path: `n0nce.t4g/${path}`, url: `/api/storage/forum-attachments/n0nce.t4g/${path}` },
+      error: null,
+    }));
     mockRemove.mockResolvedValue({ data: [], error: null });
     mockGetPublicUrl.mockReturnValue({ data: { publicUrl: 'https://example.com/attachments/test-file.webp' } });
   });
 
   const renderComponent = (props = {}) => {
     const defaultProps = {
-      userId: 'user-123',
       attachments: [],
       onAttachmentsChange: vi.fn(),
       maxFiles: 3,
@@ -107,6 +110,30 @@ describe('AttachmentUploader Component Tests', () => {
         },
       ]);
     });
+  });
+
+  it('uploads under a bare file name and builds the url from the path the server returned', async () => {
+    mockGetPublicUrl.mockImplementation((path: string) => ({
+      data: { publicUrl: `https://satset.example/api/storage/forum-attachments/${path}` },
+    }));
+    mockUpload.mockResolvedValue({
+      data: { path: 'abc123.sig9/1700_photo.webp', url: '/api/storage/forum-attachments/abc123.sig9/1700_photo.webp' },
+      error: null,
+    });
+    const onAttachmentsChangeMock = vi.fn();
+    const { container } = renderComponent({ onAttachmentsChange: onAttachmentsChangeMock });
+
+    const file = new File([pngBytes], 'photo.png', { type: 'image/png' });
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(onAttachmentsChangeMock).toHaveBeenCalled());
+    const sentPath = mockUpload.mock.calls[0][0] as string;
+    expect(sentPath).not.toContain('/');
+    expect(sentPath).not.toContain('user-123');
+    expect(sentPath).toMatch(/^\d+_photo\.webp$/);
+    expect(mockGetPublicUrl).toHaveBeenCalledWith('abc123.sig9/1700_photo.webp');
+    const [added] = onAttachmentsChangeMock.mock.calls.at(-1)?.[0] as Array<{ url: string }>;
+    expect(added.url).toBe('https://satset.example/api/storage/forum-attachments/abc123.sig9/1700_photo.webp');
   });
 
   it('rejects a text/plain file before uploading', async () => {
@@ -257,7 +284,7 @@ describe('AttachmentUploader Component Tests', () => {
   });
 
   it('does not bring back an attachment removed while an upload was pending', async () => {
-    let resolveUpload: (value: { error: null }) => void = () => {};
+    let resolveUpload: (value: { data: { path: string }; error: null }) => void = () => {};
     mockUpload.mockImplementation(
       () => new Promise((resolve) => { resolveUpload = resolve; }),
     );
@@ -265,7 +292,6 @@ describe('AttachmentUploader Component Tests', () => {
     const removed = { name: 'gone.webp', url: '/api/storage/forum-attachments/user-123/2_gone.webp', type: 'image/webp', size: 10 };
     const onAttachmentsChangeMock = vi.fn();
     const props = {
-      userId: 'user-123',
       onAttachmentsChange: onAttachmentsChangeMock,
       maxFiles: 3,
       disabled: false,
@@ -279,7 +305,7 @@ describe('AttachmentUploader Component Tests', () => {
 
     // The parent dropped `removed` while the upload was still in flight.
     rerender(<AttachmentUploader {...props} attachments={[kept]} />);
-    resolveUpload({ error: null });
+    resolveUpload({ data: { path: 'n0nce.t4g/1_new.webp' }, error: null });
 
     await waitFor(() => expect(onAttachmentsChangeMock).toHaveBeenCalled());
     const latest = onAttachmentsChangeMock.mock.calls.at(-1)?.[0] as Array<{ name: string }>;
@@ -303,10 +329,27 @@ describe('AttachmentUploader Component Tests', () => {
     expect(mockFrom).toHaveBeenCalledWith('forum-attachments');
   });
 
-  it('does not delete a storage object owned by another user', async () => {
+  it('deletes a removed attachment stored under a server-signed key', async () => {
+    // The key carries no user id; the server refuses a delete of a key the caller did not upload.
     const attachment = {
       name: 'b.webp',
-      url: '/api/storage/forum-attachments/someone-else/1700_b.webp',
+      url: '/api/storage/forum-attachments/abc.def/1700_b.webp?v=2',
+      type: 'image/webp',
+      size: 10,
+    };
+    const onAttachmentsChangeMock = vi.fn();
+    renderComponent({ attachments: [attachment], onAttachmentsChange: onAttachmentsChangeMock });
+
+    fireEvent.click(screen.getAllByRole('button').at(-1) as HTMLElement);
+
+    expect(onAttachmentsChangeMock).toHaveBeenCalledWith([]);
+    await waitFor(() => expect(mockRemove).toHaveBeenCalledWith(['abc.def/1700_b.webp']));
+  });
+
+  it('does not delete a url outside the attachments bucket', async () => {
+    const attachment = {
+      name: 'c.webp',
+      url: 'https://cdn.example.com/elsewhere/c.webp',
       type: 'image/webp',
       size: 10,
     };

@@ -24,7 +24,7 @@ describe('ReplyItem Component Tests', () => {
     content: 'This is a test reply',
     created_at: '2026-05-22T10:00:00Z',
     updated_at: '2026-05-22T10:00:00Z',
-    user_id: 'user-123',
+    is_mine: false,
     profiles: {
       display_name: 'Alice Cooper',
       avatar_url: '/alice.png',
@@ -33,7 +33,6 @@ describe('ReplyItem Component Tests', () => {
 
   const defaultProps = {
     reply: baseReply,
-    currentUserId: 'user-456',
     userForumRole: 'member',
     onEdit: vi.fn(),
     onDelete: vi.fn(),
@@ -62,23 +61,30 @@ describe('ReplyItem Component Tests', () => {
     expect(screen.getByText('(diedit)')).toBeInTheDocument();
   });
 
-  it('shows edit and delete buttons for the owner', () => {
-    renderComponent({ currentUserId: 'user-123' }); // Alice Cooper is owner
+  it('shows edit and delete buttons when the server marks the reply as mine', () => {
+    renderComponent({ reply: { ...baseReply, is_mine: true } });
 
     expect(screen.getByRole('button', { name: /Edit/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Hapus/i })).toBeInTheDocument();
   });
 
+  it('ignores a legacy user_id on the row when is_mine is false', () => {
+    renderComponent({ reply: { ...baseReply, user_id: 'user-123' }, currentUserId: 'user-123' });
+
+    expect(screen.queryByRole('button', { name: /Edit/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Hapus/i })).not.toBeInTheDocument();
+  });
+
   it('shows only delete button for admins/moderators on non-owned replies', () => {
     // Non-owner, but moderator
-    renderComponent({ currentUserId: 'user-456', userForumRole: 'moderator' });
+    renderComponent({ userForumRole: 'moderator' });
 
     expect(screen.queryByRole('button', { name: /Edit/i })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Hapus/i })).toBeInTheDocument();
   });
 
-  it('shows no actions for standard non-owners', () => {
-    renderComponent({ currentUserId: 'user-456', userForumRole: 'member' });
+  it('hides edit and delete for a member when the reply is not mine', () => {
+    renderComponent({ userForumRole: 'member' });
 
     expect(screen.queryByRole('button', { name: /Edit/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Hapus/i })).not.toBeInTheDocument();
@@ -86,7 +92,7 @@ describe('ReplyItem Component Tests', () => {
 
   it('handles inline editing flow', async () => {
     const onEditMock = vi.fn().mockResolvedValue(undefined);
-    renderComponent({ currentUserId: 'user-123', onEdit: onEditMock });
+    renderComponent({ reply: { ...baseReply, is_mine: true }, onEdit: onEditMock });
 
     // Click Edit button
     fireEvent.click(screen.getByRole('button', { name: /Edit/i }));
@@ -105,7 +111,7 @@ describe('ReplyItem Component Tests', () => {
   });
 
   it('resets content when inline editing is cancelled', () => {
-    renderComponent({ currentUserId: 'user-123' });
+    renderComponent({ reply: { ...baseReply, is_mine: true } });
 
     // Click Edit
     fireEvent.click(screen.getByRole('button', { name: /Edit/i }));
@@ -122,7 +128,7 @@ describe('ReplyItem Component Tests', () => {
 
   it('handles deletion confirmation flow', async () => {
     const onDeleteMock = vi.fn().mockResolvedValue(undefined);
-    renderComponent({ currentUserId: 'user-123', onDelete: onDeleteMock });
+    renderComponent({ reply: { ...baseReply, is_mine: true }, onDelete: onDeleteMock });
 
     // Click Hapus
     fireEvent.click(screen.getByRole('button', { name: /Hapus/i }));

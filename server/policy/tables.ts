@@ -39,6 +39,12 @@ export interface TableRules extends TablePolicy {
   valueChecks?: Record<string, ValueCheck>;
   /** Insert and upsert of rows whose `id` does not exist yet count against the Free plan's note limit. */
   freeNoteLimit?: true;
+  /**
+   * Owner column kept out of `read` so other users' ids never reach the client.
+   * Every row a select or a write with RETURNING sends back carries
+   * `is_mine`, true only when a signed-in caller's id equals `col`.
+   */
+  mine?: { col: string };
 }
 
 /**
@@ -134,14 +140,12 @@ const BLOG_POST_COLUMNS = [
   "content",
   "excerpt",
   "featured_image",
-  "author_id",
   "category_id",
   "status",
   "published_at",
   "meta_title",
   "meta_description",
   "deleted_at",
-  "updated_by",
   "created_at",
   "updated_at",
 ];
@@ -155,7 +159,6 @@ const PUBLISHED_POSTS = [
 const FORUM_THREAD_COLUMNS = [
   "id",
   "category_id",
-  "user_id",
   "title",
   "content",
   "is_pinned",
@@ -163,7 +166,6 @@ const FORUM_THREAD_COLUMNS = [
   "view_count",
   "reply_count",
   "last_reply_at",
-  "last_reply_by",
   "created_at",
   "updated_at",
   "attachments",
@@ -448,6 +450,7 @@ export const POLICY: Record<string, TableRules> = {
       "updated_by",
     ],
     forced: { author_id: "uid", created_at: "now", updated_at: "now" },
+    mine: { col: "author_id" },
     // BlogService.listByTag; the row scope still applies, so a tag never reveals a draft.
     embedFilters: { "blog_post_tags.tag_id": { table: "blog_post_tags", fk: "post_id", col: "tag_id", pk: "id" } },
     maxLimit: DEFAULT_MAX_LIMIT,
@@ -501,6 +504,7 @@ export const POLICY: Record<string, TableRules> = {
     read: FORUM_THREAD_COLUMNS,
     write: ["category_id", "title", "content", "attachments", "is_pinned", "is_locked"],
     forced: { created_at: "now", updated_at: "now" },
+    mine: { col: "user_id" },
     insertDefaults: { is_pinned: 0, is_locked: 0, view_count: 0, reply_count: 0 },
     roleColumns: { cols: ["is_pinned", "is_locked"], role: forumModerator },
     refGuards: [{ col: "category_id", ref: "forum_categories", flag: "is_restricted", unless: forumModerator }],
@@ -514,9 +518,10 @@ export const POLICY: Record<string, TableRules> = {
   },
   forum_replies: {
     pk: ["id"],
-    read: ["id", "thread_id", "user_id", "content", "created_at", "updated_at", "attachments"],
+    read: ["id", "thread_id", "content", "created_at", "updated_at", "attachments"],
     write: ["thread_id", "content", "attachments"],
     forced: { created_at: "now", updated_at: "now" },
+    mine: { col: "user_id" },
     refGuards: [{ col: "thread_id", ref: "forum_threads", flag: "is_locked", unless: forumModerator }],
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: {

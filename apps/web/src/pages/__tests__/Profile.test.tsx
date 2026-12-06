@@ -576,7 +576,9 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
   });
 
   describe('avatar change', () => {
-    const OLD_AVATAR = '/api/storage/avatars/user-123/old-avatar.webp?v=2';
+    // A key signed by the server: it no longer starts with the user id.
+    const OLD_AVATAR = '/api/storage/avatars/abc.def/x.webp?v=2';
+    const signedKey = (name: string) => `n0nce.t4g/${name}`;
 
     const chooseAvatar = async () => {
       const input = document.getElementById('avatar-upload') as HTMLInputElement;
@@ -598,6 +600,25 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
         data: { ...defaultProfileData, avatar_url: OLD_AVATAR },
         error: null,
       });
+      mockStorageUpload.mockImplementation(async (name: string) => ({
+        data: { path: signedKey(name), url: `/api/storage/avatars/${signedKey(name)}` },
+        error: null,
+      }));
+    });
+
+    it('uploads a bare file name and saves the url built from the returned path', async () => {
+      await renderWithProfileLoaded();
+
+      await chooseAvatar();
+
+      await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith('Avatar updated successfully!'));
+      const sentName = mockStorageUpload.mock.calls[0][0] as string;
+      expect(sentName).not.toContain('/');
+      expect(sentName).not.toContain('user-123');
+      expect(mockGetPublicUrl).toHaveBeenCalledWith(signedKey(sentName));
+      const expectedUrl = `http://localhost/api/storage/avatars/${signedKey(sentName)}`;
+      expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ avatar_url: expectedUrl }));
+      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { avatar_url: expectedUrl } });
     });
 
     it('reports a failed profile save, removes the uploaded file and never claims success', async () => {
@@ -609,10 +630,9 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
       await waitFor(() => expect(mockToastError).toHaveBeenCalled());
       expect(mockToastSuccess).not.toHaveBeenCalledWith('Avatar updated successfully!');
       expect(mockUpdateUser).not.toHaveBeenCalled();
-      const uploadedPath = mockStorageUpload.mock.calls[0][0] as string;
-      expect(uploadedPath).toMatch(/^user-123\//);
-      expect(mockStorageRemove).toHaveBeenCalledWith([uploadedPath]);
-      expect(mockStorageRemove).not.toHaveBeenCalledWith(['user-123/old-avatar.webp']);
+      const sentName = mockStorageUpload.mock.calls[0][0] as string;
+      expect(mockStorageRemove).toHaveBeenCalledWith([signedKey(sentName)]);
+      expect(mockStorageRemove).not.toHaveBeenCalledWith(['abc.def/x.webp']);
     });
 
     it('removes the previous avatar file after a successful change', async () => {
@@ -621,7 +641,7 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
       await chooseAvatar();
 
       await waitFor(() => expect(mockToastSuccess).toHaveBeenCalledWith('Avatar updated successfully!'));
-      expect(mockStorageRemove).toHaveBeenCalledWith(['user-123/old-avatar.webp']);
+      expect(mockStorageRemove).toHaveBeenCalledWith(['abc.def/x.webp']);
       expect(mockStorageRemove).toHaveBeenCalledTimes(1);
     });
   });

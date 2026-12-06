@@ -19,8 +19,6 @@ import AttachmentUploader, { type Attachment } from '@/components/forum/Attachme
 interface ReplyEditorProps {
   /** ID of the thread being replied to (passed through for context). */
   threadId: string;
-  /** User ID of the current user; forwarded to `AttachmentUploader`. */
-  userId: string;
   /** URL of the current user's avatar image. */
   userAvatarUrl: string | null;
   /** Display name shown in the avatar fallback initials. */
@@ -41,7 +39,6 @@ interface ReplyEditorProps {
  * @param props - {@link ReplyEditorProps}
  */
 const ReplyEditor = ({
-  userId,
   userAvatarUrl,
   userDisplayName,
   onReplySubmitted,
@@ -104,7 +101,6 @@ const ReplyEditor = ({
         {/* Attachment Uploader */}
         <div className="mt-3">
           <AttachmentUploader
-            userId={userId}
             attachments={attachments}
             onAttachmentsChange={setAttachments}
             disabled={disabled || isSubmitting}

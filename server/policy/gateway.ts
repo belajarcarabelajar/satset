@@ -193,9 +193,33 @@ function readWhere(call: Call): Fragment {
   return whereClause([...scopeConditions(call), ...compileFilters(call.req.filters, readable, false, call.policy.embedFilters)]);
 }
 
+// Cannot collide with a policy column: none starts with two underscores.
+const MINE_OWNER = "__mine_owner";
+
+/**
+ * Select or RETURNING list. On a table with `mine` the owner column comes
+ * back only under an alias that `outputRow` turns into `is_mine`, and an
+ * `is_mine` item in the client's field list is skipped instead of refused.
+ */
+function outputColumns(call: Call, readable: readonly string[]): string {
+  const mine = call.policy.mine;
+  if (!mine) return compileFields(call.req.fields, readable);
+  const { fields } = call.req;
+  const kept = typeof fields === "string" ? fields.split(",").filter((item) => item.trim() !== "is_mine").join(",") : fields;
+  return `${compileFields(kept, readable)}, ${quoteIdent(mine.col)} AS ${quoteIdent(MINE_OWNER)}`;
+}
+
+function outputRow(call: Call, row: Record<string, unknown>): Record<string, unknown> {
+  const out = formatRow(row);
+  if (!call.policy.mine) return out;
+  out.is_mine = call.actor !== null && out[MINE_OWNER] === call.actor.id;
+  delete out[MINE_OWNER];
+  return out;
+}
+
 async function runSelect(call: Call): Promise<DbResult> {
   const readable = readableColumns(call);
-  const columns = compileFields(call.req.fields, readable);
+  const columns = outputColumns(call, readable);
   const where = readWhere(call);
   const order = compileOrder(call.req.orderBy, new Set(readable));
   const limit = compileLimit(call.req.range, call.req.limit, call.policy.maxLimit);
@@ -203,7 +227,7 @@ async function runSelect(call: Call): Promise<DbResult> {
     .prepare(`SELECT ${columns} FROM ${quoteIdent(call.table)}${where.sql}${order}${limit.sql}`)
     .bind(...where.params, ...limit.params)
     .all<Record<string, unknown>>();
-  const body = results.map(formatRow);
+  const body = results.map((row) => outputRow(call, row));
   if (call.req.count !== "exact") return { status: 200, body };
   return { status: 200, body, count: await countRows(call, where) };
 }
@@ -222,12 +246,12 @@ function returningColumns(call: Call): string | null {
   if ((call.req as DbRequest & { returning?: unknown }).returning !== true) return null;
   const readable = readableColumns(call);
   if (!call.policy.ops.select || readable.length === 0) throw new PolicyError(403, "forbidden", "Not allowed");
-  return compileFields(call.req.fields, readable);
+  return outputColumns(call, readable);
 }
 
-async function allRows(db: DbPort, sql: string, params: unknown[]): Promise<Record<string, unknown>[]> {
-  const { results } = await db.prepare(sql).bind(...params).all<Record<string, unknown>>();
-  return results.map(formatRow);
+async function allRows(call: Call, sql: string, params: unknown[]): Promise<Record<string, unknown>[]> {
+  const { results } = await call.db.prepare(sql).bind(...params).all<Record<string, unknown>>();
+  return results.map((row) => outputRow(call, row));
 }
 
 /** Each row costs at least one query, so one request writes at most this many. */
@@ -306,6 +330,17 @@ function insertSql(table: string, values: Record<string, unknown>): Fragment {
   };
 }
 
+/**
+ * Row a write without RETURNING answers with. On a table with `mine` the
+ * stored row would carry the owner column, so only readable columns are kept;
+ * the caller just wrote it under its own owner scope, hence `is_mine: true`.
+ */
+function echoRow(call: Call, values: Record<string, unknown>): Record<string, unknown> {
+  if (!call.policy.mine) return values;
+  const readable = readableColumns(call);
+  return { ...Object.fromEntries(Object.entries(values).filter(([col]) => readable.includes(col))), is_mine: true };
+}
+
 async function runInsert(call: Call): Promise<DbResult> {
   const returning = returningColumns(call);
   const written: Record<string, unknown>[] = [];
@@ -314,11 +349,11 @@ async function runInsert(call: Call): Promise<DbResult> {
     await assertInsertAllowed(call, values);
     const insert = insertSql(call.table, values);
     if (returning) {
-      written.push(...(await allRows(call.db, `${insert.sql} RETURNING ${returning}`, insert.params)));
+      written.push(...(await allRows(call, `${insert.sql} RETURNING ${returning}`, insert.params)));
       continue;
     }
     await call.db.prepare(insert.sql).bind(...insert.params).run();
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }
@@ -345,7 +380,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
     const sql = `${insert.sql} ON CONFLICT(${call.policy.pk.map(quoteIdent).join(", ")}) DO UPDATE SET ${set}${guardSql}`;
     if (returning) {
       // The guard skipping the update returns no row, which is the same 403 as `changes === 0`.
-      const rows = await allRows(call.db, `${sql} RETURNING ${returning}`, [...insert.params, ...guard.flatMap((g) => g.params)]);
+      const rows = await allRows(call, `${sql} RETURNING ${returning}`, [...insert.params, ...guard.flatMap((g) => g.params)]);
       if (rows.length === 0) throw new PolicyError(403, "row_forbidden", "Row not writable");
       written.push(...rows);
       continue;
@@ -355,7 +390,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
       .bind(...insert.params, ...guard.flatMap((g) => g.params))
       .run();
     if (res.meta.changes === 0) throw new PolicyError(403, "row_forbidden", "Row not writable");
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }
@@ -391,7 +426,7 @@ async function runUpdate(call: Call): Promise<DbResult> {
   if (call.policy.forced?.updated_at === "now") sets.push({ sql: `${quoteIdent("updated_at")} = ?`, params: [call.now] });
   const sql = `UPDATE ${quoteIdent(call.table)} SET ${sets.map((s) => s.sql).join(", ")}${where.sql}`;
   const params = [...sets.flatMap((s) => s.params), ...where.params];
-  if (returning) return { status: 200, body: await allRows(call.db, `${sql} RETURNING ${returning}`, params) };
+  if (returning) return { status: 200, body: await allRows(call, `${sql} RETURNING ${returning}`, params) };
   const res = await call.db
     .prepare(sql)
     .bind(...params)
@@ -403,7 +438,7 @@ async function runDelete(call: Call): Promise<DbResult> {
   const returning = returningColumns(call);
   const where = writeWhere(call);
   if (returning) {
-    return { status: 200, body: await allRows(call.db, `DELETE FROM ${quoteIdent(call.table)}${where.sql} RETURNING ${returning}`, where.params) };
+    return { status: 200, body: await allRows(call, `DELETE FROM ${quoteIdent(call.table)}${where.sql} RETURNING ${returning}`, where.params) };
   }
   const res = await call.db
     .prepare(`DELETE FROM ${quoteIdent(call.table)}${where.sql}`)

@@ -35,14 +35,14 @@ export interface BlogPost {
   content: string;
   excerpt: string | null;
   featured_image: string | null;
-  author_id: string;
   category_id: string | null;
   status: BlogPostStatus;
   published_at: string | null;
   meta_title: string | null;
   meta_description: string | null;
   deleted_at: string | null;
-  updated_by: string | null;
+  /** Set by the server: true only when the signed-in caller wrote this post. */
+  is_mine: boolean;
   created_at: string;
   updated_at: string;
   blog_categories?: BlogCategory | null;
