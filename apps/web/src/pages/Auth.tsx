@@ -246,9 +246,7 @@ const Auth = () => {
       setIsResending(false);
     }
     if (!result.error) {
-      toast.success("Link verifikasi baru sudah dikirim. Cek inbox dan folder spam.");
-    } else if (result.error.code === "rate_limited") {
-      toast.error("Tunggu sebentar sebelum minta link baru.");
+      toast.success("Kalau email ini menunggu verifikasi, link baru sudah dikirim. Cek inbox dan folder spam.");
     } else {
       toast.error("Gagal mengirim ulang link verifikasi. Coba lagi nanti.");
     }

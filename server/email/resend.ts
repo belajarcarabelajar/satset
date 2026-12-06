@@ -70,6 +70,36 @@ export function verificationEmail(to: string, token: string): EmailMessage {
   return { to, subject, html, text };
 }
 
+/**
+ * Sent instead of a verification link when someone signs up with an address that already has a
+ * verified account, so signup can answer the same way for every address. It carries no token.
+ */
+export function accountExistsEmail(to: string): EmailMessage {
+  const subject = "Ada yang mencoba mendaftar Satset dengan email kamu";
+  const text = [
+    "Halo,",
+    "",
+    "Seseorang baru saja mencoba membuat akun Satset baru dengan alamat email ini. Alamat ini sudah punya akun, jadi tidak ada akun baru yang dibuat dan akunmu tidak berubah.",
+    "",
+    'Kalau itu kamu, masuk saja lewat tautan ini. Kalau dulu kamu mendaftar dengan Google, pilih "Continue with Google":',
+    SIGN_IN_URL,
+    "",
+    "Kalau bukan kamu, abaikan email ini. Password dan catatanmu tetap aman.",
+    "",
+    "Satset",
+  ].join("\n");
+  const html = [
+    "<p>Halo,</p>",
+    "<p>Seseorang baru saja mencoba membuat akun Satset baru dengan alamat email ini. Alamat ini sudah punya akun, jadi tidak ada akun baru yang dibuat dan akunmu tidak berubah.</p>",
+    "<p>Kalau itu kamu, masuk saja lewat tautan di bawah. Kalau dulu kamu mendaftar dengan Google, pilih &quot;Continue with Google&quot;.</p>",
+    `<p><a href="${SIGN_IN_URL}">Masuk ke Satset</a></p>`,
+    `<p>Atau buka tautan ini: ${SIGN_IN_URL}</p>`,
+    "<p>Kalau bukan kamu, abaikan email ini. Password dan catatanmu tetap aman.</p>",
+    "<p>Satset</p>",
+  ].join("\n");
+  return { to, subject, html, text };
+}
+
 /** The invitation, in Indonesian, naming the inviter. The subject carries no user text. */
 export function inviteEmail(to: string, inviter: string): EmailMessage {
   const name = inviter.replace(/\s+/g, " ").trim().slice(0, 100);

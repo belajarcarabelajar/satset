@@ -89,7 +89,7 @@ describe("POST /api/auth/signup", () => {
     expect(row?.blog_role).toBe("reader");
   });
 
-  it("still refuses an email that is already registered", async () => {
+  it("answers an already registered email like a new one and creates no second profile", async () => {
     const db = freshDb();
     await db
       .prepare("INSERT INTO profiles (id, email, forum_role, role, blog_role) VALUES (?, ?, 'member', 'user', 'reader')")
@@ -98,8 +98,8 @@ describe("POST /api/auth/signup", () => {
 
     const res = await signup(db, { email: EMAIL, password: "rahasia-123" });
 
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "User already exists" });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: true });
     expect(await profileCount(db, EMAIL)).toBe(1);
   });
 
@@ -113,7 +113,7 @@ describe("POST /api/auth/signup", () => {
     expect(await profileOf(db, EMAIL)).not.toBeNull();
   });
 
-  it("refuses an email that is already registered with different letter case", async () => {
+  it("creates no profile for an email already registered with different letter case", async () => {
     const db = freshDb();
     await db
       .prepare("INSERT INTO profiles (id, email, forum_role, role, blog_role) VALUES (?, ?, 'member', 'user', 'reader')")
@@ -122,7 +122,8 @@ describe("POST /api/auth/signup", () => {
 
     const res = await signup(db, { email: EMAIL, password: "rahasia-123" });
 
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: true });
     expect(await profileCount(db, EMAIL)).toBe(0);
   });
 });

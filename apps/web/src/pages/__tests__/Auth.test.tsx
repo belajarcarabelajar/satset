@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
+import { toast } from 'sonner';
 import Auth from '../Auth';
 
 expect.extend(matchers);
@@ -226,6 +227,11 @@ describe('Auth page email verification', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' }));
 
     await waitFor(() => expect(mockResend).toHaveBeenCalledWith('user@example.com', 'token-2'));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Kalau email ini menunggu verifikasi, link baru sudah dikirim. Cek inbox dan folder spam.',
+      ),
+    );
     await waitFor(() => expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeDisabled());
   });
 
