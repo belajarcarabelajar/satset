@@ -49,8 +49,15 @@ describe("profiles read scope", () => {
       expect(res.status).toBe(200);
       expect(rows(res.body)).toHaveLength(1);
       if (fields.includes("id")) expect(rows(res.body)[0].id).toBe(B);
+      else expect(rows(res.body)[0].display_name).toBe(`name-${B}`);
     });
   }
+
+  test("count with only id counts the caller's own row", async () => {
+    const res = await handleDb(req("profiles", "count", { fields: "id" }), as(B), db);
+    expect(res.status).toBe(200);
+    expect(res.body).toBe(1);
+  });
 
   test("filtering on another user's id returns no row", async () => {
     const res = await handleDb(req("profiles", "select", { fields: "id, display_name", filters: [{ col: "id", op: "eq", val: A }] }), as(B), db);

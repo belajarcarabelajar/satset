@@ -69,6 +69,12 @@ describe("blog_posts.updated_by is set by the server", () => {
     expect(await updatedBy("post-a")).toBe(ADMIN);
   });
 
+  test("an update that only sends updated_by is accepted and changes nothing", async () => {
+    const res = await handleDb(req("blog_posts", "update", { data: { updated_by: B }, filters: [{ col: "id", op: "eq", val: "post-a" }] }), as(ADMIN), db);
+    expect(res.status).toBe(200);
+    expect(await updatedBy("post-a")).toBe(A);
+  });
+
   test("an update naming someone else in updated_by still stores the caller", async () => {
     const res = await handleDb(
       req("blog_posts", "update", { data: { title: "Diubah", updated_by: B }, filters: [{ col: "id", op: "eq", val: "post-a" }] }),
