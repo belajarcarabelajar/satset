@@ -96,6 +96,9 @@ async function withAccount(account: Account): Promise<Database> {
 type Step = (sqlite: Database) => Promise<Seen | null>;
 const signup: Step = async (sqlite) => await seen(await post(sqlite, "signup", { email: EMAIL, password: PROBE_PASSWORD }));
 const resend: Step = async (sqlite) => await seen(await post(sqlite, "resend-verification", { email: EMAIL }));
+// The probe logs in with the password it just signed up with, which matches only the profile
+// that signup created for an unknown email.
+const login: Step = async (sqlite) => await seen(await post(sqlite, "login", { email: EMAIL, password: PROBE_PASSWORD }));
 const waitOutCooldown: Step = async (sqlite) => {
   ageCooldowns(sqlite);
   return null;
@@ -106,6 +109,7 @@ const SEQUENCES: Record<string, Step[]> = {
   "two signups in a row": [signup, signup],
   "signup, then resend": [signup, resend],
   "signup, cooldown over, then two resends": [signup, waitOutCooldown, resend, resend],
+  "signup, then login with the same password": [signup, login],
 };
 
 async function observe(account: Account, steps: Step[]): Promise<Seen[]> {
