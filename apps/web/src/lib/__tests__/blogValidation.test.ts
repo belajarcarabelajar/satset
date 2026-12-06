@@ -183,3 +183,10 @@ describe('blogPostUpdateSchema', () => {
     expect(parsed.success && parsed.data).toEqual(cleared);
   });
 });
+
+describe('blogPostUpdateSchema updated_by', () => {
+  it('drops updated_by, which the server sets from the session', () => {
+    const parsed = blogPostUpdateSchema.parse({ title: 'Judul', updated_by: '3f1c2b9e-8a4d-4c6e-9b7a-1d2e3f4a5b6c' });
+    expect(parsed).not.toHaveProperty('updated_by');
+  });
+});
