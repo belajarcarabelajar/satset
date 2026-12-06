@@ -44,6 +44,12 @@ export interface TableRules extends TablePolicy {
    * `is_mine`, true only when a signed-in caller's id equals `col`.
    */
   mine?: { col: string };
+  /**
+   * Owner column of the author card: a select that names a `profiles` embed gets
+   * `profiles: { display_name, avatar_url }` of that owner (or null), read on the
+   * server. The embed's own column list and fk hint are ignored.
+   */
+  author?: { col: string };
 }
 
 /**
@@ -449,6 +455,7 @@ export const POLICY: Record<string, TableRules> = {
     forced: { author_id: "uid", created_at: "now", updated_at: "now" },
     stamped: { updated_by: "uid" },
     mine: { col: "author_id" },
+    author: { col: "author_id" },
     // BlogService.listByTag; the row scope still applies, so a tag never reveals a draft.
     embedFilters: { "blog_post_tags.tag_id": { table: "blog_post_tags", fk: "post_id", col: "tag_id", pk: "id" } },
     maxLimit: DEFAULT_MAX_LIMIT,
@@ -503,6 +510,7 @@ export const POLICY: Record<string, TableRules> = {
     write: ["category_id", "title", "content", "attachments", "is_pinned", "is_locked"],
     forced: { created_at: "now", updated_at: "now" },
     mine: { col: "user_id" },
+    author: { col: "user_id" },
     insertDefaults: { is_pinned: 0, is_locked: 0, view_count: 0, reply_count: 0 },
     roleColumns: { cols: ["is_pinned", "is_locked"], role: forumModerator },
     refGuards: [{ col: "category_id", ref: "forum_categories", flag: "is_restricted", unless: forumModerator }],
@@ -520,6 +528,7 @@ export const POLICY: Record<string, TableRules> = {
     write: ["thread_id", "content", "attachments"],
     forced: { created_at: "now", updated_at: "now" },
     mine: { col: "user_id" },
+    author: { col: "user_id" },
     refGuards: [{ col: "thread_id", ref: "forum_threads", flag: "is_locked", unless: forumModerator }],
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: {

@@ -46,7 +46,7 @@ export interface BlogPost {
   created_at: string;
   updated_at: string;
   blog_categories?: BlogCategory | null;
-  profiles?: BlogAuthor;
+  profiles?: BlogAuthor | null;
   blog_post_tags?: BlogPostTag[];
 }
 
