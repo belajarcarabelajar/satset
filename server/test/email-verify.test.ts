@@ -115,16 +115,16 @@ describe("signup with email verification", () => {
 });
 
 describe("password login before and after verification", () => {
-  it("refuses an unverified profile with the right password, with code email_unverified", async () => {
+  it("refuses an unverified profile with the right password exactly like a wrong password", async () => {
     const sqlite = prodWithPendingSqlite();
     stubResend();
     await post(sqlite, "signup", { email: EMAIL, password: PASSWORD });
 
     const res = await post(sqlite, "login", { email: EMAIL, password: PASSWORD });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     const text = await res.text();
-    expect(JSON.parse(text).code).toBe("email_unverified");
+    expect(JSON.parse(text)).toEqual({ error: "Invalid credentials" });
     expect(text).not.toContain("access_token");
   });
 

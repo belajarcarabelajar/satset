@@ -475,13 +475,15 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       // emails have an account. The salt is the email as it was stored at signup, which older
       // rows kept in mixed case.
       const inputHash = await hashPassword(String(password), user ? user.email : typed);
-      if (!user || !sameHash(inputHash, typeof user.password_hash === "string" ? user.password_hash : "")) {
+      // An unverified profile gets the wrong-password answer too: signup with password P creates
+      // one for an unknown email, so a distinct answer to a login with P would tell which
+      // addresses already had an account. The login form offers the verification link instead.
+      if (
+        !user ||
+        !sameHash(inputHash, typeof user.password_hash === "string" ? user.password_hash : "") ||
+        user.email_verified === 0
+      ) {
         return badRequest("Invalid credentials");
-      }
-
-      // Only after the password matched, so this answer reveals nothing to a guesser.
-      if (user.email_verified === 0) {
-        return jsonResponse(403, { error: "Email not verified", code: "email_unverified" });
       }
 
       const token = await signToken({ sub: user.id, email: user.email }, jwtSecret);

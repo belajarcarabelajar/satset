@@ -235,14 +235,36 @@ describe('Auth page email verification', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeDisabled());
   });
 
-  it('shows the check-your-email state when login is refused for an unverified email', async () => {
-    mockSignIn.mockResolvedValue({ error: { message: 'Email not verified', code: 'email_unverified' } });
+  it('offers the verification link after a failed login without saying the email is unverified', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials' } });
     renderAuth();
+    const hint = { name: 'Belum verifikasi email? Kirim ulang link' };
+    expect(screen.queryByRole('button', hint)).toBeNull();
     fillLogin();
     fireEvent.click(screen.getByTestId('turnstile-issue'));
     fireEvent.click(loginButton());
 
+    expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', hint));
+
     expect(await screen.findByRole('heading', { name: 'Cek email kamu' })).toBeInTheDocument();
+    expect(screen.getByText('user@example.com')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeInTheDocument();
+    expect(mockResend).not.toHaveBeenCalled();
+  });
+
+  it('drops the verification hint when a Google sign-in error replaces the login error', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+    const hint = { name: 'Belum verifikasi email? Kirim ulang link' };
+    expect(await screen.findByRole('button', hint)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /google/i }));
+
+    expect(await screen.findByText('Failed to authenticate with Google')).toBeInTheDocument();
+    expect(screen.queryByRole('button', hint)).toBeNull();
   });
 });
