@@ -123,6 +123,7 @@ describe("POST /api/auth/signup", () => {
     const res = await signup(db, { email: EMAIL, password: "rahasia-123" });
 
     expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: true });
     expect(await profileCount(db, EMAIL)).toBe(0);
   });
 });

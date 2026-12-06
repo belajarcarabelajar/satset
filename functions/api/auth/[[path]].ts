@@ -153,11 +153,12 @@ async function claimAndSend(db: D1Database, userId: string, send: () => Promise<
     .run();
   if (!claimed.meta?.changes) return "cooldown";
   if (await send()) return "sent";
-  await db
-    .prepare("UPDATE profiles SET verification_sent_at = NULL WHERE id = ? AND verification_sent_at = ?")
-    .bind(userId, stamp)
-    .run();
+  await releaseClaim(db, userId, stamp);
   return "failed";
+}
+
+async function releaseClaim(db: D1Database, userId: string, stamp: string): Promise<void> {
+  await db.prepare("UPDATE profiles SET verification_sent_at = NULL WHERE id = ? AND verification_sent_at = ?").bind(userId, stamp).run();
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
@@ -434,7 +435,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         )
         .run();
 
-      return checkYourEmail(await sendVerification(resendKey, jwtSecret, userId, email));
+      // The insert stamped the send; a failed send gives it back as claimAndSend does, so a retry
+      // answers like a retry on any other address.
+      const emailSent = await sendVerification(resendKey, jwtSecret, userId, email);
+      if (!emailSent) await releaseClaim(env.DB, userId, now);
+      return checkYourEmail(emailSent);
     } catch (error: unknown) {
       return internalError("signup", error);
     }

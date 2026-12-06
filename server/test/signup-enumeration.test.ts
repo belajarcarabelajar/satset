@@ -21,12 +21,15 @@ interface SentMail {
 }
 
 let sent: SentMail[] = [];
+let resendDown = false;
 const realFetch = globalThis.fetch;
 beforeEach(() => {
   sent = [];
+  resendDown = false;
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
     if (url !== RESEND_EMAILS_URL) throw new Error(`unexpected fetch ${url}`);
+    if (resendDown) return Response.json({ message: "down" }, { status: 500 });
     sent.push(JSON.parse(String(init?.body)) as SentMail);
     return Response.json({ id: `mail-${sent.length}` });
   }) as unknown as typeof fetch;
@@ -75,6 +78,7 @@ type Account = "unknown" | "verified password account" | "verified Google accoun
 async function withAccount(account: Account): Promise<Database> {
   const sqlite = prodWithPendingSqlite();
   sent = [];
+  resendDown = false;
   if (account === "verified password account") {
     await post(sqlite, "signup", { email: EMAIL, password: OWNER_PASSWORD });
     const token = /[?&]token=([A-Za-z0-9._-]+)/.exec(sent[0]?.text ?? "")?.[1];
@@ -132,6 +136,21 @@ describe("signup does not reveal whether an email has an account", () => {
         expect(await observe(account, steps)).toEqual(unknown);
       });
     }
+  }
+
+  // A Resend outage is not the caller's doing, but answers that differ during one still tell
+  // the addresses apart.
+  for (const account of ["verified password account", "verified Google account"] as const) {
+    it(`gives a ${account} the same answers as an unknown email for two signups while Resend is down`, async () => {
+      const whileDown = async (who: Account) => {
+        const sqlite = await withAccount(who);
+        resendDown = true;
+        return [await signup(sqlite), await signup(sqlite)];
+      };
+      const unknown = await whileDown("unknown");
+      expect(unknown.map((answer) => (answer?.body as { email_sent: boolean }).email_sent)).toEqual([false, false]);
+      expect(await whileDown(account)).toEqual(unknown);
+    });
   }
 
   it("mails the verified owner a notice with a sign-in link and no verification token, and changes nothing", async () => {
