@@ -50,6 +50,12 @@ export interface TableRules extends TablePolicy {
    * server. The embed's own column list and fk hint are ignored.
    */
   author?: { col: string };
+  /**
+   * Category card: a select that names a top-level `<table>(...)` embed (any fk
+   * hint) gets `<table>: {...}` of the row whose id is in `col` (or null), holding
+   * the requested columns that `POLICY[table].read` allows; others are ignored.
+   */
+  category?: { col: string; table: string };
 }
 
 /**
@@ -511,6 +517,7 @@ export const POLICY: Record<string, TableRules> = {
     forced: { created_at: "now", updated_at: "now" },
     mine: { col: "user_id" },
     author: { col: "user_id" },
+    category: { col: "category_id", table: "forum_categories" },
     insertDefaults: { is_pinned: 0, is_locked: 0, view_count: 0, reply_count: 0 },
     roleColumns: { cols: ["is_pinned", "is_locked"], role: forumModerator },
     refGuards: [{ col: "category_id", ref: "forum_categories", flag: "is_restricted", unless: forumModerator }],

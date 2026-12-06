@@ -201,6 +201,43 @@ const createTeam: RpcHandler = async (args, actor, db) => {
   return team;
 };
 
+interface TeamMemberRow {
+  id: string;
+  team_id: string;
+  user_id: string;
+  role: string;
+  created_at: string;
+  profile_id: string | null;
+  display_name: string | null;
+  avatar_url: string | null;
+}
+
+/**
+ * The team's members with display name and avatar, for members and the owner
+ * (the same rule as scope.ts teamMemberCondition). A non-member gets [], as a
+ * filtered read of team_members would give them.
+ */
+const getTeamMembersWithProfiles: RpcHandler = async (args, actor, db) => {
+  const teamId = stringArg(args, "p_team_id");
+  const allowed = await db
+    .prepare(
+      "SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM team_members WHERE team_id = ? AND user_id = ?) OR EXISTS (SELECT 1 FROM teams WHERE id = ? AND owner_id = ?)",
+    )
+    .bind(teamId, actor.id, teamId, actor.id)
+    .first();
+  if (!allowed) return [];
+  const { results } = await db
+    .prepare(
+      "SELECT m.id, m.team_id, m.user_id, m.role, m.created_at, p.id AS profile_id, p.display_name, p.avatar_url FROM team_members m LEFT JOIN profiles p ON p.id = m.user_id WHERE m.team_id = ? ORDER BY m.created_at ASC, m.id ASC",
+    )
+    .bind(teamId)
+    .all<TeamMemberRow>();
+  return results.map(({ profile_id, display_name, avatar_url, ...member }) => ({
+    ...member,
+    profiles: profile_id === null ? null : { display_name, avatar_url },
+  }));
+};
+
 /**
  * Closed registry: a function name missing here is refused with 403. The
  * stubs return `[]` because the UI calls them but no server implementation
@@ -225,5 +262,5 @@ export const RPC: Record<string, RpcHandler> = {
   get_team_activity: empty,
   get_team_analytics: empty,
   get_team_contributors: empty,
-  get_team_members_with_profiles: empty,
+  get_team_members_with_profiles: getTeamMembersWithProfiles,
 };
