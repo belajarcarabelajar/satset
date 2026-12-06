@@ -103,6 +103,32 @@ describe("author card on forum and blog rows", () => {
     expect(byId(res.body)["thread-a"]).toEqual(card(A));
   });
 
+  test("more owners than one lookup batch all get their card", async () => {
+    for (let i = 0; i < 95; i++) {
+      const owner = `user-many-${i}`;
+      await seedProfile(owner);
+      await seedThread(`thread-many-${i}`, owner, A);
+    }
+    const res = await handleDb(req("forum_threads", "select", { fields: "id, profiles(display_name, avatar_url)" }), as(B), db);
+    expect(res.status).toBe(200);
+    const cards = byId(res.body);
+    for (let i = 0; i < 95; i++) expect(cards[`thread-many-${i}`]).toEqual(card(`user-many-${i}`));
+  });
+
+  test("count exact with an embed still counts and still carries cards", async () => {
+    const res = await handleDb(req("forum_threads", "select", { fields: "*, profiles(display_name, avatar_url)", count: "exact" } as Partial<DbRequest>), as(B), db);
+    expect(res.status).toBe(200);
+    expect(res.count).toBe(3);
+    expect(byId(res.body)["thread-b"]).toEqual(card(B));
+  });
+
+  test("the internal owner alias is not a column the client can name", async () => {
+    for (const extra of [{ fields: "id, __author_owner" }, { orderBy: { column: "__author_owner", ascending: true } }]) {
+      const res = await handleDb(req("forum_threads", "select", extra as Partial<DbRequest>), as(B), db);
+      expect(res.status).toBe(400);
+    }
+  });
+
   test("a select without a profiles embed carries no card", async () => {
     const res = await handleDb(req("forum_threads", "select", { fields: "id, title" }), as(B), db);
     expect(res.status).toBe(200);
