@@ -6,17 +6,12 @@ import { freshDb } from "./d1Sqlite";
 
 const A = "user-a";
 const B = "user-b";
-const ADMIN = "user-blog-admin";
 const NOW = "2026-01-01T00:00:00.000Z";
 
 let db: DbPort;
 
 async function exec(sql: string, ...params: unknown[]) {
   await db.prepare(sql).bind(...params).run();
-}
-
-async function one(sql: string, ...params: unknown[]) {
-  return db.prepare(sql).bind(...params).first<Record<string, unknown>>();
 }
 
 function req(table: string, action: string, extra: Partial<DbRequest> = {}): DbRequest {

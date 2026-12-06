@@ -24,8 +24,6 @@ function req(table: string, action: string, extra: Partial<DbRequest> = {}): DbR
 }
 
 const as = (id: string) => ({ id });
-type Row = Record<string, unknown>;
-const rows = (body: unknown) => body as Row[];
 
 async function seedProfile(id: string, blogRole: string | null = "reader") {
   await exec(
