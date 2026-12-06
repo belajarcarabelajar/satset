@@ -252,4 +252,19 @@ describe('Auth page email verification', () => {
     expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeInTheDocument();
     expect(mockResend).not.toHaveBeenCalled();
   });
+
+  it('drops the verification hint when a Google sign-in error replaces the login error', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+    const hint = { name: 'Belum verifikasi email? Kirim ulang link' };
+    expect(await screen.findByRole('button', hint)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /google/i }));
+
+    expect(await screen.findByText('Failed to authenticate with Google')).toBeInTheDocument();
+    expect(screen.queryByRole('button', hint)).toBeNull();
+  });
 });
