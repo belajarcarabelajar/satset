@@ -65,13 +65,16 @@ import { useE2ee } from '@/hooks/useE2ee';
 
 const AVATAR_STORAGE_MARKER = '/api/storage/avatars/';
 
-/** Object path of an avatar this user uploaded, or null for external (Google) or foreign URLs. */
-const ownAvatarPath = (url: string | null, userId: string | undefined): string | null => {
-  if (!url || !userId) return null;
+/**
+ * Object path of an avatar stored in the avatars bucket, or null for external (Google) URLs.
+ * Keys are signed by the server and carry no user id, so the server decides whether a delete is allowed.
+ */
+const ownAvatarPath = (url: string | null): string | null => {
+  if (!url) return null;
   const at = url.indexOf(AVATAR_STORAGE_MARKER);
   if (at === -1) return null;
   const path = url.slice(at + AVATAR_STORAGE_MARKER.length).split(/[?#]/)[0];
-  if (!path.startsWith(`${userId}/`) || path.split('/').includes('..')) return null;
+  if (!path || path.split('/').includes('..')) return null;
   return path;
 };
 
@@ -268,7 +271,6 @@ const Profile = () => {
       const file = event.target.files[0];
       const fileExt = file.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `${user?.id}/${fileName}`;
 
       // Limit file size to 2MB as requested
       if (file.size > 2 * 1024 * 1024) {
@@ -297,9 +299,9 @@ const Profile = () => {
 
       // Upload file to the avatars bucket (/api/storage) as raw binary
       const arrayBuffer = await fileToUpload.arrayBuffer();
-      const { error: uploadError } = await api.storage
+      const { data: uploaded, error: uploadError } = await api.storage
         .from('avatars')
-        .upload(filePath, arrayBuffer, {
+        .upload(fileName, arrayBuffer, {
           contentType: fileToUpload.type || 'image/webp',
           upsert: true,
         });
@@ -310,6 +312,8 @@ const Profile = () => {
         }
         throw uploadError;
       }
+      if (!uploaded?.path) throw new Error('Upload response has no path');
+      const filePath: string = uploaded.path;
 
       // Get public URL and remap to CDN domain
       const { data: { publicUrl: rawUrl } } = api.storage
@@ -317,7 +321,7 @@ const Profile = () => {
         .getPublicUrl(filePath);
 
       const publicUrl = toMediaUrl(rawUrl);
-      const previousPath = ownAvatarPath(avatarUrl, user?.id);
+      const previousPath = ownAvatarPath(avatarUrl);
 
       // profiles.avatar_url wins on the next load, so it is written first and a failure stops here.
       const { error: profileError } = user?.id

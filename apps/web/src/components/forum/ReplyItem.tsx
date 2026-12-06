@@ -33,14 +33,13 @@ interface ReplyItemProps {
     content: string;
     created_at: string;
     updated_at: string;
-    user_id: string;
+    /** Set by the server: true only for the signed-in caller's own reply. */
+    is_mine: boolean;
     profiles: {
       display_name: string;
       avatar_url: string | null;
     } | null;
   };
-  /** `user_id` of the authenticated user; used to determine ownership. */
-  currentUserId: string | null;
   /** Forum role of the current user (`'member'`, `'moderator'`, or `'admin'`). */
   userForumRole: string;
   /** Async callback to save an edited reply. */
@@ -60,7 +59,6 @@ interface ReplyItemProps {
  */
 const ReplyItem = ({
   reply,
-  currentUserId,
   userForumRole,
   onEdit,
   onDelete
@@ -70,7 +68,7 @@ const ReplyItem = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
-  const isOwner = currentUserId === reply.user_id;
+  const isOwner = reply.is_mine === true;
   const canDelete = isOwner || userForumRole === 'admin' || userForumRole === 'moderator';
   const isEdited = reply.updated_at !== reply.created_at;
 

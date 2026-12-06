@@ -20,5 +20,5 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
   }
 
-  return handleStorage(request, actor, env.DB);
+  return handleStorage(request, actor, env.DB, env.JWT_SECRET);
 };

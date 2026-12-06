@@ -63,7 +63,7 @@ interface ForumThread {
   view_count: number;
   reply_count: number;
   created_at: string;
-  user_id: string;
+  is_mine: boolean;
   category_id: string;
   attachments: Attachment[];
   profiles: ThreadProfile | null;
@@ -80,7 +80,7 @@ interface ForumReply {
   content: string;
   created_at: string;
   updated_at: string;
-  user_id: string;
+  is_mine: boolean;
   attachments: Attachment[];
   profiles: ReplyProfile | null;
 }
@@ -112,7 +112,7 @@ const ForumThread = () => {
   const isAdmin = userProfile?.forum_role === 'admin';
   const isModerator = userProfile?.forum_role === 'moderator';
   const canModerate = isAdmin || isModerator;
-  const _isThreadOwner = user?.id === thread?.user_id;
+  const _isThreadOwner = thread?.is_mine === true;
 
   const getInitials = (name: string) => {
     return name
@@ -681,7 +681,6 @@ const ForumThread = () => {
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  currentUserId={user?.id || null}
                   userForumRole={userProfile?.forum_role || 'member'}
                   onEdit={handleReplyEdit}
                   onDelete={handleReplyDelete}
