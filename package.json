@@ -46,6 +46,9 @@
   },
   "overrides": {
     "basic-ftp": "^6.2.6",
+    "chrome-launcher": "^1.2.3",
+    "glob": "13.0.7",
+    "postcss-selector-parser": "6.1.6",
     "ws": "^8.23.0"
   }
 }
