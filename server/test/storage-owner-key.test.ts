@@ -87,6 +87,19 @@ async function specTag(secret: string, userId: string, nonce: string): Promise<s
   return base64url((await hmac(k, `${userId}:${nonce}`)).slice(0, 16));
 }
 
+const B64URL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+// 16 bytes take 22 base64url chars; the last char carries 2 data bits and 4 unused ones,
+// so flipping its lowest bit gives a different string that decodes to the same bytes.
+function aliasLastChar(value: string): string {
+  const index = B64URL.indexOf(value.at(-1) ?? "");
+  return value.slice(0, -1) + B64URL[index ^ 1];
+}
+
+function decodeB64url(value: string): Uint8Array {
+  return Uint8Array.from(atob(value.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
+}
+
 function flipLastChar(value: string): string {
   const last = value.at(-1);
   return value.slice(0, -1) + (last === "A" ? "B" : "A");
@@ -151,6 +164,20 @@ describe("signed owner keys in avatars", () => {
     const path = await uploadedPath("avatars", USER_A);
     const [segment, name] = path.split("/");
     const tampered = `${flipLastChar(segment)}/${name}`;
+    await seedFile("avatars", tampered);
+    const res = await remove("avatars", [tampered], USER_A);
+    expect(res.status).toBe(403);
+    expect(await fileExists("avatars", tampered)).toBe(true);
+  });
+
+  it("refuses a key whose last tag character is an alias that decodes to the same bytes", async () => {
+    const path = await uploadedPath("avatars", USER_A);
+    const [segment, name] = path.split("/");
+    const [nonce, tag] = segment.split(".");
+    const alias = aliasLastChar(tag);
+    expect(alias).not.toBe(tag);
+    expect(decodeB64url(alias)).toEqual(decodeB64url(tag));
+    const tampered = `${nonce}.${alias}/${name}`;
     await seedFile("avatars", tampered);
     const res = await remove("avatars", [tampered], USER_A);
     expect(res.status).toBe(403);
