@@ -180,6 +180,46 @@ describe("signup does not reveal whether an email has an account", () => {
     expect(sent).toHaveLength(2);
   });
 
+  // An unknown or verified email returns without a send, so a response that waited for Resend
+  // would take longer exactly when the signup before it created a profile.
+  it("answers resend-verification before the verification mail is sent", async () => {
+    const sqlite = await withAccount("unknown");
+    await signup(sqlite);
+    ageCooldowns(sqlite);
+    sent = [];
+    let release = () => {};
+    const resendHeld = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+      await resendHeld;
+      sent.push(JSON.parse(String(init?.body)) as SentMail);
+      return Response.json({ id: "mail-held" });
+    }) as unknown as typeof fetch;
+    const background: Promise<unknown>[] = [];
+    const request = new Request("https://satset.test/api/auth/resend-verification", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: EMAIL }),
+    });
+    try {
+      const answered = onRequest({
+        request,
+        env: { DB: d1FromSqlite(sqlite), JWT_SECRET: "test", RESEND_API_KEY: "test-resend-key" },
+        waitUntil: (promise: Promise<unknown>) => background.push(promise),
+      } as unknown as Parameters<typeof onRequest>[0]);
+      const res = await Promise.race([answered, new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000))]);
+
+      expect(res?.status).toBe(200);
+      expect(sent).toHaveLength(0);
+    } finally {
+      release();
+      await Promise.all(background);
+    }
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toEqual([EMAIL]);
+  });
+
   it("derives the same number of password hashes for an unknown email and a verified one", async () => {
     const subtle = crypto.subtle;
     const realDeriveBits = subtle.deriveBits;

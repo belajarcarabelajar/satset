@@ -545,7 +545,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   // Every email gets the same 200: unknown, already verified, sent, or held back by the cooldown.
   // A 429 inside the cooldown would show that the signup just before it created a profile, which
-  // it does for a new address and not for one that already has an account (CWE-204).
+  // it does for a new address and not for one that already has an account (CWE-204). For the same
+  // reason the lookup and the send run after the answer, in waitUntil: only a pending profile
+  // waits for Resend, so an answer that waited for it would take longer for exactly those. The
+  // work is one query, one token and one Resend call: waitUntil shares the request's CPU budget and
+  // is cut at 30 s, and this fits both. Without waitUntil (tests) it is awaited before answering.
   if (path === "/api/auth/resend-verification" && request.method === "POST") {
     try {
       const body = jsonObject(await request.json());
@@ -557,14 +561,21 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       const resendKey = env.RESEND_API_KEY;
       if (!resendKey) return emailUnavailable();
 
-      const profile = await env.DB.prepare(
-        "SELECT id, email FROM profiles WHERE lower(trim(email)) = ? AND email_verified = 0 AND coalesce(password_hash, '') <> '' LIMIT 1"
-      )
-        .bind(email)
-        .first<{ id: string; email: string }>();
-      if (!profile) return jsonResponse(200, { ok: true });
-
-      await claimAndSend(env.DB, profile.id, () => sendVerification(resendKey, jwtSecret, profile.id, profile.email));
+      const resendIfPending = async () => {
+        const profile = await env.DB.prepare(
+          "SELECT id, email FROM profiles WHERE lower(trim(email)) = ? AND email_verified = 0 AND coalesce(password_hash, '') <> '' LIMIT 1"
+        )
+          .bind(email)
+          .first<{ id: string; email: string }>();
+        if (!profile) return;
+        await claimAndSend(env.DB, profile.id, () => sendVerification(resendKey, jwtSecret, profile.id, profile.email));
+      };
+      // Logged by error name only, as internalError does: the answer has already gone out.
+      const work = resendIfPending().catch((error: unknown) => {
+        console.log("[api/auth] resend-verification failed:", error instanceof Error ? error.name : typeof error);
+      });
+      if (typeof context.waitUntil === "function") context.waitUntil(work);
+      else await work;
       return jsonResponse(200, { ok: true });
     } catch (error: unknown) {
       return internalError("resend-verification", error);
