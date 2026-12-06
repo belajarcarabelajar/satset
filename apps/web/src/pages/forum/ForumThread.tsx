@@ -253,7 +253,7 @@ const ForumThread = () => {
     if (!user || !threadId) return;
 
     try {
-      const { error } = await forumApi.insertReply(threadId, user.id, content, attachments);
+      const { error } = await forumApi.insertReply(threadId, content, attachments);
 
       if (error) throw error;
 
@@ -714,7 +714,6 @@ const ForumThread = () => {
               <h3 className="text-base sm:text-lg font-semibold mb-4">Tulis Balasan</h3>
               <ReplyEditor
                 threadId={threadId!}
-                userId={user.id}
                 userAvatarUrl={userProfile.avatar_url}
                 userDisplayName={userProfile.display_name}
                 onReplySubmitted={handleReplySubmit}
@@ -737,7 +736,6 @@ const ForumThread = () => {
               <h3 className="text-base sm:text-lg font-semibold mb-4">Tulis Balasan</h3>
               <ReplyEditor
                 threadId={threadId!}
-                userId={user.id}
                 userAvatarUrl={userProfile?.avatar_url ?? null}
                 userDisplayName={userProfile?.display_name ?? user.email?.split('@')[0] ?? 'Anda'}
                 onReplySubmitted={handleReplySubmit}

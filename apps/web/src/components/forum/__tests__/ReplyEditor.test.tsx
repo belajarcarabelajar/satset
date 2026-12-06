@@ -6,20 +6,22 @@ import * as matchers from '@testing-library/jest-dom/matchers';
 
 expect.extend(matchers);
 
+const mockUploaderProps = vi.fn();
 vi.mock('@/components/forum/AttachmentUploader', () => ({
-  default: ({
-    onAttachmentsChange,
-    attachments,
-  }: {
+  default: (props: {
     onAttachmentsChange: (files: { name: string; url: string; type: string; size: number }[]) => void;
     attachments: { name: string; url: string; type: string; size: number }[];
-  }) => (
-    <div data-testid="mock-uploader">
-      <button onClick={() => onAttachmentsChange([...attachments, { name: 'mocked.png', url: 'mocked-url', type: 'image/png', size: 100 }])}>
-        Add Mock Attachment
-      </button>
-    </div>
-  ),
+  }) => {
+    mockUploaderProps(props);
+    const { onAttachmentsChange, attachments } = props;
+    return (
+      <div data-testid="mock-uploader">
+        <button onClick={() => onAttachmentsChange([...attachments, { name: 'mocked.png', url: 'mocked-url', type: 'image/png', size: 100 }])}>
+          Add Mock Attachment
+        </button>
+      </div>
+    );
+  },
 }));
 
 describe('ReplyEditor Component Tests', () => {
@@ -29,7 +31,6 @@ describe('ReplyEditor Component Tests', () => {
 
   const defaultProps = {
     threadId: 'thread-123',
-    userId: 'user-123',
     userAvatarUrl: '/my-avatar.png',
     userDisplayName: 'Jane Doe',
     onReplySubmitted: vi.fn(),
@@ -51,6 +52,15 @@ describe('ReplyEditor Component Tests', () => {
 
     // Check submit button (desktop layout text or mobile layout text)
     expect(screen.getByRole('button', { name: /Kirim/i })).toBeInTheDocument();
+  });
+
+  it('does not pass a user id to the attachment uploader', () => {
+    renderComponent();
+
+    expect(mockUploaderProps).toHaveBeenCalled();
+    for (const [props] of mockUploaderProps.mock.calls) {
+      expect(props).not.toHaveProperty('userId');
+    }
   });
 
   it('shows character count when text is typed', () => {

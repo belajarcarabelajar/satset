@@ -38,13 +38,17 @@ vi.mock('@/api/client', () => ({
 }));
 
 // ─── AttachmentUploader ───────────────────────────────────────────────────────
+const mockUploaderProps = vi.fn();
 vi.mock('@/components/forum/AttachmentUploader', () => ({
-  default: ({ onAttachmentsChange }: { onAttachmentsChange: (a: unknown[]) => void }) => (
-    <div
-      data-testid="attachment-uploader"
-      onClick={() => onAttachmentsChange([])}
-    />
-  ),
+  default: (props: { onAttachmentsChange: (a: unknown[]) => void }) => {
+    mockUploaderProps(props);
+    return (
+      <div
+        data-testid="attachment-uploader"
+        onClick={() => props.onAttachmentsChange([])}
+      />
+    );
+  },
 }));
 
 // ─── Fixtures ─────────────────────────────────────────────────────────────────
@@ -303,6 +307,43 @@ describe('ForumNewThread Page — TDD Test Suite', () => {
     });
 
     expect(mockNavigate).toHaveBeenCalledWith('/app/community/forum/t/new-thread-id');
+  });
+
+  it('creates the thread without sending a user id (the server sets the owner)', async () => {
+    const insert = vi.fn().mockReturnValue({
+      select: vi.fn().mockReturnValue({
+        single: vi.fn().mockResolvedValue({ data: { id: 'new-thread-id' }, error: null }),
+      }),
+    });
+    const base = mockApiFrom.getMockImplementation();
+    mockApiFrom.mockImplementation((table: string) =>
+      table === 'forum_threads' ? { insert } : base?.(table),
+    );
+    renderForumNewThread();
+
+    await waitFor(() => screen.getByRole('button', { name: /Buat Thread/i }));
+    fireEvent.change(screen.getByLabelText(/Kategori/i), { target: { value: 'cat-2' } });
+    fireEvent.change(screen.getByLabelText(/Judul/i), {
+      target: { value: 'Judul thread yang valid cukup panjang' },
+    });
+    fireEvent.change(screen.getByLabelText(/Konten/i), {
+      target: { value: 'Konten yang sangat panjang lebih dari dua puluh karakter isi thread ini' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Buat Thread/i }));
+
+    await waitFor(() => expect(insert).toHaveBeenCalledTimes(1));
+    const payload = insert.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty('user_id');
+    expect(payload).toMatchObject({ category_id: 'cat-2', title: 'Judul thread yang valid cukup panjang' });
+  });
+
+  it('does not pass a user id to the attachment uploader', async () => {
+    renderForumNewThread();
+
+    await waitFor(() => expect(mockUploaderProps).toHaveBeenCalled());
+    for (const [props] of mockUploaderProps.mock.calls) {
+      expect(props).not.toHaveProperty('userId');
+    }
   });
 
   it('should show error toast when thread creation fails', async () => {

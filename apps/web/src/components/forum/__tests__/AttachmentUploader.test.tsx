@@ -74,7 +74,6 @@ describe('AttachmentUploader Component Tests', () => {
 
   const renderComponent = (props = {}) => {
     const defaultProps = {
-      userId: 'user-123',
       attachments: [],
       onAttachmentsChange: vi.fn(),
       maxFiles: 3,
@@ -293,7 +292,6 @@ describe('AttachmentUploader Component Tests', () => {
     const removed = { name: 'gone.webp', url: '/api/storage/forum-attachments/user-123/2_gone.webp', type: 'image/webp', size: 10 };
     const onAttachmentsChangeMock = vi.fn();
     const props = {
-      userId: 'user-123',
       onAttachmentsChange: onAttachmentsChangeMock,
       maxFiles: 3,
       disabled: false,

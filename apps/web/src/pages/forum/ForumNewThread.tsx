@@ -141,7 +141,6 @@ const ForumNewThread = () => {
         .from('forum_threads')
         .insert({
           category_id: selectedCategory,
-          user_id: user.id,
           title: title.trim(),
           content: content.trim(),
           attachments: attachments.length > 0 ? (attachments as unknown as Record<string, unknown>[]) : [],
@@ -286,7 +285,6 @@ const ForumNewThread = () => {
               <div className="space-y-2">
                 <Label>Lampiran</Label>
                 <AttachmentUploader
-                  userId={user.id}
                   attachments={attachments}
                   onAttachmentsChange={setAttachments}
                   disabled={isSubmitting}

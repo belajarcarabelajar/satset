@@ -30,11 +30,6 @@ export interface Attachment {
 
 /** Props for the {@link AttachmentUploader} component. */
 interface AttachmentUploaderProps {
-  /**
-   * Unused: the server now names the stored object. Kept optional only because ReplyEditor and
-   * ForumNewThread still pass it; drop it once those call sites stop.
-   */
-  userId?: string;
   /** Currently attached files, managed by the parent. */
   attachments: Attachment[];
   /** Called with the updated attachment array after every add/remove. */

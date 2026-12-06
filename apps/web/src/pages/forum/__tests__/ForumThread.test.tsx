@@ -485,7 +485,6 @@ describe('ForumThread', () => {
     await waitFor(() => {
       expect(mockInsertReply).toHaveBeenCalledWith(
         'thread-1',
-        USER_MEMBER.id,
         'Test reply content',
         []
       );
