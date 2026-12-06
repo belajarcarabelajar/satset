@@ -70,6 +70,10 @@ const Auth = () => {
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
   // Set after signup, or when login is refused because the email is not verified yet.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  // False when the user opened the check-your-email screen from the login form, where no link
+  // has been sent yet.
+  const [pendingLinkSent, setPendingLinkSent] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
   const [isResending, setIsResending] = useState(false);
 
   // Turnstile tokens are single-use and the server verifies them, so every
@@ -184,6 +188,7 @@ const Auth = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setLoginFailed(false);
 
     // Mark all fields as touched
     setTouched({
@@ -213,6 +218,7 @@ const Auth = () => {
         setError(error.message);
         toast.error(error.message);
       } else {
+        setPendingLinkSent(true);
         setPendingEmail(form.email.trim().toLowerCase());
       }
     } else {
@@ -223,10 +229,9 @@ const Auth = () => {
         consumeCaptchaToken();
       }
 
-      if (error?.code === "email_unverified") {
-        setPendingEmail(form.email.trim().toLowerCase());
-      } else if (error) {
+      if (error) {
         setError(error.message);
+        setLoginFailed(true);
         toast.error(error.message);
       } else {
         toast.success("Login successful!");
@@ -246,10 +251,18 @@ const Auth = () => {
       setIsResending(false);
     }
     if (!result.error) {
+      setPendingLinkSent(true);
       toast.success("Kalau email ini menunggu verifikasi, link baru sudah dikirim. Cek inbox dan folder spam.");
     } else {
       toast.error("Gagal mengirim ulang link verifikasi. Coba lagi nanti.");
     }
+  };
+
+  const openVerification = () => {
+    setPendingLinkSent(false);
+    setPendingEmail(form.email.trim().toLowerCase());
+    setError(null);
+    setLoginFailed(false);
   };
 
   const leaveVerification = () => {
@@ -399,10 +412,18 @@ const Auth = () => {
         {pendingEmail ? (
           <div className="w-full max-w-sm rounded-xl bg-white dark:bg-black p-6 sm:p-8 shadow-lg flex flex-col gap-4 text-center">
             <h2 className="text-2xl font-bold">Cek email kamu</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Kami mengirim link verifikasi ke <strong>{pendingEmail}</strong>. Buka link itu untuk mengaktifkan akun, lalu login.
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Tidak ada email? Cek folder spam, atau kirim ulang.</p>
+            {pendingLinkSent ? (
+              <>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Kami mengirim link verifikasi ke <strong>{pendingEmail}</strong>. Buka link itu untuk mengaktifkan akun, lalu login.
+                </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Tidak ada email? Cek folder spam, atau kirim ulang.</p>
+              </>
+            ) : (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Kirim link verifikasi baru ke <strong>{pendingEmail}</strong>, lalu buka link itu untuk mengaktifkan akun.
+              </p>
+            )}
             <div className="flex justify-center my-2">
               <Turnstile
                 ref={turnstileRef}
@@ -610,6 +631,15 @@ const Auth = () => {
                     <div className={`text-sm text-center ${error.includes('check your email') ? 'text-green-600' : 'text-destructive'}`}>
                       {error}
                     </div>
+                  )}
+                  {error && loginFailed && !isSignUp && (
+                    <button
+                      type="button"
+                      className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 underline py-2 px-1 min-h-[44px]"
+                      onClick={openVerification}
+                    >
+                      Belum verifikasi email? Kirim ulang link
+                    </button>
                   )}
 
                   <div className="flex justify-center my-2">
