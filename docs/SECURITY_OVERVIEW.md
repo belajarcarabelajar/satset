@@ -37,11 +37,11 @@ Rinciannya ada di bagian Follow-ups kedua plan.
 - Plugin Obsidian belum mendukung enkripsi passphrase.
 - Selama aplikasi terbuka dan kunci aktif, catatan terdekripsi ada di cache `sessionStorage`. Cache itu dikosongkan saat logout dan saat perangkat tidak punya kunci.
 
-- `telegram-setup-webhook`, `creem-checkout`, `creem-manage`, dan `invite-user` di `functions/api/functions/[[path]].ts` masih jawaban tiruan (mock).
 - Panel admin (`creem-admin`) belum ada, dan `is_banned` belum ditegakkan.
 - Login dan pendaftaran belum dibatasi lajunya (rate limit).
 - Hapus akun baru menghapus baris `profiles` dan `notes`.
 - `profiles.email` belum punya indeks unik, jadi dua pendaftaran bersamaan masih bisa membuat profil ganda.
+- Login masih bisa dipakai untuk menebak apakah sebuah email punya akun: daftar dengan password P lalu login dengan P menjawab 403 `email_unverified` untuk alamat baru (profil yang baru dibuat) dan 400 untuk akun yang sudah terverifikasi. Pendaftaran dan kirim ulang verifikasi sudah menjawab sama untuk semua email.
 
 ## Tes
 
