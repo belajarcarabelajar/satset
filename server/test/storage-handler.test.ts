@@ -7,6 +7,7 @@ import { freshDb } from "./d1Sqlite";
 const ORIGIN = "https://satset.test";
 const USER_A = "user-a";
 const AUTHOR = "user-author";
+const SECRET = "test";
 
 let db: DbPort;
 
@@ -20,7 +21,7 @@ function remove(bucket: string, paths: string[], user: string, port: DbPort = db
     body: JSON.stringify({ paths }),
     headers: { "Content-Type": "application/json" },
   });
-  return handleStorage(request, actor(user), port);
+  return handleStorage(request, actor(user), port, SECRET);
 }
 
 function ownedPaths(count: number): string[] {

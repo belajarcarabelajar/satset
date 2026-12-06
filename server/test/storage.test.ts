@@ -70,6 +70,11 @@ async function fileExists(bucket: string, path: string): Promise<boolean> {
   return row !== null;
 }
 
+async function rowCount(bucket: string): Promise<number> {
+  const row = await db.prepare("SELECT COUNT(*) AS total FROM storage WHERE bucket = ?").bind(bucket).first<{ total: number }>();
+  return row?.total ?? 0;
+}
+
 async function seedProfile(id: string, blogRole: string | null) {
   await db
     .prepare("INSERT INTO profiles (id, forum_role, role, blog_role) VALUES (?, 'member', 'user', ?)")
@@ -101,27 +106,27 @@ describe("storage upload", () => {
   it("(b) rejects a file of 5 MB plus one byte with 413", async () => {
     const big = new Uint8Array(MAX_BYTES + 1);
     big.set(PNG);
-    const res = await upload("avatars", `${USER_A}/big.png`, big, "image/png", tokenA);
+    const res = await upload("avatars", "big.png", big, "image/png", tokenA);
     expect(res.status).toBe(413);
-    expect(await fileExists("avatars", `${USER_A}/big.png`)).toBe(false);
+    expect(await rowCount("avatars")).toBe(0);
   });
 
   it("accepts a file of exactly 5 MB", async () => {
     const edge = new Uint8Array(MAX_BYTES);
     edge.set(PNG);
-    const res = await upload("avatars", `${USER_A}/edge.png`, edge, "image/png", tokenA);
+    const res = await upload("avatars", "edge.png", edge, "image/png", tokenA);
     expect(res.status).toBe(201);
   });
 
   it("(c) rejects HTML sent as text/html with 415", async () => {
     const html = "<html><script>alert(1)</script></html>";
-    const res = await upload("avatars", `${USER_A}/x.html`, html, "text/html", tokenA);
+    const res = await upload("avatars", "x.html", html, "text/html", tokenA);
     expect(res.status).toBe(415);
-    expect(await fileExists("avatars", `${USER_A}/x.html`)).toBe(false);
+    expect(await rowCount("avatars")).toBe(0);
   });
 
   it("rejects HTML that claims to be image/png with 415", async () => {
-    const res = await upload("avatars", `${USER_A}/fake.png`, "<html></html>", "image/png", tokenA);
+    const res = await upload("avatars", "fake.png", "<html></html>", "image/png", tokenA);
     expect(res.status).toBe(415);
   });
 
@@ -136,8 +141,8 @@ describe("storage upload", () => {
     expect(res.status).toBe(403);
   });
 
-  it("lets A write into A's own forum attachment prefix", async () => {
-    const res = await upload("forum-attachments", `${USER_A}/1_x.png`, PNG, "image/png", tokenA);
+  it("lets A upload a forum attachment by file name", async () => {
+    const res = await upload("forum-attachments", "1_x.png", PNG, "image/png", tokenA);
     expect(res.status).toBe(201);
   });
 
@@ -164,11 +169,12 @@ describe("storage upload", () => {
   });
 
   it("stores the type from magic bytes, not from the client header", async () => {
-    const res = await upload("avatars", `${USER_A}/me.png`, PNG, "text/html", tokenA);
+    const res = await upload("avatars", "me.png", PNG, "text/html", tokenA);
     expect(res.status).toBe(201);
+    const { path } = (await res.json()) as { path: string };
     const row = await db
       .prepare("SELECT content_type FROM storage WHERE bucket = ? AND path = ?")
-      .bind("avatars", `${USER_A}/me.png`)
+      .bind("avatars", path)
       .first<{ content_type: string }>();
     expect(row?.content_type).toBe("image/png");
   });
@@ -346,11 +352,11 @@ describe("client shim upload", () => {
 
   it("uploads an ArrayBuffer avatar whose bytes come back unchanged", async () => {
     session = JSON.stringify({ access_token: tokenA, user: { id: USER_A } });
-    const { error } = await api.storage
+    const { data, error } = await api.storage
       .from("avatars")
-      .upload(`${USER_A}/me.png`, PNG.slice().buffer, { contentType: "image/png", upsert: true });
+      .upload("me.png", PNG.slice().buffer, { contentType: "image/png", upsert: true });
     expect(error).toBeNull();
-    const res = await get("avatars", `${USER_A}/me.png`);
+    const res = await get("avatars", (data as { path: string }).path);
     expect(new Uint8Array(await res.arrayBuffer())).toEqual(PNG);
   });
 });
