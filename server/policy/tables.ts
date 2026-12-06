@@ -10,11 +10,10 @@ import type { Atom, EmbedFilters, TablePolicy } from "./types";
 /** T5 additions to TablePolicy, kept here because types.ts belongs to T4. */
 export interface TableRules extends TablePolicy {
   /**
-   * Columns any signed-in caller may read on every row. A select or count
-   * that touches only these columns skips the row scope; any other column
-   * (including `*`) falls back to the table's own scope.
+   * Columns set to the caller's id on every insert, upsert and update; client
+   * values for them are dropped, never rejected.
    */
-  authedRead?: string[];
+  stamped?: Record<string, "uid">;
   /** Row filter the `public` atom applies; without it `public` grants every row. */
   publicRows?: Array<{ col?: string; op: string; val: unknown }>;
   /** Constant values the server writes on insert; client values for these columns are dropped. */
@@ -374,7 +373,6 @@ export const POLICY: Record<string, TableRules> = {
       "blog_role",
       "email",
     ],
-    authedRead: ["id", "display_name", "avatar_url"],
     write: [
       "display_name",
       "phone_number",
@@ -447,9 +445,9 @@ export const POLICY: Record<string, TableRules> = {
       "meta_title",
       "meta_description",
       "deleted_at",
-      "updated_by",
     ],
     forced: { author_id: "uid", created_at: "now", updated_at: "now" },
+    stamped: { updated_by: "uid" },
     mine: { col: "author_id" },
     // BlogService.listByTag; the row scope still applies, so a tag never reveals a draft.
     embedFilters: { "blog_post_tags.tag_id": { table: "blog_post_tags", fk: "post_id", col: "tag_id", pk: "id" } },

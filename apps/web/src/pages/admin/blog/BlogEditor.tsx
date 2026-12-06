@@ -197,7 +197,6 @@ const BlogEditor = () => {
         content,
         status: targetStatus,
         published_at: targetStatus === 'published' && !publishedAt ? new Date().toISOString() : publishedAt || undefined,
-        updated_by: user.id,
       };
       const clearable = {
         excerpt: excerpt.trim(),

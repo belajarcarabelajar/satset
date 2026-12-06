@@ -32,8 +32,6 @@ interface Call {
   req: DbRequest;
   db: DbPort;
   now: string;
-  /** Column set for this read when it differs from the policy default (see `authedRead`). */
-  readable?: string[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,33 +141,12 @@ function scopeConditions(call: Call, qualifier = ""): Fragment[] {
 }
 
 function readableColumns(call: Call): string[] {
-  if (call.readable) return call.readable;
   return call.actor ? call.policy.read : (call.policy.publicRead ?? call.policy.read);
-}
-
-/**
- * True when a select or count names only `allowed` columns: an explicit
- * field list (no `*`, no embeds), plain filters and order columns.
- */
-function usesOnly(req: DbRequest, action: DbOp, allowed: readonly string[]): boolean {
-  const set = new Set(allowed);
-  if (action === "select") {
-    if (typeof req.fields !== "string") return false;
-    const items = req.fields.split(",").map((s) => s.trim());
-    if (!items.every((item) => set.has(item))) return false;
-  }
-  const filters = req.filters ?? [];
-  if (!Array.isArray(filters)) return false;
-  for (const f of filters) {
-    if (!isRecord(f) || typeof f.col !== "string" || f.op === "or" || !set.has(f.col)) return false;
-  }
-  const order = req.orderBy === null || req.orderBy === undefined ? [] : Array.isArray(req.orderBy) ? req.orderBy : [req.orderBy];
-  return order.every((o) => isRecord(o) && typeof o.column === "string" && set.has(o.column));
 }
 
 /** Columns the server sets or that identify the row; client values for them are dropped, never rejected. */
 function serverColumns(call: Call): Set<string> {
-  const cols = new Set([...call.policy.pk, ...Object.keys(call.policy.forced ?? {})]);
+  const cols = new Set([...call.policy.pk, ...Object.keys(call.policy.forced ?? {}), ...Object.keys(call.policy.stamped ?? {})]);
   if (call.scope.kind === "rows") for (const c of call.scope.ownerCols) cols.add(c);
   return cols;
 }
@@ -299,6 +276,7 @@ function insertRow(call: Call, row: Record<string, unknown>): { values: Record<s
   for (const [col, kind] of Object.entries(call.policy.forced ?? {})) {
     values[col] = kind === "uid" ? actor.id : call.now;
   }
+  for (const col of Object.keys(call.policy.stamped ?? {})) values[col] = actor.id;
   for (const [col, value] of Object.entries(defaults)) values[col] = value;
   if (call.scope.kind === "rows") for (const col of call.scope.ownerCols) values[col] = actor.id;
   return { values, sent };
@@ -372,7 +350,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
     const { values, sent } = insertRow(call, row);
     await assertInsertAllowed(call, values);
     const insert = insertSql(call.table, values);
-    const refresh = call.policy.forced?.updated_at === "now" ? ["updated_at"] : [];
+    const refresh = [...(call.policy.forced?.updated_at === "now" ? ["updated_at"] : []), ...Object.keys(call.policy.stamped ?? {})];
     // With nothing to update, re-assigning the pk keeps the guard (and its 403) in force.
     const setCols = sent.length + refresh.length > 0 ? [...sent, ...refresh] : [call.policy.pk[0]];
     const set = setCols.map((c) => `${quoteIdent(c)} = excluded.${quoteIdent(c)}`).join(", ");
@@ -424,6 +402,9 @@ async function runUpdate(call: Call): Promise<DbResult> {
   }
   if (sets.length === 0) return { status: 200, body: returning ? [] : { success: true, count: 0 } };
   if (call.policy.forced?.updated_at === "now") sets.push({ sql: `${quoteIdent("updated_at")} = ?`, params: [call.now] });
+  for (const col of Object.keys(call.policy.stamped ?? {})) {
+    sets.push({ sql: `${quoteIdent(col)} = ?`, params: [requireActor(call.actor).id] });
+  }
   const sql = `UPDATE ${quoteIdent(call.table)} SET ${sets.map((s) => s.sql).join(", ")}${where.sql}`;
   const params = [...sets.flatMap((s) => s.params), ...where.params];
   if (returning) return { status: 200, body: await allRows(call, `${sql} RETURNING ${returning}`, params) };
@@ -494,9 +475,6 @@ async function dispatch(req: DbRequest, actor: Actor | null, db: DbPort): Promis
     throw new PolicyError(401, "unauthorized", "Unauthorized");
   }
   const now = new Date().toISOString();
-  if (actor && policy.authedRead && (action === "select" || action === "count") && usesOnly(req, action, policy.authedRead)) {
-    return RUNNERS[action]({ table, policy, scope: { kind: "all" }, actor, req, db, now, readable: policy.authedRead });
-  }
   const scope = await resolveScope(atoms, actor, db, policy);
   if (actor && (action === "insert" || action === "upsert" || action === "update")) {
     // Before the guards below, which also run queries per row.
