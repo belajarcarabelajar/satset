@@ -330,6 +330,17 @@ function insertSql(table: string, values: Record<string, unknown>): Fragment {
   };
 }
 
+/**
+ * Row a write without RETURNING answers with. On a table with `mine` the
+ * stored row would carry the owner column, so only readable columns are kept;
+ * the caller just wrote it under its own owner scope, hence `is_mine: true`.
+ */
+function echoRow(call: Call, values: Record<string, unknown>): Record<string, unknown> {
+  if (!call.policy.mine) return values;
+  const readable = readableColumns(call);
+  return { ...Object.fromEntries(Object.entries(values).filter(([col]) => readable.includes(col))), is_mine: true };
+}
+
 async function runInsert(call: Call): Promise<DbResult> {
   const returning = returningColumns(call);
   const written: Record<string, unknown>[] = [];
@@ -342,7 +353,7 @@ async function runInsert(call: Call): Promise<DbResult> {
       continue;
     }
     await call.db.prepare(insert.sql).bind(...insert.params).run();
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }
@@ -379,7 +390,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
       .bind(...insert.params, ...guard.flatMap((g) => g.params))
       .run();
     if (res.meta.changes === 0) throw new PolicyError(403, "row_forbidden", "Row not writable");
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }

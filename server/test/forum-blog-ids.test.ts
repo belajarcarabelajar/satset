@@ -248,3 +248,47 @@ describe("forum writes", () => {
     expect((await one("SELECT content FROM forum_replies WHERE id = 'reply-a'"))?.content).toBe("balasan");
   });
 });
+
+describe("insert echo without returning", () => {
+  test("forum_replies insert echoes is_mine true and no user_id", async () => {
+    const res = await handleDb(
+      req("forum_replies", "insert", { data: { id: "reply-new", thread_id: "thread-a", content: "baru", user_id: B } }),
+      as(A),
+      db,
+    );
+    expect(res.status).toBe(201);
+    expect(rows(res.body)).toHaveLength(1);
+    const [row] = rows(res.body);
+    expect(row.id).toBe("reply-new");
+    expect(row.content).toBe("baru");
+    expect(row.is_mine).toBe(true);
+    expect(Object.keys(row)).not.toContain("user_id");
+    expect(await one("SELECT user_id FROM forum_replies WHERE id = 'reply-new'")).toEqual({ user_id: A });
+  });
+
+  test("blog_posts insert by an author echoes is_mine true and no author_id or updated_by", async () => {
+    const res = await handleDb(
+      req("blog_posts", "insert", { data: { id: "post-new", title: "Baru", slug: "baru", content: "isi", status: "draft", updated_by: A } }),
+      as(A),
+      db,
+    );
+    expect(res.status).toBe(201);
+    const [row] = rows(res.body);
+    expect(row.id).toBe("post-new");
+    expect(row.title).toBe("Baru");
+    expect(row.is_mine).toBe(true);
+    expect(Object.keys(row)).not.toContain("author_id");
+    expect(Object.keys(row)).not.toContain("updated_by");
+    expect(await one("SELECT author_id, updated_by FROM blog_posts WHERE id = 'post-new'")).toEqual({ author_id: A, updated_by: A });
+  });
+
+  test("a table without mine keeps echoing the stored row, user_id included", async () => {
+    const res = await handleDb(
+      req("forum_read_status", "insert", { data: { thread_id: "thread-a", last_read_at: NOW } }),
+      as(A),
+      db,
+    );
+    expect(res.status).toBe(201);
+    expect(res.body).toEqual([{ thread_id: "thread-a", last_read_at: NOW, user_id: A }]);
+  });
+});
