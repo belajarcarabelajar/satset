@@ -12,6 +12,7 @@ import {
   compileOrder,
   formatRow,
   quoteIdent,
+  splitTopLevel,
   toColumnValue,
   whereClause,
   type Fragment,
@@ -194,9 +195,53 @@ function outputRow(call: Call, row: Record<string, unknown>): Record<string, unk
   return out;
 }
 
+/** Internal alias carrying the row owner for the author card; removed before the row leaves the server. */
+const AUTHOR_OWNER = "__author_owner";
+/** A `profiles` embed with any fk hint and any column list asks for the author card. */
+const AUTHOR_EMBED = /^profiles(?:![A-Za-z0-9_]+)?\s*\(/;
+/** D1 binds at most 100 parameters per statement. */
+const AUTHOR_BATCH = 90;
+
+type AuthorCard = { display_name: unknown; avatar_url: unknown };
+
+function wantsAuthor(call: Call): boolean {
+  const { fields } = call.req;
+  if (!call.policy.author || typeof fields !== "string") return false;
+  return splitTopLevel(fields).some((item) => AUTHOR_EMBED.test(item.trim()));
+}
+
+/** Display name and avatar for each owner id, read here so the ids stay on the server. */
+async function authorCards(db: DbPort, ids: string[]): Promise<Map<string, AuthorCard>> {
+  const cards = new Map<string, AuthorCard>();
+  for (let i = 0; i < ids.length; i += AUTHOR_BATCH) {
+    const batch = ids.slice(i, i + AUTHOR_BATCH);
+    const { results } = await db
+      .prepare(`SELECT id, display_name, avatar_url FROM profiles WHERE id IN (${batch.map(() => "?").join(", ")})`)
+      .bind(...batch)
+      .all<{ id: string; display_name: unknown; avatar_url: unknown }>();
+    for (const r of results) cards.set(r.id, { display_name: r.display_name, avatar_url: r.avatar_url });
+  }
+  return cards;
+}
+
+/** Output rows with `profiles` set to the owner's card, or null when the owner has no profile. */
+async function withAuthors(call: Call, results: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+  const owners = results.map((row) => {
+    const owner = row[AUTHOR_OWNER];
+    delete row[AUTHOR_OWNER];
+    return typeof owner === "string" ? owner : null;
+  });
+  const cards = await authorCards(call.db, [...new Set(owners.filter((o): o is string => o !== null))]);
+  return results.map((row, i) => {
+    const owner = owners[i];
+    return { ...outputRow(call, row), profiles: (owner !== null ? cards.get(owner) : undefined) ?? null };
+  });
+}
+
 async function runSelect(call: Call): Promise<DbResult> {
   const readable = readableColumns(call);
-  const columns = outputColumns(call, readable);
+  const author = wantsAuthor(call) ? call.policy.author : undefined;
+  const columns = outputColumns(call, readable) + (author ? `, ${quoteIdent(author.col)} AS ${quoteIdent(AUTHOR_OWNER)}` : "");
   const where = readWhere(call);
   const order = compileOrder(call.req.orderBy, new Set(readable));
   const limit = compileLimit(call.req.range, call.req.limit, call.policy.maxLimit);
@@ -204,7 +249,7 @@ async function runSelect(call: Call): Promise<DbResult> {
     .prepare(`SELECT ${columns} FROM ${quoteIdent(call.table)}${where.sql}${order}${limit.sql}`)
     .bind(...where.params, ...limit.params)
     .all<Record<string, unknown>>();
-  const body = results.map((row) => outputRow(call, row));
+  const body = author ? await withAuthors(call, results) : results.map((row) => outputRow(call, row));
   if (call.req.count !== "exact") return { status: 200, body };
   return { status: 200, body, count: await countRows(call, where) };
 }
