@@ -246,6 +246,18 @@ describe('shim auth', () => {
     expect(result.error?.code).toBe('rate_limited');
   });
 
+  it('passes the rate limit code and retry_after through on login, signup and update-user', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Too many attempts. Try again later.', code: 'rate_limited', retry_after: 600 }), { status: 429 });
+    const login = await api.auth.signInWithPassword({ email: 'a@example.com', password: 'rahasia-123' });
+    expect(login.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+    const signup = await api.auth.signUp({ email: 'a@example.com', password: 'rahasia-123' });
+    expect(signup.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+    storage.setItem('satset-session', JSON.stringify({ access_token: 'tok-1' }));
+    const update = await api.auth.updateUser({ password: 'baru-12345', currentPassword: 'lama-12345' });
+    expect(update.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+  });
+
   it('posts the token to the verify endpoint and reports an invalid link', async () => {
     responseFactory = () => new Response(JSON.stringify({ verified: true }), { status: 200 });
     expect((await api.auth.verifyEmail('ev1.abc.def', 'rahasia-123')).error).toBeNull();
@@ -316,6 +328,13 @@ describe('shim auth', () => {
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'Email taken', code: 'email_taken' }), { status: 409 });
     expect((await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123')).error?.code).toBe('email_taken');
+  });
+
+  it('passes the rate limit code and retry_after through on confirm email change', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Too many attempts. Try again later.', code: 'rate_limited', retry_after: 600 }), { status: 429 });
+    const result = await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123');
+    expect(result.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
   });
 
   it('posts the token and new password to the reset password endpoint', async () => {

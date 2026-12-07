@@ -45,7 +45,7 @@ describe('Terms Page - Robust Functional, Accessibility & SEO Metadata Tests', (
     expect(mainHeading.textContent).toContain('Syarat dan Ketentuan Layanan');
 
     // Verify last updated date
-    expect(screen.getByText(/Terakhir diperbarui: 10 November 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/Terakhir diperbarui: 28 November 2026/i)).toBeInTheDocument();
   });
 
   it('should handle navigation back and home and privacy links', () => {

@@ -11,6 +11,16 @@ type AuthListener = (event: string, session: Json) => void;
 interface DbError {
   message: string;
   code?: string;
+  retryAfter?: number;
+}
+
+// A 429 from the auth routes carries retry_after in seconds; the forms turn it into minutes.
+function authError(result: { error?: unknown; code?: unknown; retry_after?: unknown }, fallback: string): DbError {
+  return {
+    message: typeof result.error === 'string' && result.error ? result.error : fallback,
+    ...(typeof result.code === 'string' ? { code: result.code } : {}),
+    ...(typeof result.retry_after === 'number' ? { retryAfter: result.retry_after } : {}),
+  };
 }
 
 interface DbResult {
@@ -326,13 +336,13 @@ async function postAuth(
   url: string,
   body: Record<string, unknown>,
   token?: string,
-): Promise<{ error: { message: string; code?: string } | null }> {
+): Promise<{ error: DbError | null }> {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     const result = await res.json().catch(() => ({}));
-    if (!res.ok) return { error: { message: result.error || 'Request failed', code: result.code } };
+    if (!res.ok) return { error: authError(result, 'Request failed') };
     return { error: null };
   } catch (err: unknown) {
     return { error: { message: err instanceof Error ? err.message : 'Request failed' } };
@@ -520,7 +530,9 @@ export const api = {
         });
 
         const result = await res.json();
-        if (!res.ok) throw new Error(result.error || 'Signup failed');
+        if (!res.ok) {
+          return { data: { user: null, session: null, verificationRequired: false, emailSent: false }, error: authError(result, 'Signup failed') };
+        }
 
         // The server issues no session until the emailed link is confirmed.
         return {
@@ -565,7 +577,7 @@ export const api = {
         const result = await res.json().catch(() => ({}));
         if (res.status === 401) handleUnauthorized(token);
         if (!res.ok) {
-          return { data: null, error: { message: result.error || 'Request failed', code: result.code as string | undefined } };
+          return { data: null, error: authError(result, 'Request failed') };
         }
         if (result.session) {
           localStorage.setItem('satset-session', JSON.stringify(result.session));
@@ -592,7 +604,7 @@ export const api = {
 
         const result = await res.json();
         if (!res.ok) {
-          return { data: { user: null, session: null }, error: { message: result.error || 'Login failed', code: result.code as string | undefined } };
+          return { data: { user: null, session: null }, error: authError(result, 'Login failed') };
         }
 
         localStorage.setItem('satset-session', JSON.stringify(result.session));

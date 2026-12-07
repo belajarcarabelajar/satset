@@ -1,4 +1,4 @@
-import { DEFAULT_PROFILE_ROLES, normalizeEmail, resolveGoogleUser, type GoogleUserInfo } from "../../../server/auth/googleLink";
+import { DEFAULT_PROFILE_ROLES, isUniqueViolation, normalizeEmail, resolveGoogleUser, type GoogleUserInfo } from "../../../server/auth/googleLink";
 import { getUser, misconfigured, revokeTokens, signToken } from "../../../server/auth/jwt";
 import { createVerificationToken, readVerificationToken } from "../../../server/auth/emailVerification";
 import { accountExistsEmail, sendEmail, verificationEmail } from "../../../server/email/resend";
@@ -9,6 +9,7 @@ import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "../../../server/aut
 import { handleUpdateUser } from "../../../server/auth/updateUser";
 import { handleConfirmEmailChange } from "../../../server/auth/emailChange";
 import { handleRequestPasswordReset, handleResetPassword } from "../../../server/auth/passwordReset";
+import { AUTH_LIMITS, hitAuthRate, rateLimited } from "../../../server/auth/rateLimit";
 
 // JSON.stringify leaves "</script>" intact, which would end the inline script early.
 function jsonForScript(value: unknown): string {
@@ -49,6 +50,9 @@ async function sendAccountExists(apiKey: string, email: string): Promise<boolean
     return false;
   }
 }
+
+// Empty without the Cloudflare header (local dev, tests), which makes hitAuthRate skip the IP bucket.
+const clientIp = (request: Request): string => request.headers.get("CF-Connecting-IP") ?? "";
 
 function parseCookies(cookieHeader: string | null): Record<string, string> {
   if (!cookieHeader) return {};
@@ -254,6 +258,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return badRequest(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       }
 
+      const signupRate = await hitAuthRate(
+        env.DB,
+        [{ scope: "signup:ip", value: clientIp(request), limit: AUTH_LIMITS.signupIp }],
+        Date.now()
+      );
+      if (signupRate.limited) return rateLimited(signupRate.retryAfter);
+
       if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
       }
@@ -269,11 +280,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
       // Older rows may keep the case they were typed with. A verified row sorts first, so any
       // verified twin keeps its account.
-      const existingUser = await env.DB.prepare(
-        "SELECT id, email, email_verified FROM profiles WHERE lower(trim(email)) = ? ORDER BY email_verified DESC LIMIT 1"
-      )
-        .bind(email)
-        .first<{ id: string; email: string; email_verified: number }>();
+      const findExisting = () =>
+        env.DB.prepare(
+          "SELECT id, email, email_verified FROM profiles WHERE lower(trim(email)) = ? ORDER BY email_verified DESC LIMIT 1"
+        )
+          .bind(email)
+          .first<{ id: string; email: string; email_verified: number }>();
+      const existingUser = await findExisting();
 
       // The owner gets a notice instead of a link and nothing changes. The hash is computed and
       // dropped so this branch costs what a new signup costs.
@@ -283,9 +296,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return checkYourEmail(outcome !== "failed");
       };
 
-      if (existingUser && existingUser.email_verified !== 0) return await noticeOwner(existingUser);
-
-      if (existingUser) {
+      const answerExisting = async (account: { id: string; email: string; email_verified: number }) => {
+        if (account.email_verified !== 0) return await noticeOwner(account);
         // Nobody has proved they own this address yet, so whoever signed up first may be squatting
         // it. The newest signup replaces every field the earlier one supplied; only the inbox owner
         // can then verify. The email_verified guard keeps a profile verified meanwhile untouched.
@@ -293,21 +305,23 @@ export const onRequest: PagesFunction<Env> = async (context) => {
           "UPDATE profiles SET password_hash = ?, encryption_salt = ?, phone_number = ?, display_name = ?, updated_at = ? WHERE id = ? AND email_verified = 0"
         )
           .bind(
-            await hashPassword(password, existingUser.email),
+            await hashPassword(password, account.email),
             encryption_salt || null,
             phone_number || null,
             display_name || null,
             new Date().toISOString(),
-            existingUser.id
+            account.id
           )
           .run();
         // Verified between the read and this write: the profile now belongs to its owner.
-        if (!takeover.meta?.changes) return await noticeOwner(existingUser);
-        const outcome = await claimAndSend(env.DB, existingUser.id, () =>
-          sendVerification(resendKey, jwtSecret, existingUser.id, existingUser.email)
+        if (!takeover.meta?.changes) return await noticeOwner(account);
+        const outcome = await claimAndSend(env.DB, account.id, () =>
+          sendVerification(resendKey, jwtSecret, account.id, account.email)
         );
         return checkYourEmail(outcome !== "failed");
-      }
+      };
+
+      if (existingUser) return await answerExisting(existingUser);
 
       const userId = crypto.randomUUID();
       const passHash = await hashPassword(password, email); // salt with email
@@ -316,25 +330,33 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
       // Unverified until the emailed link is confirmed: no session is issued here, so nobody can
       // use an account made with someone else's address.
-      await env.DB.prepare(
-        `INSERT INTO profiles (id, email, password_hash, display_name, phone_number, encryption_salt, role, forum_role, blog_role, created_at, updated_at, email_verified, verification_sent_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
-      )
-        .bind(
-          userId,
-          email,
-          passHash,
-          display_name || null,
-          phone_number || null,
-          encryption_salt || null,
-          role,
-          forum_role,
-          blog_role,
-          now,
-          now,
-          now
+      try {
+        await env.DB.prepare(
+          `INSERT INTO profiles (id, email, password_hash, display_name, phone_number, encryption_salt, role, forum_role, blog_role, created_at, updated_at, email_verified, verification_sent_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?)`
         )
-        .run();
+          .bind(
+            userId,
+            email,
+            passHash,
+            display_name || null,
+            phone_number || null,
+            encryption_salt || null,
+            role,
+            forum_role,
+            blog_role,
+            now,
+            now,
+            now
+          )
+          .run();
+      } catch (error: unknown) {
+        // Another signup stored this address after the lookup above (migration 0010's index).
+        if (!isUniqueViolation(error)) throw error;
+        const winner = await findExisting();
+        if (!winner) throw error;
+        return await answerExisting(winner);
+      }
 
       // The insert stamped the send; a failed send gives it back as claimAndSend does, so a retry
       // answers like a retry on any other address.
@@ -359,6 +381,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
           headers: { "Content-Type": "application/json" }
         });
       }
+
+      // Counted before the lookup, so a limited answer is the same whether the email has an account or not.
+      const loginRate = await hitAuthRate(
+        env.DB,
+        [
+          { scope: "login:email", value: normalizeEmail(typed), limit: AUTH_LIMITS.loginEmail },
+          { scope: "login:ip", value: clientIp(request), limit: AUTH_LIMITS.loginIp }
+        ],
+        Date.now()
+      );
+      if (loginRate.limited) return rateLimited(loginRate.retryAfter);
 
       if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");

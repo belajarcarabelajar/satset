@@ -80,6 +80,18 @@ describe('AuthConfirm email verification landing', () => {
     expect(screen.queryByText('Email terverifikasi')).not.toBeInTheDocument();
   });
 
+  it('stays on the form with the rate limit text when verification is rate limited', async () => {
+    mockVerify.mockResolvedValue({ error: { message: 'Too many attempts', code: 'rate_limited', retryAfter: 600 } });
+    renderAt('/auth/confirm?token=ev1.abc.def');
+
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'rahasia-123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Verifikasi email' }));
+
+    expect(await screen.findByText('Terlalu banyak percobaan. Coba lagi dalam 10 menit.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+    expect(screen.queryByText(/tidak valid atau sudah kedaluwarsa/)).not.toBeInTheDocument();
+  });
+
   it('shows the failure without a token', () => {
     renderAt('/auth/confirm');
     expect(screen.getByText(/tidak valid atau sudah kedaluwarsa/)).toBeInTheDocument();
@@ -155,5 +167,15 @@ describe('AuthConfirm email change link', () => {
     expect(await screen.findByText('Password salah. Coba lagi.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Konfirmasi email' })).toBeInTheDocument();
     expect(screen.queryByText('Email berhasil diganti')).not.toBeInTheDocument();
+  });
+
+  it('stays on the form with the rate limit text when the email change is rate limited', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: { message: 'Too many attempts', code: 'rate_limited', retryAfter: 600 } });
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    submitEmailChange('rahasia-123');
+
+    expect(await screen.findByText('Terlalu banyak percobaan. Coba lagi dalam 10 menit.')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toBeInTheDocument();
+    expect(screen.queryByText(/tidak valid atau sudah kedaluwarsa/)).not.toBeInTheDocument();
   });
 });

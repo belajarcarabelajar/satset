@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator';
 import { useE2ee } from '@/hooks/useE2ee';
+import { rateLimitMessage } from '@/lib/rateLimitMessage';
 import { emailChangeSchema, passwordChangeSchema } from '@/lib/validation';
 import { AccordionSection, Field } from './SectionParts';
 
@@ -50,7 +51,7 @@ const EMAIL_ERRORS = new Map([
 
 async function changeEmail(newEmail: string, currentPassword: string): Promise<string | null> {
   const { error } = await api.auth.updateUser({ email: newEmail, currentPassword });
-  if (error) return EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
+  if (error) return rateLimitMessage(error) ?? EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
   return null;
 }
 
@@ -105,7 +106,7 @@ async function changePassword(currentPassword: string, newPassword: string): Pro
   const { error } = await api.auth.updateUser({ password: newPassword, currentPassword });
   if (!error) return null;
   if (error.code === 'wrong_password') return 'Current password is incorrect';
-  return `Failed to update password: ${error.message}`;
+  return rateLimitMessage(error) ?? `Failed to update password: ${error.message}`;
 }
 
 async function sendReset(email: string | undefined) {

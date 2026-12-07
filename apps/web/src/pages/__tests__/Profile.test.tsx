@@ -359,6 +359,24 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     fireEvent.click(screen.getByRole('button', { name: /change password/i }));
   };
 
+  it('shows the Indonesian rate-limit message when the email change answers rate_limited', async () => {
+    mockUpdateUser.mockResolvedValue({
+      data: null,
+      error: { message: 'Too many attempts. Try again later.', code: 'rate_limited' },
+    });
+    const { container } = renderProfile();
+
+    fillEmailForm(container);
+
+    await waitFor(
+      () => {
+        expect(mockToastError).toHaveBeenCalledWith('Terlalu banyak percobaan. Coba lagi beberapa menit lagi.');
+      },
+      { timeout: 10000 }
+    );
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+  }, 15000);
+
   it('should change password successfully', async () => {
     mockUpdateUser.mockResolvedValue({ data: { session: {} }, error: null });
     const { container } = renderProfile();
@@ -387,6 +405,24 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     await waitFor(
       () => {
         expect(mockToastError).toHaveBeenCalledWith('Current password is incorrect');
+      },
+      { timeout: 10000 }
+    );
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('shows the Indonesian rate-limit message when the password change answers rate_limited', async () => {
+    mockUpdateUser.mockResolvedValue({
+      data: null,
+      error: { message: 'Too many attempts. Try again later.', code: 'rate_limited' },
+    });
+    const { container } = renderProfile();
+
+    fillPasswordForm(container);
+
+    await waitFor(
+      () => {
+        expect(mockToastError).toHaveBeenCalledWith('Terlalu banyak percobaan. Coba lagi beberapa menit lagi.');
       },
       { timeout: 10000 }
     );

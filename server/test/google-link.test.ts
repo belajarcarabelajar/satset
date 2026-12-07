@@ -4,7 +4,7 @@ import { onRequest } from "../../functions/api/auth/[[path]]";
 import { resolveGoogleUser } from "../auth/googleLink";
 import { verifyToken } from "../auth/jwt";
 import type { DbPort } from "../db/port";
-import { d1FromSqlite, prodWithPendingSqlite as freshSqlite } from "./d1Sqlite";
+import { d1FromSqlite, migratedSqlite, prodWithPendingSqlite as freshSqlite } from "./d1Sqlite";
 
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const USERINFO_URL = "https://www.googleapis.com/oauth2/v3/userinfo";
@@ -125,8 +125,7 @@ const PW_ID = "password-owner-id";
 const PW_EMAIL = "owner@x.com";
 
 // A profile made through the email signup, stored with different letter case.
-function seededWithPassword(): { sqlite: Database; db: DbPort } {
-  const sqlite = freshSqlite();
+function seededWithPassword(sqlite: Database = freshSqlite()): { sqlite: Database; db: DbPort } {
   sqlite
     .query(
       "INSERT INTO profiles (id, email, password_hash, encryption_salt, forum_role, role) VALUES (?, ?, 'hash', 'salt', 'member', 'user')",
@@ -159,8 +158,9 @@ describe("resolveGoogleUser email matching", () => {
 
   // Guard for the ordering the link query relies on: when a Google-made profile and a
   // password profile differ only in letter case, Google keeps landing on its own profile.
+  // Such twins predate migration 0010, which refuses them, so the DB stops before it.
   it("prefers the passwordless profile when a password profile differs only in letter case", async () => {
-    const { sqlite, db } = seededWithPassword();
+    const { sqlite, db } = seededWithPassword(migratedSqlite("0010"));
     sqlite
       .query("INSERT INTO profiles (id, email, forum_role, role) VALUES (?, ?, 'member', 'user')")
       .run("google-twin-id", PW_EMAIL);
