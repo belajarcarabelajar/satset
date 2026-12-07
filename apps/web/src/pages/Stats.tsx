@@ -159,22 +159,6 @@ const Stats = () => {
     fetchFreqStats();
   }, [fetchDbStats, fetchFreqStats]);
 
-  // ── Realtime subscription on user_stats ──────────────────────────────────
-  useEffect(() => {
-    if (!user?.id) return;
-
-    const channel = api
-      .channel("stats_page_realtime")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "user_stats", filter: `user_id=eq.${user.id}` },
-        () => { fetchDbStats(); }
-      )
-      .subscribe();
-
-    return () => { api.removeChannel(channel); };
-  }, [user?.id, fetchDbStats]);
-
   // ── Export ────────────────────────────────────────────────────────────────
   const exportStats = () => {
     if (!dbStats || !freqStats) return;

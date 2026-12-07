@@ -43,7 +43,6 @@ const mockLimit = vi.fn();
 const mockOrder = vi.fn();
 const mockEq = vi.fn();
 const mockSelect = vi.fn();
-const mockRemoveChannel = vi.fn();
 
 const mockFrom = vi.fn((table: string) => {
   const chain = {
@@ -69,27 +68,13 @@ const mockFrom = vi.fn((table: string) => {
   return chain;
 });
 
-const mockChannel = vi.fn((_name: string) => {
-  const chan = {
-    on: vi.fn((_event: string, _filter: unknown, _callback: () => void) => {
-      return chan;
-    }),
-    subscribe: vi.fn(() => {
-      return chan;
-    }),
-  };
-  return chan;
-});
-
 vi.mock('@/api/client', () => ({
   api: {
     from: (table: string) => mockFrom(table),
-    channel: (name: string) => mockChannel(name),
-    removeChannel: (chan: unknown) => mockRemoveChannel(chan),
   },
 }));
 
-describe('Stats Page - Comprehensive Functional, Analytics, Realtime & SEO Helmet Tests', () => {
+describe('Stats Page - Comprehensive Functional, Analytics & SEO Helmet Tests', () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
@@ -203,23 +188,6 @@ describe('Stats Page - Comprehensive Functional, Analytics, Realtime & SEO Helme
     expect(homeBtn).toBeInTheDocument();
     fireEvent.click(homeBtn);
     expect(mockNavigate).toHaveBeenLastCalledWith('/app');
-  });
-
-  it('should register a realtime subscription channel on user_stats table and dispose it cleanly on unmount', async () => {
-    const { unmount } = renderStats();
-
-    await waitFor(() => {
-      expect(screen.getByText('42')).toBeInTheDocument();
-    });
-
-    // Check channel subscription trigger
-    expect(mockChannel).toHaveBeenCalledWith('stats_page_realtime');
-
-    // Unmount page
-    unmount();
-
-    // Verify realtime channel deletion cleanup
-    expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
   it('should support dynamic text exporting of note-taking metrics and initiate document download', async () => {

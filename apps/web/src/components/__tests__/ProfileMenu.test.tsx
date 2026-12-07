@@ -44,8 +44,6 @@ vi.mock('sonner', () => ({
 vi.mock('@/api/client', () => ({
   api: {
     from: vi.fn(),
-    channel: vi.fn(),
-    removeChannel: vi.fn(),
   },
 }));
 
@@ -81,8 +79,6 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
   let mockEq: Mock;
   let mockSingle: Mock;
   let mockSelect: Mock;
-  let mockOn: Mock;
-  let mockSubscribe: Mock;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -107,15 +103,6 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
     vi.mocked(api.from).mockImplementation(() => ({
       select: mockSelect,
     } as unknown as ReturnType<typeof api.from>));
-
-    mockSubscribe = vi.fn().mockReturnValue({ id: 'mock-channel-id' });
-    mockOn = vi.fn().mockImplementation(() => ({
-      subscribe: mockSubscribe,
-    }));
-
-    vi.mocked(api.channel).mockImplementation(() => ({
-      on: mockOn,
-    } as unknown as ReturnType<typeof api.channel>));
   });
 
   const renderProfileMenu = (onLogout?: () => void) => {
@@ -170,40 +157,6 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
     await screen.findAllByAltText('Test User');
     const images = screen.getAllByAltText('Test User');
     expect(images[0]).toHaveAttribute('src', 'https://example.com/google-avatar.png');
-  });
-
-  it('subscribes to postgres changes and updates avatar on PostgreSQL channel payload', async () => {
-    let channelCallback: (payload: { new: { avatar_url?: string } }) => void = () => {};
-    mockOn.mockImplementation((_event: string, _filter: unknown, callback: (payload: { new: { avatar_url?: string } }) => void) => {
-      channelCallback = callback;
-      return { subscribe: mockSubscribe };
-    });
-
-    renderProfileMenu();
-
-    // Wait for initial fetchAvatar async microtask to complete and settle state
-    await vi.waitFor(() => {
-      // By default initial resolves to initials 'T', so no image is rendered yet
-      expect(screen.getAllByText('T')[0]).toBeInTheDocument();
-    });
-
-    // Trigger Postgres update callback
-    await React.act(async () => {
-      channelCallback({
-        new: { avatar_url: 'https://example.com/postgres-avatar.png' },
-      });
-    });
-
-    // Wait for the postgres update image to render
-    await screen.findAllByAltText('Test User');
-    const images = screen.getAllByAltText('Test User');
-    expect(images[0]).toHaveAttribute('src', 'https://example.com/postgres-avatar.png');
-  });
-
-  it('unsubscribes and removes channel on unmount', () => {
-    const { unmount } = renderProfileMenu();
-    unmount();
-    expect(api.removeChannel).toHaveBeenCalledTimes(1);
   });
 
   it('shows team dashboard dropdown menu item conditionally when isTeam is true', () => {

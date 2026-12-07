@@ -40,19 +40,6 @@ vi.mock('@/services/ForumService', () => ({
   },
 }));
 
-// ─── API client ───────────────────────────────────────────────────────────────
-const mockRemoveChannel = vi.fn();
-const mockSubscribe = vi.fn();
-const mockOn = vi.fn();
-const mockChannel = vi.fn();
-
-vi.mock('@/api/client', () => ({
-  api: {
-    channel: (...args: unknown[]) => mockChannel(...args),
-    removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
-  },
-}));
-
 // ─── Child Components ─────────────────────────────────────────────────────────
 vi.mock('@/components/forum/ThreadCard', () => ({
   default: ({ thread }: { thread: { id: string; title: string } }) => (
@@ -124,11 +111,6 @@ const THREADS = [
 ];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function setupChannelMock() {
-  mockOn.mockReturnValue({ subscribe: mockSubscribe });
-  mockSubscribe.mockReturnValue({});
-  mockChannel.mockReturnValue({ on: mockOn });
-}
 
 function renderForumHome() {
   return render(
@@ -154,7 +136,6 @@ describe('ForumHome Page — TDD Test Suite', () => {
     mockGetCategories.mockResolvedValue(CATEGORIES);
     mockGetLatestThreads.mockResolvedValue(THREADS);
 
-    setupChannelMock();
   });
 
   it('should render the loading skeleton while data is being fetched', async () => {
@@ -302,17 +283,6 @@ describe('ForumHome Page — TDD Test Suite', () => {
     await waitFor(() => screen.getByRole('button', { name: /Buat Thread Baru/i }));
     fireEvent.click(screen.getByRole('button', { name: /Buat Thread Baru/i }));
     expect(mockNavigate).toHaveBeenCalledWith('/app/community/forum/new');
-  });
-
-  it('should subscribe to realtime channel on mount and remove it on unmount', async () => {
-    const { unmount } = renderForumHome();
-
-    await waitFor(() => {
-      expect(mockChannel).toHaveBeenCalledWith('forum-threads-home');
-    });
-
-    unmount();
-    expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
   it('should inject Helmet title and meta description', async () => {

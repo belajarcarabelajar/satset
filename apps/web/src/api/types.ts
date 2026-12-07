@@ -1,4 +1,4 @@
-// Auth and realtime shapes the app reads. The API client returns untyped JSON, so these
+// Auth shapes the app reads. The API client returns untyped JSON, so these
 // list only the members the code uses.
 
 export interface UserMetadata {
@@ -18,15 +18,6 @@ export interface User {
 
 export interface Session {
   user: User;
-}
-
-export interface RealtimeChannel {
-  unsubscribe(): Promise<unknown>;
-}
-
-export interface RealtimePostgresChangesPayload<T> {
-  new: Partial<T> & { id?: string };
-  old: Partial<T> & { id?: string };
 }
 
 /** A row written to onboarding_surveys; the server fills id and created_at. */

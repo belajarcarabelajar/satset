@@ -46,10 +46,6 @@ vi.mock('@/api/forumApi', () => ({
 }));
 
 // ─── API client ───────────────────────────────────────────────────────────────
-const mockRemoveChannel = vi.fn();
-const mockSubscribe = vi.fn().mockReturnValue({});
-const mockOn = vi.fn();
-const mockChannel = vi.fn();
 
 // Fluent builder for api.from()
 const buildFrom = (resolvedValue: unknown) => ({
@@ -64,8 +60,6 @@ const mockFromFn = vi.fn();
 
 vi.mock('@/api/client', () => ({
   api: {
-    channel: (...args: unknown[]) => mockChannel(...args),
-    removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
     from: (...args: unknown[]) => mockFromFn(...args),
   },
 }));
@@ -164,14 +158,6 @@ describe('ForumThread', () => {
 
     // Default: regular member
     mockUseAuth.mockReturnValue({ user: USER_MEMBER });
-
-    // Channel mock: returns fluent chain
-    mockOn.mockReturnThis();
-    mockSubscribe.mockReturnValue({});
-    mockChannel.mockReturnValue({
-      on: mockOn,
-      subscribe: mockSubscribe,
-    });
 
     // Default api.from chains
     mockFromFn.mockImplementation((table: string) => {
@@ -595,19 +581,6 @@ describe('ForumThread', () => {
         expect(screen.queryByText('Hapus Thread?')).not.toBeInTheDocument();
       });
     });
-  });
-
-  // ── Realtime subscription lifecycle ──────────────────────────────────────
-  it('subscribes to realtime channel on mount and removes on unmount', async () => {
-    const { unmount } = renderPage();
-
-    await waitFor(() => {
-      expect(mockChannel).toHaveBeenCalledWith('thread-thread-1');
-    });
-    expect(mockSubscribe).toHaveBeenCalled();
-
-    unmount();
-    expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
   // ── SEO ──────────────────────────────────────────────────────────────────

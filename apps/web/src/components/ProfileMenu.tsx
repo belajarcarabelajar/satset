@@ -66,10 +66,6 @@ interface ProfileMenuProps {
  * 3. `picture` field from Google OAuth
  * 4. Initials fallback (first character of display name)
  *
- * The component subscribes to an `api.channel` (`profile-avatar-toolbar`) for
- * avatar changes made in other tabs. On the D1 client that channel is a no-op
- * stub, so no live updates arrive today.
- *
  * @param props - See {@link ProfileMenuProps}.
  */
 const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
@@ -79,7 +75,7 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
-  // Fetch avatar and subscribe to real-time updates
+  // Fetch avatar
   useEffect(() => {
     if (!user) return;
 
@@ -119,28 +115,6 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
     };
 
     fetchAvatar();
-
-    // Real-time subscription: reflects avatar changes made in other tabs or
-    // devices instantly. The channel is cleaned up on unmount via removeChannel.
-    const channel = api
-      .channel('profile-avatar-toolbar')
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'profiles',
-          filter: `id=eq.${user.id}`,
-        },
-        (payload) => {
-          resolveAvatar(payload.new?.avatar_url);
-        }
-      )
-      .subscribe();
-
-    return () => {
-      api.removeChannel(channel);
-    };
   }, [user]);
 
   const handleProfileClick = () => navigate('/app/profile');

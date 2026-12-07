@@ -992,8 +992,8 @@ const Community = () => {
     }
   }, [leaderboardCategory, user?.id, toast]);
 
-  // Fetch achievements — accepts skipRpc to allow realtime refresh without re-running RPC
-  const fetchAchievements = useCallback(async (skipRpc = false) => {
+  // Fetch achievements
+  const fetchAchievements = useCallback(async () => {
     if (!user?.id) return;
 
     // Prevent concurrent fetches (race condition guard)
@@ -1002,21 +1002,19 @@ const Community = () => {
 
     try {
       // Auto-unlock achievements (cached with 5-min cooldown)
-      if (!skipRpc) {
-        const lastCheck = localStorage.getItem(`lastAchievementCheck_${user.id}`);
-        const now = Date.now();
-        const COOLDOWN = 5 * 60 * 1000;
+      const lastCheck = localStorage.getItem(`lastAchievementCheck_${user.id}`);
+      const now = Date.now();
+      const COOLDOWN = 5 * 60 * 1000;
 
-        if (!lastCheck || (now - parseInt(lastCheck)) > COOLDOWN) {
-          // Set cooldown BEFORE RPC to prevent race condition from realtime re-trigger
-          localStorage.setItem(`lastAchievementCheck_${user.id}`, now.toString());
-          try {
-            await communityApi.checkMyAchievements();
-          } catch (rpcErr) {
-            // Rollback cooldown if RPC fails so it retries next time
-            localStorage.removeItem(`lastAchievementCheck_${user.id}`);
-            console.log("[ERROR]", "[Achievements] RPC error:", rpcErr);
-          }
+      if (!lastCheck || (now - parseInt(lastCheck)) > COOLDOWN) {
+        // Set cooldown BEFORE RPC so a fetch that starts meanwhile skips it
+        localStorage.setItem(`lastAchievementCheck_${user.id}`, now.toString());
+        try {
+          await communityApi.checkMyAchievements();
+        } catch (rpcErr) {
+          // Rollback cooldown if RPC fails so it retries next time
+          localStorage.removeItem(`lastAchievementCheck_${user.id}`);
+          console.log("[ERROR]", "[Achievements] RPC error:", rpcErr);
         }
       }
 
@@ -1260,47 +1258,6 @@ const Community = () => {
   useEffect(() => {
     fetchHeatmap();
   }, [fetchHeatmap]);
-
-  // Realtime subscription for updates
-  useEffect(() => {
-    const channel = api
-      .channel("community_updates")
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "user_stats" },
-        () => {
-          fetchLeaderboard();
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "user_achievements" },
-        () => {
-          // Skip RPC on realtime — just refresh display data
-          fetchAchievements(true);
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "weekly_challenges" },
-        () => {
-          fetchChallenges();
-        }
-      )
-      .on(
-        "postgres_changes",
-        { event: "*", schema: "public", table: "notes" },
-        () => {
-          fetchHeatmap();
-          fetchChallenges();
-        }
-      )
-      .subscribe();
-
-    return () => {
-      api.removeChannel(channel);
-    };
-  }, [fetchLeaderboard, fetchAchievements, fetchChallenges, fetchHeatmap]);
 
   return (
     <>

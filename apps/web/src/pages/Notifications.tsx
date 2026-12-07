@@ -25,7 +25,7 @@ const NOTIFICATIONS_PER_PAGE = 20;
  *
  * Fetches and displays the current user's in-app notifications with
  * pagination (20 per page). Supports marking individual notifications or all
- * notifications as read. Subscribes to an `api.channel` for live updates (a no-op stub on D1).
+ * notifications as read.
  *
  * @route /app/notifications
  * @returns The Notifications page UI.

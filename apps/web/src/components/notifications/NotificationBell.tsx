@@ -67,7 +67,7 @@ const NotificationBell = () => {
     prevUnreadCount.current = totalUnread;
   }, [totalUnread]);
 
-  // Agent items have no realtime channel, so opening the bell re-reads the inbox.
+  // Nothing pushes new agent items, so opening the bell re-reads the inbox.
   const handleOpenChange = (next: boolean) => {
     setOpen(next);
     if (next) void agentInbox.refetch();

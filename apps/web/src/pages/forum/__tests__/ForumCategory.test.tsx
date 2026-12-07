@@ -45,15 +45,9 @@ vi.mock('@/services/ForumService', () => ({
 }));
 
 // ─── API client ───────────────────────────────────────────────────────────────
-const mockRemoveChannel = vi.fn();
-const mockSubscribe = vi.fn().mockReturnValue({});
-const mockOn = vi.fn();
-const mockChannel = vi.fn();
 
 vi.mock('@/api/client', () => ({
   api: {
-    channel: (...args: unknown[]) => mockChannel(...args),
-    removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
     from: () => ({
       select: vi.fn().mockReturnValue({
         eq: vi.fn().mockReturnValue({
@@ -135,11 +129,6 @@ const THREADS = [
   },
 ];
 
-function setupChannelMock() {
-  mockOn.mockReturnValue({ subscribe: mockSubscribe });
-  mockChannel.mockReturnValue({ on: mockOn });
-}
-
 function renderForumCategory() {
   return render(
     <HelmetProvider>
@@ -163,7 +152,6 @@ describe('ForumCategory Page — TDD Test Suite', () => {
     mockGetThreadsByCategory.mockResolvedValue(THREADS);
     mockGetThreadById.mockResolvedValue(THREADS[0]);
 
-    setupChannelMock();
   });
 
   it('should render the initial loading skeleton before category data arrives', () => {
@@ -326,17 +314,6 @@ describe('ForumCategory Page — TDD Test Suite', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Muat Lebih Banyak/i })).toBeInTheDocument();
     });
-  });
-
-  it('should subscribe to realtime channel for this category and clean up on unmount', async () => {
-    const { unmount } = renderForumCategory();
-
-    await waitFor(() => {
-      expect(mockChannel).toHaveBeenCalledWith(`forum-threads-category-cat-2`);
-    });
-
-    unmount();
-    expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
   it('should inject Helmet title with category name', async () => {

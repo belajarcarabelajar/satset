@@ -1,16 +1,13 @@
-import { useState, useCallback } from "react";
+import { useState } from "react";
 import type { Note } from "@/lib/notes";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useEncryption } from "@/hooks/useEncryption";
 import type { EncryptionConfig } from "@/types/encryption";
-import { isKeyValid } from "@/lib/encryption";
 
 import { useActiveNote, getInitialActiveNoteId } from "./useActiveNote";
-import { useNotesFetcher, mapRawNoteToNote } from "./useNotesFetcher";
+import { useNotesFetcher } from "./useNotesFetcher";
 import { useNotesMutator } from "./useNotesMutator";
-import { useRealtimeNotes } from "./useRealtimeNotes";
-import type { RealtimeNotePayload } from "./useRealtimeNotes";
 
 export const useCloudNotes = () => {
   const { user, session } = useAuth();
@@ -68,47 +65,6 @@ export const useCloudNotes = () => {
     markJustDeleted,
     activeNoteId: activeNoteIdRaw,
     setActiveNoteId,
-  });
-
-  // ── Realtime handlers ──────────────────────────────────────────────────
-  // Only applied when the event comes from another session. Local mutations
-  // already update state optimistically via useNotesMutator.
-
-  const handleRealtimeInsert = useCallback(async (raw: RealtimeNotePayload) => {
-    if (!isKeyValid(encryptionKey) && !dek) return; // key not ready yet; next refresh will include the note
-    const mapped = await mapRawNoteToNote(raw, encryptionKey, keyring, dek);
-    if (!mapped) return;
-    setNotes((prev) => {
-      // Ignore if this note is already in state (from optimistic insert)
-      if (prev.some((n) => n.id === mapped.id)) return prev;
-      return [mapped, ...prev];
-    });
-    setTotalNotesCount((prev) => prev + 1);
-  }, [encryptionKey, keyring, dek]);
-
-  const handleRealtimeUpdate = useCallback(async (raw: RealtimeNotePayload) => {
-    if (!isKeyValid(encryptionKey) && !dek) return;
-    const mapped = await mapRawNoteToNote(raw, encryptionKey, keyring, dek);
-    if (!mapped) return;
-    setNotes((prev) =>
-      prev.map((n) => (n.id === mapped.id ? mapped : n))
-    );
-  }, [encryptionKey, keyring, dek]);
-
-  const handleRealtimeDelete = useCallback((deletedId: string) => {
-    setNotes((prev) => {
-      const exists = prev.some((n) => n.id === deletedId);
-      if (!exists) return prev; // already removed by optimistic delete
-      return prev.filter((n) => n.id !== deletedId);
-    });
-    setTotalNotesCount((prev) => Math.max(0, prev - 1));
-  }, []);
-
-  useRealtimeNotes({
-    userId: user?.id,
-    onInsert: handleRealtimeInsert,
-    onUpdate: handleRealtimeUpdate,
-    onDelete: handleRealtimeDelete,
   });
 
   return {

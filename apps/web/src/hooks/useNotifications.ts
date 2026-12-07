@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { createUserRealtimeChannel } from '@/utils/realtimeUtils';
 import { useAuth } from './useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { api } from '@/api/client';
@@ -278,42 +277,6 @@ export function useNotifications(): UseNotificationsReturn {
   useEffect(() => {
     void fetchNotifications();
   }, [fetchNotifications]);
-
-  // Realtime subscription for new notifications
-  useEffect(() => {
-    if (!user) return;
-
-    const channel = createUserRealtimeChannel({
-      userId: user.id,
-      channelName: 'notifications',
-      table: 'notifications',
-      events: {
-        onInsert: (row) => {
-          const newNotification = row as Notification;
-          setNotifications(prev => [newNotification, ...prev].slice(0, 20));
-          if (!newNotification.is_read) {
-            setUnreadCount(prev => prev + 1);
-          }
-        },
-        onUpdate: (row) => {
-          const updatedNotification = row as Notification;
-          setNotifications(prev =>
-            prev.map(notif =>
-              notif.id === updatedNotification.id ? updatedNotification : notif
-            )
-          );
-          // Note: unread count adjustment requires old row state.
-          // Kept inline here since the delta logic is notifications-specific.
-        },
-        onDelete: (oldRow) => {
-          const deletedId = oldRow.id;
-          setNotifications(prev => prev.filter(notif => notif.id !== deletedId));
-        },
-      },
-    });
-
-    return () => { void channel.unsubscribe(); };
-  }, [user]);
 
   // Auto-refetch on tab focus (visibility change)
   useEffect(() => {
