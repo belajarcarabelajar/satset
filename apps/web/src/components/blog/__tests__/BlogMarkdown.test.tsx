@@ -39,8 +39,27 @@ describe('BlogMarkdown', () => {
     const { container } = render(
       <BlogMarkdown content="**bold** and *italic*" />
     );
-    expect(container.querySelector('strong')).toBeDefined();
-    expect(container.querySelector('em')).toBeDefined();
+    expect(container.querySelector('strong')?.textContent).toBe('bold');
+    expect(container.querySelector('em')?.textContent).toBe('italic');
+  });
+
+  it('keeps a YouTube embed', () => {
+    const { container } = render(
+      <BlogMarkdown content={'<iframe src="https://www.youtube.com/embed/abc123"></iframe>'} />
+    );
+    expect(container.querySelector('iframe')?.getAttribute('src')).toBe('https://www.youtube.com/embed/abc123');
+  });
+
+  it('removes an iframe from any other host', () => {
+    const { container } = render(
+      <BlogMarkdown content={'<iframe src="https://evil.example/embed"></iframe>'} />
+    );
+    expect(container.querySelector('iframe')).toBeNull();
+  });
+
+  it('drops a javascript: link target', () => {
+    const { container } = render(<BlogMarkdown content="[klik](javascript:alert(1))" />);
+    expect(container.innerHTML).not.toContain('javascript:');
   });
 
   it('renders a GFM table with header and data cells', () => {

@@ -101,7 +101,7 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Forum service layer** untuk operasi data yang terstruktur
 - Storage via **D1 BLOB rows** (`storage` table) untuk forum attachments
 
-#### 📝 **Blog**
+#### **Blog**
 
 - Setiap artikel adalah satu file Markdown di `apps/web/content/blog/`, dibaca saat build; format file dan cara menerbitkan ada di `apps/web/content/blog/README.md`
 - Isi artikel adalah hak cipta pemilik; lisensi AGPL-3.0 hanya untuk kode (`apps/web/content/blog/NOTICE.md`)
