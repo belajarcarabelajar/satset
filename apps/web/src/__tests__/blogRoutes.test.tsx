@@ -182,6 +182,22 @@ describe('old taxonomy URLs', () => {
   );
 });
 
+describe('old Obsidian plugin guide URLs', () => {
+  // The plugin is archived and its guide page deleted, so old links land on Integrations.
+  it.each(['/app/obsidian-sync', '/obsidian-sync'])(
+    'send a signed-in user who opens %s to /app/integrations',
+    async (path) => {
+      localStorage.setItem(
+        'satset-session',
+        JSON.stringify({ access_token: 'token-1', user: { id: 'user-1', email: 'iwan@example.com' } }),
+      );
+      open(path);
+      await waitFor(() => expect(window.location.pathname).toBe('/app/integrations'), SLOW);
+    },
+    60_000,
+  );
+});
+
 describe('/app/admin/blog routes', () => {
   it.each(['/app/admin/blog', '/app/admin/blog/new', '/app/admin/blog/edit/abc', '/app/admin/blog/trash'])(
     'are gone, so a signed-in user who opens %s sees the 404 page',
