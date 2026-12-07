@@ -5,7 +5,7 @@ import { normalizeEmail } from "./googleLink";
 import { errorName, invalidToken, jsonObject, jsonResponse } from "./http";
 import { revokeTokens } from "./jwt";
 import { createLinkToken, readLinkToken } from "./linkToken";
-import { claimAndSend } from "./mailClaim";
+import { claimSend, releaseClaim } from "./mailClaim";
 import { hashPassword, sameHash } from "./password";
 
 // Same rule and length cap as invite-user in functions/api/functions/[[path]].ts.
@@ -56,8 +56,15 @@ async function sendChangeLink(apiKey: string, secret: string, profile: PasswordP
 /**
  * The email half of update-user, after the current password was checked. A taken address gets the
  * same answer as a free one and no mail, so the route does not tell which addresses have an account.
+ * The mail goes out after the response (waitUntil), so the answer time does not tell them apart either.
  */
-export async function requestEmailChange(env: AccountEnv, profile: PasswordProfile, rawEmail: string, jwtSecret: string): Promise<Response> {
+export async function requestEmailChange(
+  env: AccountEnv,
+  profile: PasswordProfile,
+  rawEmail: string,
+  jwtSecret: string,
+  waitUntil?: (promise: Promise<unknown>) => void,
+): Promise<Response> {
   const newEmail = normalizeEmail(rawEmail);
   if (newEmail.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(newEmail)) {
     return jsonResponse(400, { error: "Invalid email address", code: "invalid_email" });
@@ -70,18 +77,22 @@ export async function requestEmailChange(env: AccountEnv, profile: PasswordProfi
   const resendKey = env.RESEND_API_KEY;
   if (!resendKey) return jsonResponse(503, { error: "Email is not available right now", code: "email_unavailable" });
 
-  let outcome: "sent" | "failed" | "cooldown";
-  if (await addressTaken(env.DB, newEmail, profile.id)) {
-    // Keeps the body and status identical to the free branch; a timing difference remains (known gap).
-    await hashPassword(newEmail, profile.email);
-    outcome = await claimAndSend(env.DB, profile.id, async () => true);
-  } else {
-    outcome = await claimAndSend(env.DB, profile.id, () => sendChangeLink(resendKey, jwtSecret, profile, newEmail));
-  }
-  if (outcome === "cooldown") {
-    return jsonResponse(429, { error: "Please wait a minute before asking again", code: "cooldown" });
-  }
-  return jsonResponse(200, { email_change_pending: true, email_sent: outcome === "sent" });
+  const send = (await addressTaken(env.DB, newEmail, profile.id))
+    ? async () => true
+    : () => sendChangeLink(resendKey, jwtSecret, profile, newEmail);
+  const stamp = await claimSend(env.DB, profile.id);
+  if (!stamp) return jsonResponse(429, { error: "Please wait a minute before asking again", code: "cooldown" });
+  // A failed send gives the claim back, so the user can retry at once.
+  const work = send()
+    .then(async (sent) => {
+      if (!sent) await releaseClaim(env.DB, profile.id, stamp);
+    })
+    .catch((error: unknown) => {
+    console.log("[api/auth] email change send failed:", errorName(error));
+  });
+  if (waitUntil) waitUntil(work);
+  else await work;
+  return jsonResponse(200, { email_change_pending: true });
 }
 
 /** POST /api/auth/confirm-email-change: `{ token, password }` from the ec1 link mailed to the new address. */

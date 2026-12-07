@@ -49,10 +49,8 @@ const EMAIL_ERRORS = new Map([
 ]);
 
 async function changeEmail(newEmail: string, currentPassword: string): Promise<string | null> {
-  const { data, error } = await api.auth.updateUser({ email: newEmail, currentPassword });
+  const { error } = await api.auth.updateUser({ email: newEmail, currentPassword });
   if (error) return EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
-  // The server still answers 200 when the confirmation mail could not be sent.
-  if (data?.email_sent === false) return 'We could not send the confirmation email. Please try again in a minute.';
   return null;
 }
 
@@ -69,7 +67,7 @@ function EmailForm({ user }: { user: User }) {
       toast.error(failure);
       return;
     }
-    toast.success('Email update initiated. Please check your new email for confirmation.');
+    toast.success('Check your new email. If nothing arrives in a few minutes, try again.');
     form.reset();
   };
   return (

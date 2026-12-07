@@ -573,7 +573,7 @@ export const api = {
 
     async updateUser(
       attributes: { password: string; currentPassword: string } | { email: string; currentPassword: string },
-    ): Promise<{ data: { session?: Json; email_change_pending?: boolean; email_sent?: boolean } | null; error: DbError | null }> {
+    ): Promise<{ data: { session?: Json; email_change_pending?: boolean } | null; error: DbError | null }> {
       const token = storedAccessToken();
       if (!token) return { data: null, error: { message: 'Not signed in' } };
       const body = 'password' in attributes
@@ -595,7 +595,7 @@ export const api = {
           authListeners.forEach(listener => listener('SIGNED_IN', result.session));
           return { data: { session: result.session }, error: null };
         }
-        return { data: { email_change_pending: result.email_change_pending === true, email_sent: result.email_sent === true }, error: null };
+        return { data: { email_change_pending: result.email_change_pending === true }, error: null };
       } catch (err: unknown) {
         return { data: null, error: { message: errorMessage(err) } };
       }

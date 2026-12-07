@@ -7,6 +7,15 @@ export const RESEND_COOLDOWN_MS = 60 * 1000;
 // notice to a verified owner, so signup cannot be used to flood their inbox. Callers never see
 // the cooldown: telling "cooldown" from "sent" would show which addresses have a profile.
 export async function claimAndSend(db: DbPort, userId: string, send: () => Promise<boolean>): Promise<"sent" | "failed" | "cooldown"> {
+  const stamp = await claimSend(db, userId);
+  if (!stamp) return "cooldown";
+  if (await send()) return "sent";
+  await releaseClaim(db, userId, stamp);
+  return "failed";
+}
+
+/** Takes the cooldown claim; returns its stamp (for releaseClaim), or null while the cooldown runs. */
+export async function claimSend(db: DbPort, userId: string): Promise<string | null> {
   const now = Date.now();
   const stamp = new Date(now).toISOString();
   const claimed = await db
@@ -15,10 +24,7 @@ export async function claimAndSend(db: DbPort, userId: string, send: () => Promi
     )
     .bind(stamp, userId, new Date(now - RESEND_COOLDOWN_MS).toISOString())
     .run();
-  if (!claimed.meta?.changes) return "cooldown";
-  if (await send()) return "sent";
-  await releaseClaim(db, userId, stamp);
-  return "failed";
+  return claimed.meta?.changes ? stamp : null;
 }
 
 export async function releaseClaim(db: DbPort, userId: string, stamp: string): Promise<void> {

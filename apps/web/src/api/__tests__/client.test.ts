@@ -362,10 +362,10 @@ describe('shim auth updateUser', () => {
   it('starts an email change and leaves the stored session as it was', async () => {
     const before = storeSession();
     responseFactory = () =>
-      new Response(JSON.stringify({ email_change_pending: true, email_sent: true }), { status: 200 });
+      new Response(JSON.stringify({ email_change_pending: true }), { status: 200 });
     const result = await api.auth.updateUser({ email: 'b@example.com', currentPassword: 'rahasia-123' });
     expect(result.error).toBeNull();
-    expect(result.data?.email_change_pending).toBe(true);
+    expect(result.data).toEqual({ email_change_pending: true });
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'b@example.com', currentPassword: 'rahasia-123' });
     expect(originalLocalStorage.getItem('satset-session')).toBe(before);
   });

@@ -29,6 +29,25 @@ interface SentMail {
   text: string;
 }
 
+// Holds every Resend call open until release(), so a test can see whether the response waited for it.
+function gatedResend(status = 200): { sent: SentMail[]; finished: () => number; release: () => void } {
+  const sent: SentMail[] = [];
+  let done = 0;
+  let open: () => void = () => {};
+  const gate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url !== RESEND_EMAILS_URL) throw new Error(`unexpected fetch ${url}`);
+    sent.push(JSON.parse(String(init?.body)) as SentMail);
+    await gate;
+    done += 1;
+    return status === 200 ? Response.json({ id: `mail-${sent.length}` }) : Response.json({ message: "no" }, { status });
+  }) as unknown as typeof fetch;
+  return { sent, finished: () => done, release: () => open() };
+}
+
 function stubResend(status = 200): SentMail[] {
   const sent: SentMail[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -67,11 +86,12 @@ async function post(
   body: unknown,
   token: string | null = null,
   extra?: Record<string, unknown>,
+  waitUntil?: (promise: Promise<unknown>) => void,
 ): Promise<Response> {
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   const request = new Request(`https://satset.test/api/auth/${route}`, { method: "POST", headers, body: JSON.stringify(body) });
-  return await onRequest({ request, env: env(sqlite, extra) } as unknown as Parameters<typeof onRequest>[0]);
+  return await onRequest({ request, env: env(sqlite, extra), waitUntil } as unknown as Parameters<typeof onRequest>[0]);
 }
 
 // Signed 10 s in the past, so a revoke at "now" must reject it.
@@ -102,8 +122,13 @@ function profile(sqlite: Database, id = USER_ID) {
 
 const login = (sqlite: Database, email: string, password: string) => post(sqlite, "login", { email, password });
 
-async function requestChange(sqlite: Database, email = NEW_EMAIL): Promise<Response> {
-  return await post(sqlite, "update-user", { email, currentPassword: PASSWORD }, await oldToken());
+async function requestChange(sqlite: Database, email = NEW_EMAIL, waitUntil?: (promise: Promise<unknown>) => void): Promise<Response> {
+  return await post(sqlite, "update-user", { email, currentPassword: PASSWORD }, await oldToken(), undefined, waitUntil);
+}
+
+// Resolves to null when the response is still pending after the given time.
+async function within(pending: Promise<Response>, ms: number): Promise<Response | null> {
+  return await Promise.race([pending, new Promise<null>((resolve) => setTimeout(() => resolve(null), ms))]);
 }
 
 describe("POST /api/auth/update-user", () => {
@@ -274,7 +299,8 @@ describe("update-user: email change request", () => {
     expect(freeRes.status).toBe(200);
     expect(takenRes.status).toBe(freeRes.status);
     const freeBody = await freeRes.text();
-    expect(JSON.parse(freeBody)).toEqual({ email_change_pending: true, email_sent: true });
+    // toEqual is exact on keys, so this also proves the old send-result field is gone.
+    expect(JSON.parse(freeBody)).toEqual({ email_change_pending: true });
     expect(await takenRes.text()).toBe(freeBody);
     expect(takenSent).toHaveLength(0);
     expect(freeSent).toHaveLength(1);
@@ -299,15 +325,57 @@ describe("update-user: email change request", () => {
     }
   });
 
-  it("reports email_sent false when Resend fails", async () => {
+  it("answers before the confirmation mail is sent and sends it in waitUntil", async () => {
     const sqlite = prodWithPendingSqlite();
     await seed(sqlite, USER_ID, EMAIL);
-    stubResend(500);
+    const resend = gatedResend();
+    const background: Promise<unknown>[] = [];
+    const pending = requestChange(sqlite, NEW_EMAIL, (promise) => background.push(promise));
 
-    const res = await requestChange(sqlite);
+    try {
+      const res = await within(pending, 3000);
 
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ email_change_pending: true, email_sent: false });
+      expect(res).not.toBeNull();
+      expect(res?.status).toBe(200);
+      expect(await res?.json()).toEqual({ email_change_pending: true });
+      expect(resend.finished()).toBe(0);
+      expect(background).toHaveLength(1);
+    } finally {
+      resend.release();
+      await pending;
+    }
+    await Promise.all(background);
+    expect(resend.finished()).toBe(1);
+    expect(resend.sent).toHaveLength(1);
+    expect(resend.sent[0].to).toEqual([NEW_EMAIL]);
+    expect(resend.sent[0].text).toContain("token=ec1.");
+  });
+
+  it("gives the cooldown back when the background send fails, so the next request is not 429", async () => {
+    const sqlite = prodWithPendingSqlite();
+    await seed(sqlite, USER_ID, EMAIL);
+    const resend = gatedResend(500);
+    const background: Promise<unknown>[] = [];
+    const collect = (promise: Promise<unknown>) => background.push(promise);
+    const pending = requestChange(sqlite, NEW_EMAIL, collect);
+
+    try {
+      const first = await within(pending, 3000);
+      expect(first?.status).toBe(200);
+      expect(await first?.json()).toEqual({ email_change_pending: true });
+      // The claim is held while the send is still in flight.
+      expect((await within(requestChange(sqlite, NEW_EMAIL, collect), 3000))?.status).toBe(429);
+    } finally {
+      resend.release();
+      await pending;
+    }
+    await Promise.all(background);
+
+    const retry = await requestChange(sqlite, NEW_EMAIL, collect);
+    await Promise.all(background);
+
+    expect(retry.status).toBe(200);
+    expect(await retry.json()).toEqual({ email_change_pending: true });
   });
 });
 

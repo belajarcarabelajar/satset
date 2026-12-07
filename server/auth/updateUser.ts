@@ -11,7 +11,12 @@ interface AccountProfile {
 }
 
 /** POST /api/auth/update-user: `{ password, currentPassword }` or `{ email, currentPassword }` for the Bearer's own profile. */
-export async function handleUpdateUser(request: Request, env: AccountEnv, jwtSecret: string): Promise<Response> {
+export async function handleUpdateUser(
+  request: Request,
+  env: AccountEnv,
+  jwtSecret: string,
+  waitUntil?: (promise: Promise<unknown>) => void,
+): Promise<Response> {
   const user = await getUser(request, env);
   const unauthorized = () => jsonResponse(401, { error: "Unauthorized" });
   if (!user) return unauthorized();
@@ -32,7 +37,7 @@ export async function handleUpdateUser(request: Request, env: AccountEnv, jwtSec
   if (!current || !sameHash(typedHash, storedHash)) return wrongPassword();
 
   if (wantsEmail) {
-    return await requestEmailChange(env, { id: profile.id, email: profile.email, password_hash: storedHash }, body.email as string, jwtSecret);
+    return await requestEmailChange(env, { id: profile.id, email: profile.email, password_hash: storedHash }, body.email as string, jwtSecret, waitUntil);
   }
 
   const password = body.password as string;

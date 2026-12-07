@@ -507,7 +507,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   if (path === "/api/auth/update-user" && request.method === "POST") {
     try {
-      return await handleUpdateUser(request, env, jwtSecret);
+      const waitUntil = typeof context.waitUntil === "function" ? context.waitUntil.bind(context) : undefined;
+      return await handleUpdateUser(request, env, jwtSecret, waitUntil);
     } catch (error: unknown) {
       return internalError("update-user", error);
     }
