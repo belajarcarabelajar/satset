@@ -164,24 +164,9 @@ export function useAuth() {
     return { error };
   }, []);
 
-  const resetPassword = useCallback(async (email: string) => {
+  const resetPassword = useCallback(async (email: string, captchaToken?: string) => {
     setIsLoading(true);
-    const { error } = await api.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/confirm`
-    });
-    setIsLoading(false);
-    return { error };
-  }, []);
-
-  const sendMagicLink = useCallback(async (email: string, captchaToken?: string) => {
-    setIsLoading(true);
-    const { error } = await api.auth.signInWithOtp({
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/app`,
-        captchaToken
-      }
-    });
+    const { error } = await api.auth.resetPasswordForEmail(email, { captchaToken });
     setIsLoading(false);
     return { error };
   }, []);
@@ -194,6 +179,5 @@ export function useAuth() {
     signUp,
     signOut,
     resetPassword,
-    sendMagicLink,
   };
 }
