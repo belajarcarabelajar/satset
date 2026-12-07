@@ -24,18 +24,4 @@ export const queryKeys = {
   community: {
     achievements: ['community', 'achievements'] as const,
   },
-
-  // ─── Blog ───
-  blog: {
-    posts: (page?: number) => ['blog', 'posts', page] as const,
-    search: (query: string, page?: number) => ['blog', 'search', query, page] as const,
-    post: (slug: string) => ['blog', 'post', slug] as const,
-    categories: ['blog', 'categories'] as const,
-    category: (slug: string) => ['blog', 'category', slug] as const,
-    tags: ['blog', 'tags'] as const,
-    tag: (slug: string) => ['blog', 'tag', slug] as const,
-    related: (postId: string) => ['blog', 'related', postId] as const,
-    admin: (status?: string, page?: number) => ['blog', 'admin', status, page] as const,
-    trash: (page?: number) => ['blog', 'trash', page] as const,
-  },
 } as const;

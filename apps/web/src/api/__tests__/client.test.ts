@@ -3,8 +3,8 @@
  *
  * Tests for the Cloudflare D1 shim at `../client.ts`.
  *
- * These tests cover the methods BlogService depends on (the public
- * blog page broke silently because the shim was missing them), and
+ * These tests cover the query builder methods callers chain (a page
+ * once broke silently because the shim was missing them), and
  * the request body the shim now sends to /api/db so the server-side
  * handler can parse it.
  *
@@ -117,7 +117,7 @@ describe('shim filter clauses', () => {
     ]);
   });
 
-  it('encodes the full BlogService.listPublished filter chain in order', async () => {
+  it('encodes a full filter, order and range chain in order', async () => {
     await flush(
       api
         .from('blog_posts')
@@ -202,7 +202,7 @@ describe('shim error handling', () => {
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     // The shim returns { data: null, error: {...} } rather than throwing
-    // (this is the contract BlogService uses for `if (error) throw error`).
+    // (callers rely on this contract for `if (error) throw error`).
     const result = (await flush(api.from('notes').select('*'))) as Record<string, unknown>;
     expect(result.error).toEqual({ message: 'Unauthorized' });
     expect(result.data).toBeNull();

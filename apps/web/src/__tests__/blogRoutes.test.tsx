@@ -181,3 +181,18 @@ describe('old taxonomy URLs', () => {
     60_000,
   );
 });
+
+describe('/app/admin/blog routes', () => {
+  it.each(['/app/admin/blog', '/app/admin/blog/new', '/app/admin/blog/edit/abc', '/app/admin/blog/trash'])(
+    'are gone, so a signed-in user who opens %s sees the 404 page',
+    async (path) => {
+      localStorage.setItem(
+        'satset-session',
+        JSON.stringify({ access_token: 'token-1', user: { id: 'user-1', email: 'iwan@example.com' } }),
+      );
+      open(path);
+      expect(await screen.findByRole('heading', { name: '404' }, SLOW)).toBeTruthy();
+    },
+    60_000,
+  );
+});
