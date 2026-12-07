@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Database } from "bun:sqlite";
 import { AUTH_LIMITS, AUTH_RATE_WINDOW_MS, hitAuthRate, rateLimited } from "../auth/rateLimit";
-import { d1FromSqlite, prodWithPendingSqlite } from "./d1Sqlite";
+import { d1FromSqlite, freshSqlite, prodWithPendingSqlite } from "./d1Sqlite";
 
 // 1_800_000_000_000 is a multiple of 15 minutes, so it is the start of a window.
 const WINDOW_START = 1_800_000_000_000;
@@ -97,5 +97,14 @@ describe("rateLimited", () => {
     expect(res.headers.get("Retry-After")).toBe("800");
     expect(res.headers.get("Content-Type")).toBe("application/json");
     expect(await res.json()).toEqual({ error: "Too many attempts. Try again later.", code: "rate_limited", retry_after: 800 });
+  });
+});
+
+describe("hitAuthRate without the auth_rate table", () => {
+  // Migrations are applied by hand; a deploy that runs before 0009 must not turn every login into a 500.
+  test("lets the request through", async () => {
+    const db = d1FromSqlite(freshSqlite());
+    const result = await hitAuthRate(db, [{ scope: "login:email", value: EMAIL, limit: AUTH_LIMITS.loginEmail }], IN_WINDOW);
+    expect(result).toEqual({ limited: false });
   });
 });

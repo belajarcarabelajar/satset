@@ -2,6 +2,7 @@ import { requestEmailChange, wrongPassword, type AccountEnv } from "./emailChang
 import { jsonObject, jsonResponse } from "./http";
 import { getUser, revokeTokens, signToken } from "./jwt";
 import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "./password";
+import { AUTH_LIMITS, hitAuthRate, rateLimited } from "./rateLimit";
 
 interface AccountProfile {
   id: string;
@@ -32,6 +33,8 @@ export async function handleUpdateUser(
 
   const storedHash = profile.password_hash ?? "";
   if (!storedHash) return jsonResponse(400, { error: "This account has no password", code: "no_password" });
+  const rate = await hitAuthRate(env.DB, [{ scope: "account:update", value: profile.id, limit: AUTH_LIMITS.account }], Date.now());
+  if (rate.limited) return rateLimited(rate.retryAfter);
   const current = typeof body.currentPassword === "string" ? body.currentPassword : "";
   const typedHash = await hashPassword(current, profile.email);
   if (!current || !sameHash(typedHash, storedHash)) return wrongPassword();

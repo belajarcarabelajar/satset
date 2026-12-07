@@ -22,7 +22,18 @@ async function bucketId(scope: string, value: string): Promise<string> {
   return out;
 }
 
+// Fails open: migrations are applied by hand, and a missing or failing auth_rate table must not
+// turn every login into a 500. Only the error name is logged.
 export async function hitAuthRate(db: DbPort, buckets: AuthRateBucket[], now: number): Promise<AuthRateResult> {
+  try {
+    return await countBuckets(db, buckets, now);
+  } catch (error) {
+    console.log("[api/auth] rate limit skipped:", error instanceof Error ? error.name : typeof error);
+    return { limited: false };
+  }
+}
+
+async function countBuckets(db: DbPort, buckets: AuthRateBucket[], now: number): Promise<AuthRateResult> {
   const windowStart = now - (now % AUTH_RATE_WINDOW_MS);
   let limited = false;
   let pruned = false;

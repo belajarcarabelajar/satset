@@ -7,6 +7,7 @@ import { revokeTokens } from "./jwt";
 import { createLinkToken, readLinkToken } from "./linkToken";
 import { claimSend, releaseClaim } from "./mailClaim";
 import { hashPassword, sameHash } from "./password";
+import { AUTH_LIMITS, hitAuthRate, rateLimited } from "./rateLimit";
 
 // Same rule and length cap as invite-user in functions/api/functions/[[path]].ts.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -119,6 +120,8 @@ export async function handleConfirmEmailChange(request: Request, env: AccountEnv
   const profile = bound.row;
   if (!claims || typeof claims.email !== "string" || !profile) return invalidToken();
 
+  const rate = await hitAuthRate(db, [{ scope: "account:confirm", value: profile.id, limit: AUTH_LIMITS.account }], Date.now());
+  if (rate.limited) return rateLimited(rate.retryAfter);
   const password = typeof body.password === "string" ? body.password : "";
   const typedHash = await hashPassword(password, profile.email);
   if (!password || !sameHash(typedHash, profile.password_hash)) return wrongPassword();

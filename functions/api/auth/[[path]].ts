@@ -9,6 +9,7 @@ import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "../../../server/aut
 import { handleUpdateUser } from "../../../server/auth/updateUser";
 import { handleConfirmEmailChange } from "../../../server/auth/emailChange";
 import { handleRequestPasswordReset, handleResetPassword } from "../../../server/auth/passwordReset";
+import { AUTH_LIMITS, hitAuthRate, rateLimited } from "../../../server/auth/rateLimit";
 
 // JSON.stringify leaves "</script>" intact, which would end the inline script early.
 function jsonForScript(value: unknown): string {
@@ -49,6 +50,9 @@ async function sendAccountExists(apiKey: string, email: string): Promise<boolean
     return false;
   }
 }
+
+// Empty without the Cloudflare header (local dev, tests), which makes hitAuthRate skip the IP bucket.
+const clientIp = (request: Request): string => request.headers.get("CF-Connecting-IP") ?? "";
 
 function parseCookies(cookieHeader: string | null): Record<string, string> {
   if (!cookieHeader) return {};
@@ -254,6 +258,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return badRequest(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       }
 
+      const signupRate = await hitAuthRate(
+        env.DB,
+        [{ scope: "signup:ip", value: clientIp(request), limit: AUTH_LIMITS.signupIp }],
+        Date.now()
+      );
+      if (signupRate.limited) return rateLimited(signupRate.retryAfter);
+
       if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
       }
@@ -359,6 +370,17 @@ export const onRequest: PagesFunction<Env> = async (context) => {
           headers: { "Content-Type": "application/json" }
         });
       }
+
+      // Counted before the lookup, so a limited answer is the same whether the email has an account or not.
+      const loginRate = await hitAuthRate(
+        env.DB,
+        [
+          { scope: "login:email", value: normalizeEmail(typed), limit: AUTH_LIMITS.loginEmail },
+          { scope: "login:ip", value: clientIp(request), limit: AUTH_LIMITS.loginIp }
+        ],
+        Date.now()
+      );
+      if (loginRate.limited) return rateLimited(loginRate.retryAfter);
 
       if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
