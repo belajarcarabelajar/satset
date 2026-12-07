@@ -77,6 +77,8 @@ async function linkExisting(db: DbPort, info: GoogleUserInfo, email: string, exi
     // Nobody proved they own this address when the password was set, so it may be an attacker
     // who signed up with the victim's email. Google proves ownership: the profile becomes a
     // plain Google profile, and the password and every field the signup supplied are dropped.
+    // `email` is this row's own address after normalising (the lookup matched lower(trim(email))),
+    // so the unique index on that expression cannot reject the UPDATE.
     await db
       .prepare(
         "UPDATE profiles SET password_hash = NULL, encryption_salt = NULL, phone_number = NULL, display_name = ?, avatar_url = ?, email = ?, email_verified = 1, verification_sent_at = NULL, updated_at = ? WHERE id = ?",
