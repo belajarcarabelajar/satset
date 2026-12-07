@@ -5,7 +5,7 @@ import { emailChangedNotice, emailChangeEmail, passwordResetEmail } from "../ema
 
 const SECRET = "test-secret";
 const SUB = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
-const BINDING = "user@example.com.hash-1";
+const BINDING = "hash-1 user@example.com";
 const NOW = Date.UTC(2026, 11, 7, 12, 0, 0);
 const HOUR = 60 * 60 * 1000;
 
@@ -60,7 +60,7 @@ describe("link token purpose", () => {
 describe("link token binding", () => {
   test("a changed binding is null", async () => {
     const token = await createLinkToken("password-reset", { sub: SUB }, BINDING, SECRET, NOW);
-    expect(await readLinkToken("password-reset", token, bindingIs("user@example.com.hash-2"), SECRET, NOW)).toBeNull();
+    expect(await readLinkToken("password-reset", token, bindingIs("hash-2 user@example.com"), SECRET, NOW)).toBeNull();
   });
 
   test("an unknown sub (binding lookup null) is null", async () => {
