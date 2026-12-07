@@ -1,5 +1,5 @@
 /**
- * @file Integrations management page for Telegram, Obsidian Sync, and API keys.
+ * @file Integrations management page for Telegram, API keys, and AI agents.
  *
  * @route /app/integrations
  * @access Protected — requires authentication and a Pro or Team subscription for full access.
@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, CheckCircle, Lock, Sparkles } from 'lucide-react';
 import { Helmet } from "react-helmet-async";
-import { ObsidianSyncCard } from '@/components/integrations/ObsidianSyncCard';
 import { TelegramIntegrationCard } from '@/components/integrations/TelegramIntegrationCard';
 import { ApiKeysManager } from '@/components/integrations/ApiKeysManager';
 import { AgentPairingCard } from '@/components/integrations/AgentPairingCard';
@@ -23,8 +22,8 @@ import { AgentPairingCard } from '@/components/integrations/AgentPairingCard';
 /**
  * Integrations page component.
  *
- * Provides configuration cards for Obsidian Sync, Telegram bot, and REST API
- * keys. Access to integration features is gated behind a Pro or Team
+ * Provides configuration cards for the Telegram bot, API keys, and AI agent
+ * pairing. Access to integration features is gated behind a Pro or Team
  * subscription; free users see an upgrade prompt.
  *
  * @route /app/integrations
@@ -81,14 +80,10 @@ const Integrations = () => {
                                 <div className="space-y-2">
                                     <h2 className="text-xl font-bold">Fitur Khusus Pro &amp; Team</h2>
                                     <p className="text-sm text-muted-foreground max-w-sm">
-                                        Integrasi eksternal (Obsidian Sync &amp; API Keys) hanya tersedia untuk pengguna dengan paket <strong>Pro</strong> atau <strong>Team</strong>.
+                                        Integrasi eksternal (Telegram &amp; API Keys) hanya tersedia untuk pengguna dengan paket <strong>Pro</strong> atau <strong>Team</strong>.
                                     </p>
                                 </div>
                                 <div className="w-full max-w-xs space-y-2 text-left text-sm">
-                                    <div className="flex items-center gap-2 text-muted-foreground">
-                                        <CheckCircle className="h-4 w-4 text-violet-500 shrink-0" />
-                                        <span>Sinkronisasi catatan ke Obsidian</span>
-                                    </div>
                                     <div className="flex items-center gap-2 text-muted-foreground">
                                         <CheckCircle className="h-4 w-4 text-violet-500 shrink-0" />
                                         <span>Generate &amp; kelola API Keys</span>
@@ -116,7 +111,7 @@ const Integrations = () => {
     const siteUrl = "https://satset.belajarcarabelajar.com";
     const pageUrl = `${siteUrl}/integrations`;
     const title = "Integrations - Satset Note-taking";
-    const description = "Manage external integrations for Satset Note-taking. Connect with Obsidian and other tools.";
+    const description = "Manage external integrations for Satset Note-taking. Connect Telegram, API keys and AI agents.";
     const imageUrl = "https://storage.googleapis.com/gpt-engineer-file-uploads/a0sdQp4s3gMMZYU4tiVFgibKXcv2/social-images/social-1763461850091-1f4dd.png";
 
     return (
@@ -164,7 +159,6 @@ const Integrations = () => {
                         </div>
 
                         <div className="space-y-6">
-                            <ObsidianSyncCard />
                             <TelegramIntegrationCard />
                             <ApiKeysManager />
                             <AgentPairingCard hasPlanAccess={hasIntegrationAccess} />

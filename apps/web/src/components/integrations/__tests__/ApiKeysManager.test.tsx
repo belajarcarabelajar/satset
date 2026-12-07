@@ -117,6 +117,28 @@ describe('ApiKeysManager Component Tests', () => {
     expect(screen.queryByText('satset_token_abcdef123456')).not.toBeInTheDocument();
   });
 
+  it('names a new key Agen AI by default, since keys now serve the agent API', () => {
+    setupMock();
+
+    render(<ApiKeysManager />);
+
+    const nameInput = screen.getByLabelText('Key Name');
+    expect(nameInput).toHaveValue('Agen AI');
+    expect(nameInput).toHaveAttribute('placeholder', 'mis. Agen AI di laptop');
+  });
+
+  it('falls back to the name Agen AI when the name field is left blank', () => {
+    setupMock();
+    mockGenerateApiKey.mockResolvedValue('satset_token_blank_name');
+
+    render(<ApiKeysManager />);
+
+    fireEvent.change(screen.getByLabelText('Key Name'), { target: { value: '   ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Key' }));
+
+    expect(mockGenerateApiKey).toHaveBeenCalledWith('Agen AI');
+  });
+
   it('limits key creation when 3 active keys exist', () => {
     setupMock({
       activeKeys: [
@@ -141,7 +163,7 @@ describe('ApiKeysManager Component Tests', () => {
       activeKeys: [
         {
           id: 'key_1',
-          name: 'Active Obsidian Key',
+          name: 'Agen AI laptop',
           token: 'satset_key_active',
           created_at: '2026-05-01T00:00:00Z',
           expires_at: expiresAt.toISOString(),
@@ -152,7 +174,7 @@ describe('ApiKeysManager Component Tests', () => {
 
     render(<ApiKeysManager />);
 
-    expect(screen.getByText('Active Obsidian Key')).toBeInTheDocument();
+    expect(screen.getByText('Agen AI laptop')).toBeInTheDocument();
     expect(screen.getByText('6 hari lagi')).toBeInTheDocument();
 
     const revokeBtn = screen.getAllByRole('button').find(btn => btn.querySelector('.lucide-ban'))!;
@@ -191,6 +213,8 @@ describe('ApiKeysManager Component Tests', () => {
     fireEvent.click(regenBtn);
 
     expect(screen.getByText('Regenerate API Key?')).toBeInTheDocument();
+    expect(screen.getByText(/perbarui key di klien yang memakainya, yaitu satset CLI atau server MCP/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Obsidian/)).not.toBeInTheDocument();
     
     const confirmRegenBtn = screen.getByRole('button', { name: 'Regenerate' });
     fireEvent.click(confirmRegenBtn);

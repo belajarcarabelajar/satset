@@ -177,7 +177,7 @@ export default function Billing() {
                 <p className="text-muted-foreground max-w-md mx-auto">
                   Upgrade to <span className="font-semibold text-blue-600">Pro</span> or{" "}
                   <span className="font-semibold text-blue-600">Team</span> to unlock unlimited
-                  AI features, Obsidian Sync, priority support, and more.
+                  AI features, priority support, and more.
                 </p>
                 <Link to="/pricing">
                   <Button size="lg" className="gap-2">

@@ -84,8 +84,8 @@ const SECTIONS: Section[] = [
     iconClass: 'text-violet-600',
     itemClass: 'bg-card border-violet-200 dark:border-violet-800',
     title: 'External Integrations',
-    subtitle: 'Obsidian, Telegram & API',
-    text: 'Sinkronkan catatan ke Obsidian, kirim catatan via Telegram, atau hubungkan alat eksternal menggunakan API keys. Diperlukan paket Pro atau Team.',
+    subtitle: 'Telegram & API',
+    text: 'Kirim catatan via Telegram, atau hubungkan agen AI dan alat eksternal menggunakan API keys. Diperlukan paket Pro atau Team.',
     body: (
       <LinkButton
         to="/app/integrations"
