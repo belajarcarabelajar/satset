@@ -79,7 +79,6 @@ const Billing = lazy(() => import("./pages/Billing"));
 const Usage = lazy(() => import("./pages/Usage"));
 
 // Admin pages
-const AdminBilling = lazy(() => import("./pages/AdminBilling"));
 const TeamDashboard = lazy(() => import("./pages/TeamDashboard"));
 
 // Blog pages (public)
@@ -150,7 +149,6 @@ const AppContent = () => {
           <Route path="/app/usage" element={<ProtectedRoute><Usage /></ProtectedRoute>} />
 
           {/* Admin Routes (Protected) */}
-          <Route path="/app/admin/billing" element={<ProtectedRoute><AdminBilling /></ProtectedRoute>} />
           <Route path="/app/admin/blog" element={<ProtectedRoute><BlogAdminDashboard /></ProtectedRoute>} />
           <Route path="/app/admin/blog/new" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
           <Route path="/app/admin/blog/edit/:id" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
