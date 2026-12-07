@@ -249,6 +249,28 @@ describe('HelpCenter Page - Robust Functional, Accessibility & SEO Metadata Test
     });
   });
 
+  it('places the all-notes export on the Profile page as one .txt file, and Export Note as .md or .txt', async () => {
+    renderHelpCenter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Export & Import Catatan/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Di bagian "Backup Notes", klik "Download Backup"/)).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Export All Notes/)).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      const faq = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
+        .find(tag => tag.textContent?.includes('"@type":"FAQPage"'));
+      const schema = JSON.parse(faq?.textContent ?? '{}') as { mainEntity?: { name: string; acceptedAnswer: { text: string } }[] };
+      const answer = schema.mainEntity?.find(q => q.name === 'Bagaimana cara export dan backup catatan?')?.acceptedAnswer.text ?? '';
+      expect(answer).toMatch(/Ctrl\+E/);
+      expect(answer).toMatch(/\.md bila toolbar Rich Text aktif, atau \.txt/);
+      expect(answer).toMatch(/halaman Profile, bagian Backup Notes, lalu klik Download Backup/);
+      expect(answer).toMatch(/satu file \.txt/);
+      expect(answer).not.toMatch(/sidebar|Export All Notes/);
+    });
+  });
+
   it('says API keys connect the AI agent CLI and MCP', async () => {
     renderHelpCenter();
 

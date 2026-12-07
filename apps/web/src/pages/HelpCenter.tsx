@@ -540,22 +540,20 @@ Lihat detail teknis di halaman **[Security Deep Dive](/security)**
 
 **1. Export Single Note**
 - Buka catatan yang ingin di-export
-- Klik menu (3 titik) di toolbar
-- Pilih "Export Note"
-- File .md (Markdown) akan ter-download
+- Klik ikon Export note di toolbar, atau tekan Ctrl+E
+- Di tablet dan HP, pilih "Export Note" dari menu toolbar
+- File .md ter-download bila toolbar Rich Text aktif, atau file .txt bila tidak
 
-**2. Export All Notes**
-- Buka sidebar
-- Klik menu (3 titik) di header sidebar
-- Pilih "Export All Notes"
-- Semua catatan akan di-download sebagai 1 file .md
-- Separator "---" antar catatan
+**2. Backup Semua Catatan**
+- Buka halaman Profile
+- Di bagian "Backup Notes", klik "Download Backup"
+- Semua catatan aktif di-download sebagai 1 file .txt
+- Catatan yang diarsipkan tidak ikut
 
 **3. Format Export**
-- Markdown (.md) format
-- Formatting lengkap dipertahankan (bold, italic, heading, list, dll.)
-- Termasuk title dan content
-- Kompatibel dengan Obsidian, Notion, dan editor Markdown lainnya
+- Export Note: judul sebagai heading, lalu isi catatan
+- Backup: tiap catatan berisi judul, label, tanggal dibuat, dan isi
+- File .md: Kompatibel dengan Obsidian, Notion, dan editor Markdown lainnya
 
 **Import Catatan:**
 
@@ -912,7 +910,7 @@ Offline mode otomatis aktif:
                 "name": "Bagaimana cara export dan backup catatan?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Klik menu (3 titik) di toolbar lalu Export Note, atau Export All Notes dari sidebar. File di-download dalam format Markdown (.md)."
+                  "text": "Untuk satu catatan, klik ikon Export note di toolbar atau tekan Ctrl+E; file berformat .md bila toolbar Rich Text aktif, atau .txt bila tidak. Untuk semua catatan, buka halaman Profile, bagian Backup Notes, lalu klik Download Backup; semua catatan aktif di-download sebagai satu file .txt."
                 }
               },
               {
