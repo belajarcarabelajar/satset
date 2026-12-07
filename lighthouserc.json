@@ -5,7 +5,6 @@
             "url": [
                 "http://localhost:4173/",
                 "http://localhost:4173/pricing",
-                "http://localhost:4173/demo",
                 "http://localhost:4173/blog",
                 "http://localhost:4173/about",
                 "http://localhost:4173/satset-principles",

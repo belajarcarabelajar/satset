@@ -59,7 +59,6 @@ const Changelog = lazy(() => import("./pages/Changelog"));
 const Status = lazy(() => import("./pages/Status"));
 const Stats = lazy(() => import("./pages/Stats"));
 const Shortcuts = lazy(() => import("./pages/Shortcuts"));
-const Demo = lazy(() => import("./pages/Demo"));
 const SharedNoteView = lazy(() => import("./pages/SharedNoteView"));
 const Integrations = lazy(() => import("./pages/Integrations"));
 const ObsidianSync = lazy(() => import("./pages/ObsidianSync"));
@@ -185,7 +184,7 @@ const AppContent = () => {
           <Route path="/panduan/agen-ai" element={<AgenAiGuide />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/status" element={<Status />} />
-          <Route path="/demo" element={<Demo />} />
+          <Route path="/demo" element={<Navigate to="/auth?mode=signup" replace />} />
           <Route path="/pricing" element={<Pricing />} />
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

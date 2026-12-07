@@ -52,14 +52,6 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- Interactive Demo -->
-  <url>
-    <loc>https://satset.belajarcarabelajar.com/demo</loc>
-    <lastmod>2026-02-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
   <!-- Changelog -->
   <url>
     <loc>https://satset.belajarcarabelajar.com/changelog</loc>

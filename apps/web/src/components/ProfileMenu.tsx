@@ -33,7 +33,6 @@ import {
   BookOpen,
   BarChart3,
   Keyboard,
-  Play,
   FileText,
   HelpCircle,
   Shield,
@@ -125,7 +124,6 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
   const handleTeamClick = () => navigate('/app/team');
 
   const handleShortcutsClick = () => navigate('/app/shortcuts');
-  const handleDemoClick = () => navigate('/demo');
   const handleBlogClick = () => window.open('https://satset.belajarcarabelajar.com/blog', '_blank');
 
   const handleRestartTour = () => {
@@ -265,10 +263,6 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
         <DropdownMenuItem onClick={handleShortcutsClick}>
           <Keyboard className="mr-2 h-4 w-4" />
           Keyboard Shortcuts
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleDemoClick}>
-          <Play className="mr-2 h-4 w-4" />
-          Interactive Demo
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleRestartTour} className="hidden lg:flex">
           <Compass className="mr-2 h-4 w-4" />

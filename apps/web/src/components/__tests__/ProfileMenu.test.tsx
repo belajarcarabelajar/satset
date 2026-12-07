@@ -193,7 +193,6 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
       { name: /Leaderboard/i, route: '/app/leaderboard' },
       { name: /Community/i, route: '/app/community' },
       { name: /Keyboard Shortcuts/i, route: '/app/shortcuts' },
-      { name: /Interactive Demo/i, route: '/demo' },
       { name: /About Creator/i, route: '/about' },
       { name: /Satset Principles/i, route: '/satset-principles' },
       { name: /Panduan Pemula/i, route: '/beginner-guide' },
