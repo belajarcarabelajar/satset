@@ -49,9 +49,11 @@ const EMAIL_ERRORS = new Map([
 ]);
 
 async function changeEmail(newEmail: string, currentPassword: string): Promise<string | null> {
-  const { error } = await api.auth.updateUser({ email: newEmail, currentPassword });
-  if (!error) return null;
-  return EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
+  const { data, error } = await api.auth.updateUser({ email: newEmail, currentPassword });
+  if (error) return EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
+  // The server still answers 200 when the confirmation mail could not be sent.
+  if (data?.email_sent === false) return 'We could not send the confirmation email. Please try again in a minute.';
+  return null;
 }
 
 function EmailForm({ user }: { user: User }) {
@@ -115,7 +117,8 @@ async function sendReset(email: string | undefined) {
   }
   const res: { error: { message: string } | null } = await api.auth.resetPasswordForEmail(email);
   if (res.error) toast.error(`Failed to send reset email: ${res.error.message}`);
-  else toast.success('Password reset email sent');
+  // The server answers the same for accounts it cannot reset (Google-only, unverified) and sends nothing.
+  else toast.success('If this account can be reset, an email is on its way.');
 }
 
 function PasswordForm({ user }: { user: User }) {

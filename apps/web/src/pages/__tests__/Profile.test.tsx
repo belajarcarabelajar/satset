@@ -310,7 +310,7 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
   };
 
   it('changes the email with the current password and no re-auth modal', async () => {
-    mockUpdateUser.mockResolvedValue({ data: { email_change_pending: true }, error: null });
+    mockUpdateUser.mockResolvedValue({ data: { email_change_pending: true, email_sent: true }, error: null });
     const { container } = renderProfile();
 
     const emailInput = fillEmailForm(container);
@@ -330,6 +330,25 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(mockSignInWithPassword).not.toHaveBeenCalled();
+  }, 15000);
+
+  it('reports an unsent confirmation email as an error instead of claiming the change started', async () => {
+    mockUpdateUser.mockResolvedValue({ data: { email_change_pending: true, email_sent: false }, error: null });
+    const { container } = renderProfile();
+
+    fillEmailForm(container);
+
+    await waitFor(
+      () => {
+        expect(mockToastError).toHaveBeenCalledWith(
+          'We could not send the confirmation email. Please try again in a minute.'
+        );
+      },
+      { timeout: 10000 }
+    );
+    expect(mockToastSuccess).not.toHaveBeenCalledWith(
+      'Email update initiated. Please check your new email for confirmation.'
+    );
   }, 15000);
 
   it('tells the user to finish re-encrypting notes when the email change answers legacy_notes', async () => {
@@ -401,7 +420,7 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     await waitFor(
       () => {
         expect(mockResetPasswordForEmail).toHaveBeenCalledWith('user@example.com');
-        expect(mockToastSuccess).toHaveBeenCalledWith('Password reset email sent');
+        expect(mockToastSuccess).toHaveBeenCalledWith('If this account can be reset, an email is on its way.');
       },
       { timeout: 10000 }
     );
