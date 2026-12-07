@@ -6,6 +6,8 @@ import { captchaRejected } from "../../../server/auth/captcha";
 import { badRequest, internalError, jsonObject, jsonResponse } from "../../../server/auth/http";
 import { claimAndSend, releaseClaim } from "../../../server/auth/mailClaim";
 import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "../../../server/auth/password";
+import { handleUpdateUser } from "../../../server/auth/updateUser";
+import { handleConfirmEmailChange } from "../../../server/auth/emailChange";
 
 // JSON.stringify leaves "</script>" intact, which would end the inline script early.
 function jsonForScript(value: unknown): string {
@@ -499,6 +501,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       });
     } catch (error: unknown) {
       return internalError("logout", error);
+    }
+  }
+
+  if (path === "/api/auth/update-user" && request.method === "POST") {
+    try {
+      return await handleUpdateUser(request, env, jwtSecret);
+    } catch (error: unknown) {
+      return internalError("update-user", error);
+    }
+  }
+
+  if (path === "/api/auth/confirm-email-change" && request.method === "POST") {
+    try {
+      return await handleConfirmEmailChange(request, env, jwtSecret);
+    } catch (error: unknown) {
+      return internalError("confirm-email-change", error);
     }
   }
 
