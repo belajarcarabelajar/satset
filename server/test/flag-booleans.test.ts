@@ -68,4 +68,24 @@ describe("0/1 flags come back as booleans", () => {
     }
     expect(await read("challenge_templates", "is_enabled")).toEqual({ "ct-on": true, "ct-off": false });
   });
+  test("subscriptions.cancel_at_period_end", async () => {
+    for (const [id, flag] of [["sub-cancel", 1], ["sub-keep", 0]] as const) {
+      await exec("INSERT INTO subscriptions (id, user_id, plan_tier, status, mode, cancel_at_period_end) VALUES (?, ?, 'pro', 'active', 'live', ?)", id, A, flag);
+    }
+    expect(await read("subscriptions", "cancel_at_period_end")).toEqual({ "sub-cancel": true, "sub-keep": false });
+  });
+
+  test("onboarding_surveys.skipped", async () => {
+    for (const [id, flag] of [["survey-skipped", 1], ["survey-done", 0]] as const) {
+      await exec("INSERT INTO onboarding_surveys (id, user_id, skipped) VALUES (?, ?, ?)", id, A, flag);
+    }
+    expect(await read("onboarding_surveys", "skipped")).toEqual({ "survey-skipped": true, "survey-done": false });
+  });
+
+  test("telegram_integrations.photo_ocr_consent", async () => {
+    for (const [id, flag] of [["tg-on", 1], ["tg-off", 0]] as const) {
+      await exec("INSERT INTO telegram_integrations (id, user_id, paired, created_at, photo_ocr_consent) VALUES (?, ?, 1, ?, ?)", id, A, NOW, flag);
+    }
+    expect(await read("telegram_integrations", "photo_ocr_consent")).toEqual({ "tg-on": true, "tg-off": false });
+  });
 });
