@@ -217,24 +217,48 @@ describe('HelpCenter Page - Robust Functional, Accessibility & SEO Metadata Test
     expect(page).not.toMatch(/Juga tersedia via Telegram Bot/);
   });
 
-  it('describes Obsidian sync as one way, Satset to Obsidian, in the article and the FAQ schema', async () => {
+  it('leaves Obsidian only as an editor for exported Markdown, with no plugin article', async () => {
     renderHelpCenter();
+    const searchInput = screen.getByPlaceholderText(/Cari artikel bantuan.../i);
 
-    fireEvent.click(screen.getByRole('button', { name: /Obsidian Sync Plugin/i }));
-    // Positive control: the Obsidian article body is rendered.
+    // Search reads every article title, body and keyword, so the count covers text that is not expanded.
+    fireEvent.change(searchInput, { target: { value: 'obsidian' } });
+    expect(screen.getByText(/Ditemukan \d+ artikel/).textContent).toBe('Ditemukan 1 artikel');
+    fireEvent.click(screen.getByRole('button', { name: /Export & Import Catatan/i }));
     await waitFor(() => {
-      expect(screen.getByText(/Cara Install Plugin/i)).toBeInTheDocument();
+      expect(screen.getByText(/Kompatibel dengan Obsidian, Notion, dan editor Markdown lainnya/)).toBeInTheDocument();
     });
-    const page = document.body.textContent ?? '';
-    expect(page).toMatch(/satu arah/i);
-    expect(page).not.toMatch(/dua arah|two-way|sync balik/i);
+
+    fireEvent.change(searchInput, { target: { value: 'plugin' } });
+    expect(screen.getByText('Artikel tidak ditemukan')).toBeInTheDocument();
+  });
+
+  it('keeps Obsidian out of the meta description and the FAQ schema, which answers how to connect an AI agent', async () => {
+    renderHelpCenter();
 
     await waitFor(() => {
       const faq = Array.from(document.querySelectorAll('script[type="application/ld+json"]'))
         .find(tag => tag.textContent?.includes('"@type":"FAQPage"'));
-      expect(faq?.textContent).toMatch(/sinkronisasi Satset dengan Obsidian/);
-      expect(faq?.textContent).not.toMatch(/dua arah/i);
+      // Positive control: the schema is written, so the miss below is about its content.
+      expect(faq?.textContent).toMatch(/Bagaimana cara menghubungkan agen AI ke Satset\?/);
+      expect(faq?.textContent).not.toMatch(/obsidian/i);
+
+      const meta = document.querySelector('meta[name="description"]')?.getAttribute('content') ?? '';
+      expect(meta).toMatch(/Agen AI/);
+      expect(meta).not.toMatch(/obsidian/i);
     });
+  });
+
+  it('says API keys connect the AI agent CLI and MCP', async () => {
+    renderHelpCenter();
+
+    fireEvent.click(screen.getByRole('button', { name: /Manajemen API Key/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Untuk Apa API Key\?/)).toBeInTheDocument();
+    });
+    const page = document.body.textContent ?? '';
+    expect(page).toMatch(/agen AI lewat CLI atau MCP/);
+    expect(page).not.toMatch(/obsidian/i);
   });
 
   it('shows the Agen AI article when searching "mcp"', () => {
