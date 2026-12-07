@@ -9,12 +9,12 @@ const SECRET = "token-revoke-test-secret";
 const USER_ID = "user-revoke-1";
 const EMAIL = "keluar@example.com";
 
-async function seedProfile(db: DbPort, id = USER_ID): Promise<void> {
+async function seedProfile(db: DbPort, id = USER_ID, email = EMAIL): Promise<void> {
   await db
     .prepare(
       "INSERT INTO profiles (id, email, role, forum_role, blog_role, created_at, updated_at) VALUES (?, ?, 'user', 'member', 'reader', ?, ?)",
     )
-    .bind(id, EMAIL, "2026-11-11T00:00:00Z", "2026-11-11T00:00:00Z")
+    .bind(id, email, "2026-11-11T00:00:00Z", "2026-11-11T00:00:00Z")
     .run();
 }
 
@@ -56,7 +56,7 @@ describe("POST /api/auth/logout", () => {
   it("leaves other users' tokens valid", async () => {
     const db = prodWithPendingDb();
     await seedProfile(db);
-    await seedProfile(db, "user-revoke-2");
+    await seedProfile(db, "user-revoke-2", "lain@example.com");
     const mine = await signToken({ sub: USER_ID }, SECRET, Date.now() - 60_000);
     const theirs = await signToken({ sub: "user-revoke-2" }, SECRET, Date.now() - 60_000);
 

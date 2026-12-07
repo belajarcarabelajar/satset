@@ -1,7 +1,7 @@
 import type { DbPort } from "../db/port";
 import { emailChangeEmail, emailChangedNotice, sendEmail } from "../email/resend";
 import { LEGACY_CIPHERTEXT_SQL } from "../policy/e2ee";
-import { normalizeEmail } from "./googleLink";
+import { isUniqueViolation, normalizeEmail } from "./googleLink";
 import { errorName, invalidToken, jsonObject, jsonResponse } from "./http";
 import { revokeTokens } from "./jwt";
 import { createLinkToken, readLinkToken } from "./linkToken";
@@ -28,6 +28,8 @@ interface PasswordProfile {
 }
 
 const binding = (email: string, passwordHash: string) => `${email}.${passwordHash}`;
+
+const emailTaken = () => jsonResponse(409, { error: "That email already has an account", code: "email_taken" });
 
 const legacyNotes = () =>
   jsonResponse(409, { error: "Notes still use the old encryption; finish re-encrypting them first", code: "legacy_notes" });
@@ -130,16 +132,21 @@ export async function handleConfirmEmailChange(request: Request, env: AccountEnv
   // The password hash is salted with the email, so it is rewritten with the new address as salt.
   const newHash = await hashPassword(password, newEmail);
   // One statement, so no other profile can take the address and no legacy note can appear between check and write.
-  const result = await db
-    .prepare(
-      `UPDATE profiles SET email = ?, password_hash = ?, email_verified = 1, updated_at = ? WHERE id = ? AND email = ? AND password_hash = ? AND NOT EXISTS (SELECT 1 FROM profiles p2 WHERE lower(trim(p2.email)) = ? AND p2.id <> ?) AND NOT EXISTS (SELECT 1 ${LEGACY_CIPHERTEXT_SQL})`,
-    )
-    .bind(newEmail, newHash, new Date().toISOString(), profile.id, profile.email, profile.password_hash, newEmail, profile.id, profile.id)
-    .run();
+  let result: { meta: { changes: number } };
+  try {
+    result = await db
+      .prepare(
+        `UPDATE profiles SET email = ?, password_hash = ?, email_verified = 1, updated_at = ? WHERE id = ? AND email = ? AND password_hash = ? AND NOT EXISTS (SELECT 1 FROM profiles p2 WHERE lower(trim(p2.email)) = ? AND p2.id <> ?) AND NOT EXISTS (SELECT 1 ${LEGACY_CIPHERTEXT_SQL})`,
+      )
+      .bind(newEmail, newHash, new Date().toISOString(), profile.id, profile.email, profile.password_hash, newEmail, profile.id, profile.id)
+      .run();
+  } catch (error) {
+    // Migration 0010's index refused the address: another profile stored it concurrently.
+    if (isUniqueViolation(error)) return emailTaken();
+    throw error;
+  }
   if (!result.meta?.changes) {
-    if (await addressTaken(db, newEmail, profile.id)) {
-      return jsonResponse(409, { error: "That email already has an account", code: "email_taken" });
-    }
+    if (await addressTaken(db, newEmail, profile.id)) return emailTaken();
     if (await hasLegacyNotes(db, profile.id)) return legacyNotes();
     return invalidToken();
   }
