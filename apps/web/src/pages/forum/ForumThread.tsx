@@ -104,7 +104,6 @@ const ForumThread = () => {
   const [threadNotFound, setThreadNotFound] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
   // A response for a thread the user already navigated away from must not overwrite the current one.
   const currentThreadIdRef = useRef(threadId);
   currentThreadIdRef.current = threadId;
@@ -209,44 +208,6 @@ const ForumThread = () => {
     fetchData();
     fetchUserProfile();
   }, [fetchData, fetchUserProfile]);
-
-  // Realtime subscription for new replies
-  useEffect(() => {
-    if (!threadId) return;
-
-    const channel = api
-      .channel(`thread-${threadId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'forum_replies',
-          filter: `thread_id=eq.${threadId}`,
-        },
-        async (payload) => {
-          const { data: newReply } = await api
-            .from('forum_replies')
-            .select('*, profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)')
-            .eq('id', payload.new.id)
-            .single();
-
-          if (newReply) {
-            setReplies((prev) => [...prev, newReply as ForumReply]);
-          }
-        }
-      )
-      .subscribe();
-
-    realtimeChannelRef.current = channel;
-
-    return () => {
-      if (realtimeChannelRef.current) {
-        api.removeChannel(realtimeChannelRef.current);
-        realtimeChannelRef.current = null;
-      }
-    };
-  }, [threadId]);
 
   // Handle reply submission
   const handleReplySubmit = async (content: string, attachments: Attachment[] = []) => {

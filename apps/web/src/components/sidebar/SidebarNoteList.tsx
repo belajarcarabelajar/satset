@@ -12,7 +12,7 @@
  * @module components/sidebar
  */
 
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import SidebarNoteItem from './SidebarNoteItem';
 import { useEffect, useRef, memo, useState } from 'react';
 import {

@@ -919,29 +919,6 @@
       ]
     },
     {
-      "file": "apps/web/src/pages/Stats.tsx",
-      "table": "notes",
-      "action": "select",
-      "columns": [
-        "labels",
-        "timestamp",
-        "user_id"
-      ]
-    },
-    {
-      "file": "apps/web/src/pages/Stats.tsx",
-      "table": "user_stats",
-      "action": "select",
-      "columns": [
-        "current_level",
-        "streak_days",
-        "total_notes",
-        "total_words",
-        "total_xp",
-        "user_id"
-      ]
-    },
-    {
       "file": "apps/web/src/pages/Usage.tsx",
       "table": "notes",
       "action": "count",
@@ -1036,16 +1013,6 @@
     {
       "file": "apps/web/src/pages/forum/ForumThread.tsx",
       "table": "forum_replies",
-      "action": "select",
-      "columns": [
-        "*",
-        "id",
-        "profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)"
-      ]
-    },
-    {
-      "file": "apps/web/src/pages/forum/ForumThread.tsx",
-      "table": "forum_replies",
       "action": "update",
       "columns": [
         "content",
@@ -1130,6 +1097,29 @@
         "id",
         "phone_number",
         "updated_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/usage/PersonalStats.tsx",
+      "table": "notes",
+      "action": "select",
+      "columns": [
+        "labels",
+        "timestamp",
+        "user_id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/usage/PersonalStats.tsx",
+      "table": "user_stats",
+      "action": "select",
+      "columns": [
+        "current_level",
+        "streak_days",
+        "total_notes",
+        "total_words",
+        "total_xp",
+        "user_id"
       ]
     },
     {
@@ -1575,7 +1565,7 @@
   ],
   "dynamic": [],
   "counts": {
-    "calls": 135,
+    "calls": 134,
     "rpc": 16,
     "dynamic": 0,
     "tables": 26,
@@ -1584,7 +1574,7 @@
       "count": 9,
       "delete": 15,
       "insert": 10,
-      "select": 70,
+      "select": 69,
       "update": 25,
       "upsert": 6
     },
@@ -1629,7 +1619,7 @@
       "forum_replies": {
         "delete": 1,
         "insert": 1,
-        "select": 2,
+        "select": 1,
         "update": 1
       },
       "forum_threads": {

@@ -12,7 +12,7 @@
  */
 
 import { useState } from 'react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useViewport } from '@/hooks/use-viewport';
 

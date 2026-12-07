@@ -25,7 +25,7 @@
  */
 
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { UNREADABLE_MARKER } from '@/hooks/useNotesFetcher';
 import { useE2ee } from '@/hooks/useE2ee';
 import { generateTitle } from '@/utils/titleGenerator';

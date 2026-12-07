@@ -16,14 +16,14 @@
  * Related modules:
  * - `./note-editor/` — toolbar, footer, keyboard-shortcuts, rich-text editor, drop-zone
  * - `FloatingAudioButton` — mobile FAB mounted inside the editor
- * - `@/hooks/useNotes` — `Note` type and mutation callbacks
+ * - `@/lib/notes`: `Note` type
  * - `@/utils/labelGenerator`, `@/utils/titleGenerator` — AI content-generation utilities
  */
 
 import { useRef, useEffect, useState, useCallback, Suspense, lazy } from 'react';
 import { Copy, Check } from 'lucide-react';
 import { toast } from 'sonner';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Skeleton } from '@/components/ui/skeleton';

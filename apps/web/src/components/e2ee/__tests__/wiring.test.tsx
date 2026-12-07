@@ -9,7 +9,7 @@ import { E2eeGate } from '../E2eeGate';
 import { useE2ee } from '@/hooks/useE2ee';
 import { useCloudNotes } from '@/hooks/useCloudNotes';
 import { useEncryption } from '@/hooks/useEncryption';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import type { Notification } from '@/hooks/useNotifications';
 import { useNoteContent } from '@/components/note-editor/useNoteContent';
 import NotificationDropdown from '@/components/notifications/NotificationDropdown';

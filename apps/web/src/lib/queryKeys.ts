@@ -25,9 +25,6 @@ export const queryKeys = {
     achievements: ['community', 'achievements'] as const,
   },
 
-  // ─── Creem Admin ───
-  creemAdmin: (action?: string) => ['creem_admin', action] as const,
-
   // ─── Blog ───
   blog: {
     posts: (page?: number) => ['blog', 'posts', page] as const,

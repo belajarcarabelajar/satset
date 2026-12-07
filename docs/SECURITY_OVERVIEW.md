@@ -38,7 +38,7 @@ Rinciannya ada di bagian Follow-ups kedua plan.
 - Plugin Obsidian belum mendukung enkripsi passphrase.
 - Selama aplikasi terbuka dan kunci aktif, catatan terdekripsi ada di cache `sessionStorage`. Cache itu dikosongkan saat logout dan saat perangkat tidak punya kunci.
 
-- Server belum punya handler `creem-admin`: layar admin billing di web app sudah ada, tapi panggilannya dijawab 404. `is_banned` juga belum ditegakkan.
+- `is_banned` belum ditegakkan.
 - Login dan pendaftaran belum dibatasi lajunya (rate limit).
 - Hapus akun belum menghapus `subscriptions` (catatan billing) serta `forum_threads`, `forum_replies`, dan `team_members` (konten bersama, menunggu keputusan pemilik). Tabel data user lainnya dan baris `profiles` sudah dihapus.
 - `profiles.email` belum punya indeks unik, jadi dua pendaftaran bersamaan masih bisa membuat profil ganda.

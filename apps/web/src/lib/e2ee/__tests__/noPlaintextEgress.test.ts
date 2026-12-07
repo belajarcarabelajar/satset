@@ -88,7 +88,7 @@ vi.mock('@/lib/db', () => ({
 }));
 
 import { useNotesMutator } from '@/hooks/useNotesMutator';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import type { EncryptionConfig } from '@/types/encryption';
 import { syncManager } from '@/lib/syncManager';
 import { saveDraft } from '@/lib/noteDraftStorage';

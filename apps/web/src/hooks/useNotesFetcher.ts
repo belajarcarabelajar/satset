@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { notesApi } from '@/api/notesApi';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import { decryptText, isEncrypted, isKeyValid } from '@/lib/encryption';
 import { decryptV3, isV3 } from '@/lib/e2ee/keys';
 import { notesSearchCache } from '@/lib/searchCache';

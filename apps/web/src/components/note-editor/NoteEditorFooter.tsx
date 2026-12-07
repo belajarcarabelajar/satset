@@ -9,7 +9,7 @@
  */
 
 import { X } from 'lucide-react';
-import { getStats, getFormattedDate } from '@/hooks/useNotes';
+import { getStats, getFormattedDate } from '@/lib/notes';
 
 /** Props for the {@link NoteEditorFooter} component. */
 interface NoteEditorFooterProps {

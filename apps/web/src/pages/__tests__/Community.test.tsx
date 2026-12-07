@@ -6,7 +6,6 @@ import * as authHook from '@/hooks/useAuth';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
-import { api } from '@/api/client';
 import { E2eeContext, type E2eeValue } from '@/hooks/useE2ee';
 import { generateDek, encryptV3 } from '@/lib/e2ee/keys';
 import { resetChallengeCharactersMemo } from '@/lib/challengeCharacters';
@@ -147,16 +146,9 @@ const createMockChain = (tableName: string) => {
   return chain;
 };
 
-const mockChannel = {
-  on: vi.fn().mockReturnThis(),
-  subscribe: vi.fn().mockReturnThis(),
-};
-
 vi.mock('@/api/client', () => ({
   api: {
     from: vi.fn((tableName) => createMockChain(tableName)),
-    channel: vi.fn(() => mockChannel),
-    removeChannel: vi.fn(),
     rpc: vi.fn().mockResolvedValue({ data: [], error: null }),
   },
 }));
@@ -352,7 +344,7 @@ describe('Community Leaderboard Page - Comprehensive Test Suite', () => {
       { achievement_id: 'ach-2', unlocked_at: new Date().toISOString() },
     ];
 
-    // Trigger another render to simulate the realtime achievement update
+    // Mount again so the next load sees the newly unlocked achievement
     renderResult1.unmount();
     renderCommunity();
 
@@ -443,23 +435,6 @@ describe('Community Leaderboard Page - Comprehensive Test Suite', () => {
     // Gamification breakdown
     expect(screen.getByText('Cara Mendapatkan XP')).toBeInTheDocument();
     expect(screen.getByText('Buat catatan baru')).toBeInTheDocument();
-  });
-
-  it('should subscribe to Postgres realtime channel on mount and unsubscribe on unmount', async () => {
-    const { unmount } = renderCommunity();
-
-    await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Leaderboard', level: 1 })).toBeInTheDocument();
-    });
-
-    // Check that channel was subscribed
-    expect(api.channel).toHaveBeenCalledWith('community_updates');
-    expect(mockChannel.on).toHaveBeenCalled();
-    expect(mockChannel.subscribe).toHaveBeenCalled();
-
-    // Unmount and verify cleanup
-    unmount();
-    expect(api.removeChannel).toHaveBeenCalledWith(mockChannel);
   });
 
   it('should configure Helmet SEO and tag structures correctly', async () => {

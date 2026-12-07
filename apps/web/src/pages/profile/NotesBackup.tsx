@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { getFormattedDate, type Note } from '@/hooks/useNotes';
+import { getFormattedDate, type Note } from '@/lib/notes';
 import { downloadBlob } from '@/lib/pake-utils';
 
 const RULE = '='.repeat(60);

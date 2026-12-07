@@ -388,7 +388,7 @@ Panduan lengkap: [Panduan Agen AI](/panduan/agen-ai)
 **2. Cara Mengakses**
 - Klik ikon statistik di sidebar atau navigasi profil
 - Dashboard menampilkan ringkasan aktivitas Anda
-- Data diperbarui secara real-time
+- Data terbaru tampil setiap kali halaman dibuka
 
 **3. Metrik yang Dilacak**
 - Jumlah catatan total
@@ -452,7 +452,6 @@ Panduan lengkap: [Panduan Agen AI](/panduan/agen-ai)
 **3. Kapan Digunakan?**
 - Pindah dari laptop ke HP dengan cepat
 - Login di browser baru tanpa ingat password
-- Demo akun di perangkat sementara
 
 **4. Alternatif**
 - Jika QR code tidak bisa di-scan, gunakan login biasa via email

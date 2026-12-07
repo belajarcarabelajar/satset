@@ -350,7 +350,6 @@ const Pricing = () => {
                 <Link to="/" className="text-gray-400 hover:text-white transition-colors">Home</Link>
                 <Link to="/blog" className="text-gray-400 hover:text-white transition-colors">Blog</Link>
                 <Link to="/pricing" className="text-white font-medium transition-colors">Pricing</Link>
-                <Link to="/demo" className="text-gray-400 hover:text-white transition-colors">Demo</Link>
                 <Link to="/help" className="text-gray-400 hover:text-white transition-colors">Help Center</Link>
               </div>
               <p className="text-gray-400 text-sm">© {new Date().getFullYear()} Satset Note-taking.</p>

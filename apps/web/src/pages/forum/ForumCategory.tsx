@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -28,7 +28,6 @@ const ForumCategoryPage = () => {
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [userForumRole, setUserForumRole] = useState<string>('member');
-  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
   const THREADS_PER_PAGE = 10;
 
   // Fetch user forum role
@@ -113,45 +112,6 @@ const ForumCategoryPage = () => {
       fetchThreads(true);
     }
   }, [category, sortBy, fetchThreads]);
-
-  // Setup realtime subscription for new threads in this category
-  useEffect(() => {
-    if (!category?.id) return;
-
-    const channel = api.channel(`forum-threads-category-${category.id}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'forum_threads',
-          filter: `category_id=eq.${category.id}`,
-        },
-        async (payload) => {
-          try {
-            const newThread = await forumService.getThreadById(payload.new.id);
-            if (newThread) {
-              setThreads(prev => [newThread, ...prev]);
-            }
-          } catch (error) {
-            if (import.meta.env.DEV) {
-               
-              console.log("[ERROR]", "Error fetching new thread details", error);
-            }
-          }
-        }
-      )
-      .subscribe();
-
-    realtimeChannelRef.current = channel;
-
-    return () => {
-      if (realtimeChannelRef.current) {
-        api.removeChannel(realtimeChannelRef.current);
-        realtimeChannelRef.current = null;
-      }
-    };
-  }, [category?.id]);
 
   const handleLoadMore = () => {
     const nextPage = page + 1;

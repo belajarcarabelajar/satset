@@ -8,7 +8,7 @@ vi.mock('@/api/client', () => ({
 }));
 
 import { useNotesFetcher } from '../useNotesFetcher';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import type { EncryptionConfig } from '@/types/encryption';
 import type { LocalNote } from '@/lib/db';
 import { notesApi } from '@/api/notesApi';

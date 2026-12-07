@@ -15,7 +15,7 @@
 
 import { useId } from 'react';
 import { Download, Maximize, Minimize, Moon, Sun, Plus, Trash2, Wand2, PenTool } from 'lucide-react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import LabelGeneratorButton from '@/components/LabelGeneratorButton';
 import TitleGeneratorButton from '@/components/TitleGeneratorButton';
 import ImportButton from './ImportButton';

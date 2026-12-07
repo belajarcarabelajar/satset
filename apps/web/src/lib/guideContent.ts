@@ -753,12 +753,12 @@ export const faqs: FAQItem[] = [
   {
     question: "Apa itu Satset Principles?",
     answer:
-      "Satset dibangun dengan 5 prinsip inti: Velocity (capture ide secepat Anda berpikir), Simplicity (UI minimal tanpa fitur berlebihan), Immediacy (instant search dan real-time sync), Intelligence (AI untuk productivity), dan Security (enkripsi judul dan isi catatan di perangkat). Kunjungi halaman /satset-principles untuk penjelasan detail tentang filosofi di balik Satset.",
+      "Satset dibangun dengan 5 prinsip inti: Velocity (capture ide secepat Anda berpikir), Simplicity (UI minimal tanpa fitur berlebihan), Immediacy (instant search dan sinkronisasi cloud), Intelligence (AI untuk productivity), dan Security (enkripsi judul dan isi catatan di perangkat). Kunjungi halaman /satset-principles untuk penjelasan detail tentang filosofi di balik Satset.",
   },
   {
     question: "Apakah Satset bisa digunakan di beberapa perangkat sekaligus?",
     answer:
-      "Ya! Semua note Anda disinkronkan secara real-time melalui cloud. Anda bisa login dari desktop, laptop, tablet, atau smartphone dan note Anda akan selalu up-to-date. Perubahan yang Anda buat di satu perangkat akan langsung tersinkronkan ke perangkat lain saat online. Judul dan isi catatan tetap terenkripsi; di perangkat baru Anda perlu memasukkan passphrase enkripsi.",
+      "Ya! Semua note Anda tersimpan di cloud. Anda bisa login dari desktop, laptop, tablet, atau smartphone dan note Anda akan selalu up-to-date. Perubahan yang Anda buat di satu perangkat muncul di perangkat lain saat Anda membuka atau memuat ulang Satset di sana. Judul dan isi catatan tetap terenkripsi; di perangkat baru Anda perlu memasukkan passphrase enkripsi.",
   },
   {
     question: "Browser apa saja yang didukung?",

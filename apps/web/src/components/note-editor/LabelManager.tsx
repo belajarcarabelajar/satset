@@ -15,7 +15,7 @@
 
 import { useState } from 'react';
 import { Tag } from 'lucide-react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { cn } from '@/lib/utils';
 
 /** Props for the {@link LabelManager} component. */

@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, vi } from 'vitest';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import TitleEditor from '../TitleEditor';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 
 expect.extend(matchers);
 

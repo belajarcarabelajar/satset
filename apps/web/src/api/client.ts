@@ -344,29 +344,6 @@ export const api = {
     return new QueryBuilder(table);
   },
 
-  channel(_name: string) {
-    const mockChannel = {
-      on(_event: string, _filter: unknown, _callback: unknown) {
-        return mockChannel;
-      },
-      subscribe(callback?: (status: string) => void) {
-        if (callback) {
-          // Trigger subscription success callback asynchronously
-          setTimeout(() => callback('SUBSCRIBED'), 0);
-        }
-        return mockChannel;
-      },
-      unsubscribe() {
-        return Promise.resolve();
-      }
-    };
-    return mockChannel;
-  },
-
-  removeChannel(_channel: unknown) {
-    return Promise.resolve();
-  },
-
   rpc(fn: string, args?: unknown) {
     return {
       async then<T = DbResult>(onfulfilled?: (value: DbResult) => T | PromiseLike<T>) {

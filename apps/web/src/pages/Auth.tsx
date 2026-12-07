@@ -51,7 +51,7 @@ const Auth = () => {
   const description = "Masuk atau daftar akun Satset Note-taking untuk mulai mencatat dengan cepat, dengan judul dan isi catatan terenkripsi di perangkat.";
   const imageUrl = "https://storage.googleapis.com/gpt-engineer-file-uploads/a0sdQp4s3gMMZYU4tiVFgibKXcv2/social-images/social-1763461850091-1f4dd.png";
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup");
   const [isForgotPassword, setIsForgotPassword] = useState(false);
 
   const [form, setForm] = useState({

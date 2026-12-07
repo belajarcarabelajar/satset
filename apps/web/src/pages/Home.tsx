@@ -314,9 +314,6 @@ const Home = () => {
                 <Link to="/pricing" className="text-gray-400 hover:text-white transition-colors py-2 inline-block">
                   Pricing
                 </Link>
-                <Link to="/demo" className="text-gray-400 hover:text-white transition-colors py-2 inline-block">
-                  Try Demo
-                </Link>
                 <Link to="/app/shortcuts" className="text-gray-400 hover:text-white transition-colors py-2 inline-block">
                   Keyboard Shortcuts
                 </Link>

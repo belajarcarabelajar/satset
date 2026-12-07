@@ -56,10 +56,10 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-const renderAuth = () =>
+const renderAuth = (path = '/auth') =>
   render(
     <HelmetProvider>
-      <MemoryRouter initialEntries={['/auth']}>
+      <MemoryRouter initialEntries={[path]}>
         <Auth />
       </MemoryRouter>
     </HelmetProvider>,
@@ -75,6 +75,15 @@ const fillLogin = () => {
 };
 
 const loginButton = () => screen.getByRole('button', { name: 'Login' });
+
+describe('Auth page mode from the URL', () => {
+  // /demo now sends visitors to /auth?mode=signup, so the link must land on the sign-up form.
+  it('opens the sign-up form at /auth?mode=signup', () => {
+    renderAuth('/auth?mode=signup');
+    expect(screen.getByLabelText('Display Name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Up' })).toHaveAttribute('type', 'submit');
+  });
+});
 
 describe('Auth page captcha token lifecycle', () => {
   beforeEach(() => {

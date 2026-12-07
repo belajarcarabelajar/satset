@@ -8,13 +8,6 @@
       "TS2322": 2,
       "TS2345": 1
     },
-    "apps/web/src/components/ProfileMenu.tsx": {
-      "TS7006": 1
-    },
-    "apps/web/src/components/demo/InteractiveDemo.tsx": {
-      "TS2322": 2,
-      "TS2554": 1
-    },
     "apps/web/src/components/note-editor/RichTextEditor.tsx": {
       "TS2322": 1
     },
@@ -38,9 +31,6 @@
     },
     "apps/web/src/hooks/useOnboarding.ts": {
       "TS2339": 3
-    },
-    "apps/web/src/hooks/useRealtimeNotes.ts": {
-      "TS2345": 2
     },
     "apps/web/src/hooks/useSubscription.ts": {
       "TS18048": 1
@@ -74,17 +64,7 @@
       "TS7006": 1
     },
     "apps/web/src/pages/Usage.tsx": {
-      "TS2322": 1,
       "TS2345": 1,
-      "TS7006": 1
-    },
-    "apps/web/src/pages/forum/ForumCategory.tsx": {
-      "TS7006": 1
-    },
-    "apps/web/src/pages/forum/ForumHome.tsx": {
-      "TS7006": 1
-    },
-    "apps/web/src/pages/forum/ForumThread.tsx": {
       "TS7006": 1
     },
     "apps/web/src/services/ForumService.ts": {
@@ -93,13 +73,10 @@
     "apps/web/src/utils/aiContentUtils.ts": {
       "TS2339": 2
     },
-    "apps/web/src/utils/realtimeUtils.ts": {
-      "TS2304": 7
-    },
     "apps/web/src/utils/sharedNoteCrypto.ts": {
       "TS2322": 1,
       "TS2769": 1
     }
   },
-  "total": 60
+  "total": 43
 }

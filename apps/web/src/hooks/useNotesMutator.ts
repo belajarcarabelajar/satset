@@ -1,6 +1,6 @@
 import { useCallback, useRef, useEffect } from 'react';
 import { notesApi } from '@/api/notesApi';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import type { User } from '@/api/types';
 import { NoteLimitError, NoteService } from '@/services/NoteService';
 import { queueNoteForSync } from '@/lib/pwaNotesQueue';

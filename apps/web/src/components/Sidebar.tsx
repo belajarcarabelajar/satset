@@ -18,7 +18,7 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, memo, RefObject } from 'react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { cn } from '@/lib/utils';
 import { useDebounce } from '@/hooks/useDebounce';
 import SidebarHeader from './sidebar/SidebarHeader';
