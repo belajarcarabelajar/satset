@@ -324,6 +324,9 @@ const BOOLEAN_COLUMNS = new Set([
   "is_read",
   "is_active",
   "is_enabled",
+  "cancel_at_period_end",
+  "skipped",
+  "photo_ocr_consent",
 ]);
 
 /** Same post-processing the old handler applied: 0/1 flags to booleans and `labels` JSON to an array. */
