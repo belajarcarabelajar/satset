@@ -2,7 +2,7 @@ import { passwordResetEmail, sendEmail } from "../email/resend";
 import { captchaRejected } from "./captcha";
 import type { AccountEnv } from "./emailChange";
 import { normalizeEmail } from "./googleLink";
-import { badRequest, jsonObject, jsonResponse } from "./http";
+import { badRequest, errorName, invalidToken, jsonObject, jsonResponse } from "./http";
 import { getUser, revokeTokens } from "./jwt";
 import { createLinkToken, readLinkToken } from "./linkToken";
 import { claimAndSend } from "./mailClaim";
@@ -19,12 +19,6 @@ interface ResetProfile {
 }
 
 const ELIGIBLE = "email_verified = 1 AND coalesce(password_hash, '') <> '' LIMIT 1";
-
-const invalidToken = () => jsonResponse(400, { error: "Invalid or expired link", code: "invalid_token" });
-
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : typeof error;
-}
 
 // A Resend failure is reported as false, never thrown, so the cooldown claim is given back.
 async function sendResetLink(apiKey: string, secret: string, profile: ResetProfile): Promise<boolean> {

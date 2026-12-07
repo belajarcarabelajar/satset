@@ -18,6 +18,12 @@ export function jsonResponse(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
+export const invalidToken = (): Response => jsonResponse(400, { error: "Invalid or expired link", code: "invalid_token" });
+
+export function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
+}
+
 export function badRequest(error: string): Response {
   return new Response(JSON.stringify({ error }), {
     status: 400,

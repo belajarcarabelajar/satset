@@ -1,6 +1,8 @@
 // Signed, expiring links for email change and password reset. Each MAC covers a purpose string and
 // the profile's current binding (email and password hash), so a token dies once either changes.
 
+import { fromBase64url, hmacKey, toBase64url } from "./emailVerification";
+
 export type LinkPurpose = "email-change" | "password-reset";
 
 export interface LinkClaims {
@@ -15,25 +17,6 @@ const PURPOSES: Record<LinkPurpose, { prefix: string; mac: string; lifetimeMs: n
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-function toBase64url(bytes: Uint8Array): string {
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-}
-
-function fromBase64url(str: string): Uint8Array<ArrayBuffer> {
-  let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
-  while (base64.length % 4) base64 += "=";
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
-function hmacKey(secret: string, usage: "sign" | "verify"): Promise<CryptoKey> {
-  return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
-}
 
 export async function createLinkToken(
   purpose: LinkPurpose,

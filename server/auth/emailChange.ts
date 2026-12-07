@@ -2,7 +2,7 @@ import type { DbPort } from "../db/port";
 import { emailChangeEmail, emailChangedNotice, sendEmail } from "../email/resend";
 import { LEGACY_CIPHERTEXT_SQL } from "../policy/e2ee";
 import { normalizeEmail } from "./googleLink";
-import { jsonObject, jsonResponse } from "./http";
+import { errorName, invalidToken, jsonObject, jsonResponse } from "./http";
 import { revokeTokens } from "./jwt";
 import { createLinkToken, readLinkToken } from "./linkToken";
 import { claimAndSend } from "./mailClaim";
@@ -30,11 +30,6 @@ const binding = (email: string, passwordHash: string) => `${email}.${passwordHas
 
 const legacyNotes = () =>
   jsonResponse(409, { error: "Notes still use the old encryption; finish re-encrypting them first", code: "legacy_notes" });
-const invalidToken = () => jsonResponse(400, { error: "Invalid or expired link", code: "invalid_token" });
-
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : typeof error;
-}
 
 async function hasLegacyNotes(db: DbPort, userId: string): Promise<boolean> {
   const row = await db.prepare(`SELECT COUNT(*) AS cnt ${LEGACY_CIPHERTEXT_SQL}`).bind(userId).first<{ cnt: number }>();
@@ -77,7 +72,7 @@ export async function requestEmailChange(env: AccountEnv, profile: PasswordProfi
 
   let outcome: "sent" | "failed" | "cooldown";
   if (await addressTaken(env.DB, newEmail, profile.id)) {
-    // Spent and dropped so this branch does work in place of the link the free branch mails.
+    // Keeps the body and status identical to the free branch; a timing difference remains (known gap).
     await hashPassword(newEmail, profile.email);
     outcome = await claimAndSend(env.DB, profile.id, async () => true);
   } else {
