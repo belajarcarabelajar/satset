@@ -8,19 +8,19 @@
  * - `BlogCategoryFilter` — category navigation rendered as a `<nav>` landmark
  *
  * Related modules:
- * - `@/types/blog` — `BlogCategory` type definition
+ * - `@/lib/blogContent` provides the `BlogTerm` type
  * - Blog index and category pages — consumers of this component
  */
 
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
-import type { BlogCategory } from '@/types/blog';
+import type { BlogTerm } from '@/lib/blogContent';
 import { cn } from '@/lib/utils';
 
 /** Props for {@link BlogCategoryFilter}. */
 interface BlogCategoryFilterProps {
   /** All available blog categories to render as filter options. */
-  categories: BlogCategory[];
+  categories: BlogTerm[];
   /** Slug of the currently active category, or `undefined` when viewing all posts. */
   activeSlug?: string;
 }
@@ -46,7 +46,7 @@ export function BlogCategoryFilter({ categories, activeSlug }: BlogCategoryFilte
         </Badge>
       </Link>
       {categories.map((category) => (
-        <Link key={category.id} to={`/blog/category/${category.slug}`}>
+        <Link key={category.slug} to={`/blog/category/${category.slug}`}>
           <Badge
             variant={activeSlug === category.slug ? 'default' : 'outline'}
             className={cn(

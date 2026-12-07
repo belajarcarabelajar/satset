@@ -17,7 +17,7 @@
 - **AI Content Generation** untuk ringkasan, perbaikan penulisan, judul, dan label otomatis
 - **E2E Encrypted Note Sharing & Team Collaboration** untuk berbagi catatan dengan aman
 - **Team Workspace Dashboard** untuk manajemen kolaborator dan role admin tim
-- **Blog & CMS Layer** untuk penulisan dan publikasi artikel dengan WYSIWYG editor
+- **Blog statis** dari file Markdown di repositori, tanpa admin atau database
 - **Forum Komunitas** untuk diskusi dan kolaborasi antar pengguna
 - **PWA Offline-First** dengan IndexedDB dan background sync untuk akses tanpa internet
 - **Integrasi Telegram** untuk input cepat dari mana saja
@@ -36,7 +36,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 | **Pengguna Kasual** | Buka web app atau install PWA, tulis catatan, selesai. | Editor, E2EE judul dan isi catatan (passphrase), pin/label, dark mode, PWA offline |
 | **Pengguna Mobile-First** | Kirim catatan cepat dari Telegram, proses nanti di web. | Semua fitur kasual + Telegram Bot, OCR gambar, inbox |
 | **Power User / Knowledge Worker** | Sinkronkan catatan ke Obsidian untuk integrasi dengan vault PKM mereka. | Semua fitur di atas + Obsidian Sync plugin, API key management |
-| **Content Writer / Marketer** | Tulis dan kelola publikasi fitur/artikel blog. | Blog & CMS Layer, WYSIWYG Editor, Trash System |
 | **Team Manager** | Mengundang kolaborator untuk berbagi akses catatan dalam satu workspace. | Team Workspace Dashboard, E2E Note Sharing |
 | **Social / Community User** | Diskusi dan berbagi wawasan di forum komunitas. | Semua fitur kasual + Forum Komunitas, Leaderboard, Achievements |
 
@@ -102,13 +101,10 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Forum service layer** untuk operasi data yang terstruktur
 - Storage via **D1 BLOB rows** (`storage` table) untuk forum attachments
 
-#### 📝 **Blog & CMS Layer** *(v2.11.0)*
+#### **Blog**
 
-- **Sistem CMS Terintegrasi** — Infrastruktur blog end-to-end tanpa party tools eksternal
-- **WYSIWYG Rich Text Editor** — Menggunakan Tiptap lengkap dengan text formatting dan SEO metadata
-- **Image Uploader** — Dukungan file upload untuk ilustrasi artikel
-- **Trash & Retention System** — Lifecycle manajemen dengan soft delete, restore, dan permanent delete
-- **Data Leakage Protection** — API security yang membatasi akses pada publikasi berstatus *Draft* dan *Trash*
+- Setiap artikel adalah satu file Markdown di `apps/web/content/blog/`, dibaca saat build; format file dan cara menerbitkan ada di `apps/web/content/blog/README.md`
+- Isi artikel adalah hak cipta pemilik; lisensi AGPL-3.0 hanya untuk kode (`apps/web/content/blog/NOTICE.md`)
 
 #### 👥 **Team Workspace** *(v2.11.0)*
 

@@ -86,11 +86,6 @@ const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 const BlogCategoryPage = lazy(() => import("./pages/blog/BlogCategory"));
 const BlogTagPage = lazy(() => import("./pages/blog/BlogTag"));
 
-// Blog admin pages (protected)
-const BlogAdminDashboard = lazy(() => import("./pages/admin/blog/BlogAdminDashboard"));
-const BlogEditor = lazy(() => import("./pages/admin/blog/BlogEditor"));
-const BlogTrash = lazy(() => import("./pages/admin/blog/BlogTrash"));
-
 // Centralized queryClient is imported from src/lib/queryClient.ts
 
 /**
@@ -147,11 +142,6 @@ const AppContent = () => {
           <Route path="/app/subscription/success" element={<ProtectedRoute><SubscriptionSuccess /></ProtectedRoute>} />
           <Route path="/app/stats" element={<Navigate to="/app/usage" replace />} />
 
-          {/* Admin Routes (Protected) */}
-          <Route path="/app/admin/blog" element={<ProtectedRoute><BlogAdminDashboard /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/new" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/edit/:id" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/trash" element={<ProtectedRoute><BlogTrash /></ProtectedRoute>} />
           <Route path="/app/team" element={<ProtectedRoute><TeamDashboard /></ProtectedRoute>} />
 
           {/* Redirects for SEO & Backward Compatibility */}
@@ -168,7 +158,9 @@ const AppContent = () => {
           <Route path="/s/:token" element={<SharedNoteView />} />
           <Route path="/blog" element={<BlogHome />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/blog/category/productivity" element={<Navigate to="/blog/category/produktivitas" replace />} />
           <Route path="/blog/category/:slug" element={<BlogCategoryPage />} />
+          <Route path="/blog/tag/obsididan" element={<Navigate to="/blog/tag/obsidian" replace />} />
           <Route path="/blog/tag/:slug" element={<BlogTagPage />} />
           <Route path="/about" element={<About />} />
           <Route path="/satset-principles" element={<SatsetPrinciples />} />

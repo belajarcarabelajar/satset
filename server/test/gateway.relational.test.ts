@@ -371,7 +371,7 @@ describe("blog", () => {
     });
   });
 
-  // The request BlogService.listByTag sends: an embedded filter on the tag link table.
+  // Posts by tag: an embedded filter on the tag link table.
   describe("posts by tag", () => {
     const byTag = (tagId: unknown, op = "eq") =>
       req("blog_posts", "select", {

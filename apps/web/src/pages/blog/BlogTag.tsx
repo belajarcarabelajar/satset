@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Tag } from 'lucide-react';
@@ -6,56 +6,22 @@ import { BlogSEO } from '@/components/blog/BlogSEO';
 import { BlogGrid } from '@/components/blog/BlogGrid';
 import { BlogPagination } from '@/components/blog/BlogPagination';
 import { BlogErrorBoundary } from '@/components/blog/BlogErrorBoundary';
-import { blogService } from '@/services/BlogService';
-import type { BlogPost, BlogTag as BlogTagType } from '@/types/blog';
+import { getTag, postsByTag } from '@/lib/blogContent';
 
 const POSTS_PER_PAGE = 12;
 
-function BlogTagContent() {
-  const { slug } = useParams<{ slug: string }>();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [tag, setTag] = useState<BlogTagType | null>(null);
-  const [totalCount, setTotalCount] = useState(0);
+function BlogTagContent({ slug }: { slug: string }) {
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const tag = useMemo(() => getTag(slug), [slug]);
+  const matches = useMemo(() => postsByTag(slug), [slug]);
 
-  const fetchData = useCallback(async () => {
-    if (!slug) return;
-    setLoading(true);
-    setNotFound(false);
-    try {
-      const result = await blogService.listByTag(slug, currentPage, POSTS_PER_PAGE);
-      setPosts(result.data);
-      setTotalCount(result.count);
-      setTag(result.tag);
-    } catch (error: unknown) {
-      // PGRST116 is the legacy PostgREST code for .single() with no rows
-      const supaError = error as { code?: string };
-      if (supaError.code === 'PGRST116') {
-        setNotFound(true);
-      } else if (import.meta.env.DEV) {
-        console.log('[ERROR] Failed to fetch tag data:', error);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [slug, currentPage]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [slug]);
-
-  useEffect(() => {
-    void fetchData();
-  }, [fetchData]);
-
-  const totalPages = Math.ceil(totalCount / POSTS_PER_PAGE);
+  const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
+  const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
 
   return (
     <>
       <BlogSEO
-        title={tag ? `#${tag.name} — Blog` : 'Tag — Blog'}
+        title={tag ? `#${tag.name} | Blog` : 'Tag | Blog'}
         description={`Browse posts tagged with ${tag?.name ?? 'this tag'}.`}
         url={`https://satset.belajarcarabelajar.com/blog/tag/${slug}`}
       />
@@ -75,11 +41,7 @@ function BlogTagContent() {
           </div>
         </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div>
-        ) : notFound ? (
+        {!tag ? (
           <div className="text-center py-16 text-muted-foreground">
             <Tag className="h-10 w-10 mx-auto mb-3 opacity-50" />
             <p className="text-lg font-medium">Tag not found</p>
@@ -105,10 +67,14 @@ function BlogTagContent() {
   );
 }
 
-const BlogTag = () => (
-  <BlogErrorBoundary>
-    <BlogTagContent />
-  </BlogErrorBoundary>
-);
+const BlogTag = () => {
+  const { slug = '' } = useParams<{ slug: string }>();
+  // Keyed by slug, so another tag starts again on page 1.
+  return (
+    <BlogErrorBoundary>
+      <BlogTagContent key={slug} slug={slug} />
+    </BlogErrorBoundary>
+  );
+};
 
 export default BlogTag;

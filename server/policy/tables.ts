@@ -443,7 +443,7 @@ export const POLICY: Record<string, TableRules> = {
     read: BLOG_POST_COLUMNS,
     publicRead: BLOG_POST_COLUMNS,
     // A getter, so every request compares published_at with the current time
-    // (ISO strings, the same comparison BlogService sends with .lte()).
+    // (ISO strings, compared the way a .lte() filter compares them).
     get publicRows() {
       return [...PUBLISHED_POSTS, { op: "or", val: `published_at.is.null,published_at.lte.${new Date().toISOString()}` }];
     },
@@ -464,7 +464,7 @@ export const POLICY: Record<string, TableRules> = {
     stamped: { updated_by: "uid" },
     mine: { col: "author_id" },
     author: { col: "author_id" },
-    // BlogService.listByTag; the row scope still applies, so a tag never reveals a draft.
+    // Posts by tag through the link table; the row scope still applies, so a tag never reveals a draft.
     embedFilters: { "blog_post_tags.tag_id": { table: "blog_post_tags", fk: "post_id", col: "tag_id", pk: "id" } },
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: {

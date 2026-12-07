@@ -1123,228 +1123,6 @@
       ]
     },
     {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_categories",
-      "action": "delete",
-      "columns": [
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_categories",
-      "action": "insert",
-      "columns": [
-        "*",
-        "<dynamic>"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_categories",
-      "action": "select",
-      "columns": [
-        "*",
-        "slug"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_categories",
-      "action": "select",
-      "columns": [
-        "*",
-        "sort_order"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_categories",
-      "action": "update",
-      "columns": [
-        "*",
-        "<dynamic>",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "count",
-      "columns": [
-        "category_id",
-        "deleted_at",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "delete",
-      "columns": [
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "insert",
-      "columns": [
-        "*",
-        "<dynamic>"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "<dynamic>",
-        "blog_categories(*)",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "published_at",
-        "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "<dynamic>",
-        "blog_categories(*)",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "status",
-        "title"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "blog_categories(*)",
-        "blog_post_tags!inner(tag_id)",
-        "blog_post_tags.tag_id",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "published_at",
-        "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "blog_categories(*)",
-        "blog_post_tags(blog_tags(*))",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "published_at",
-        "slug",
-        "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "blog_categories(*)",
-        "category_id",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "published_at",
-        "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "blog_categories(*)",
-        "deleted_at",
-        "profiles!author_id(display_name, avatar_url)",
-        "published_at",
-        "status"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "select",
-      "columns": [
-        "*",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "update",
-      "columns": [
-        "*",
-        "<dynamic>",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "update",
-      "columns": [
-        "deleted_at",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_posts",
-      "action": "update",
-      "columns": [
-        "deleted_at",
-        "id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_tags",
-      "action": "insert",
-      "columns": [
-        "*",
-        "name",
-        "slug"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_tags",
-      "action": "select",
-      "columns": [
-        "*",
-        "name"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "table": "blog_tags",
-      "action": "select",
-      "columns": [
-        "*",
-        "slug"
-      ]
-    },
-    {
       "file": "apps/web/src/services/ForumService.ts",
       "table": "forum_categories",
       "action": "select",
@@ -1543,39 +1321,21 @@
       "rpc": "e2ee_complete_migration",
       "action": "rpc",
       "columns": []
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "rpc": "get_related_posts",
-      "action": "rpc",
-      "columns": [
-        "p_limit",
-        "p_post_id"
-      ]
-    },
-    {
-      "file": "apps/web/src/services/BlogService.ts",
-      "rpc": "set_post_tags",
-      "action": "rpc",
-      "columns": [
-        "p_post_id",
-        "p_tag_ids"
-      ]
     }
   ],
   "dynamic": [],
   "counts": {
-    "calls": 134,
-    "rpc": 16,
+    "calls": 113,
+    "rpc": 14,
     "dynamic": 0,
-    "tables": 26,
-    "callsWithDynamicColumns": 21,
+    "tables": 23,
+    "callsWithDynamicColumns": 15,
     "byAction": {
-      "count": 9,
-      "delete": 15,
-      "insert": 10,
-      "select": 69,
-      "update": 25,
+      "count": 8,
+      "delete": 13,
+      "insert": 7,
+      "select": 58,
+      "update": 21,
       "upsert": 6
     },
     "byTable": {
@@ -1592,23 +1352,6 @@
         "insert": 1,
         "select": 1,
         "update": 1
-      },
-      "blog_categories": {
-        "delete": 1,
-        "insert": 1,
-        "select": 2,
-        "update": 1
-      },
-      "blog_posts": {
-        "count": 1,
-        "delete": 1,
-        "insert": 1,
-        "select": 7,
-        "update": 3
-      },
-      "blog_tags": {
-        "insert": 1,
-        "select": 2
       },
       "forum_categories": {
         "select": 4
@@ -1703,7 +1446,6 @@
       "create_team": 1,
       "e2ee_complete_migration": 1,
       "get_my_shared_link": 1,
-      "get_related_posts": 1,
       "get_shared_note_by_token": 1,
       "get_team_activity": 1,
       "get_team_analytics": 1,
@@ -1712,7 +1454,6 @@
       "import_shared_note": 1,
       "increment_thread_view": 1,
       "invite_user_to_team": 1,
-      "set_post_tags": 1,
       "transfer_team_ownership": 1,
       "update_team_member_role": 1
     }
