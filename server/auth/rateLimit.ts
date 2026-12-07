@@ -22,31 +22,36 @@ async function bucketId(scope: string, value: string): Promise<string> {
   return out;
 }
 
-// Fails open: migrations are applied by hand, and a missing or failing auth_rate table must not
-// turn every login into a 500. Only the error name is logged.
-export async function hitAuthRate(db: DbPort, buckets: AuthRateBucket[], now: number): Promise<AuthRateResult> {
-  try {
-    return await countBuckets(db, buckets, now);
-  } catch (error) {
-    console.log("[api/auth] rate limit skipped:", error instanceof Error ? error.name : typeof error);
-    return { limited: false };
-  }
-}
+const skipped = (error: unknown) =>
+  console.log("[api/auth] rate limit skipped:", error instanceof Error ? error.name : typeof error);
 
-async function countBuckets(db: DbPort, buckets: AuthRateBucket[], now: number): Promise<AuthRateResult> {
+// Fails open per bucket: migrations are applied by hand, and a missing or failing auth_rate table must
+// not turn every login into a 500. A bucket that was counted and is over its limit still limits, even
+// when another bucket's query or the prune fails. Only the error name is logged.
+export async function hitAuthRate(db: DbPort, buckets: AuthRateBucket[], now: number): Promise<AuthRateResult> {
   const windowStart = now - (now % AUTH_RATE_WINDOW_MS);
   let limited = false;
   let pruned = false;
   // Every bucket is counted even after one is over, so an attacker cannot spread attempts over buckets.
   for (const { scope, value, limit } of buckets) {
     if (!value) continue;
-    const row = await db.prepare(RATE_SQL).bind(await bucketId(scope, value), windowStart).first<{ count: number }>();
+    let row: { count: number } | null;
+    try {
+      row = await db.prepare(RATE_SQL).bind(await bucketId(scope, value), windowStart).first<{ count: number }>();
+    } catch (error) {
+      skipped(error);
+      continue;
+    }
     // Same as the inbox limiter: no returned row counts as over the limit.
     if (!row || row.count > limit) limited = true;
     // A count of 1 marks a new window for this bucket, which is rare enough to pay for the prune.
     if (row?.count === 1 && !pruned) {
-      await db.prepare("DELETE FROM auth_rate WHERE window_start < ?").bind(windowStart).run();
       pruned = true;
+      try {
+        await db.prepare("DELETE FROM auth_rate WHERE window_start < ?").bind(windowStart).run();
+      } catch (error) {
+        skipped(error);
+      }
     }
   }
   if (!limited) return { limited: false };

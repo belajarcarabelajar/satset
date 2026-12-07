@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Database } from "bun:sqlite";
+import type { DbPort } from "../db/port";
 import { AUTH_LIMITS, AUTH_RATE_WINDOW_MS, hitAuthRate, rateLimited } from "../auth/rateLimit";
 import { d1FromSqlite, freshSqlite, prodWithPendingSqlite } from "./d1Sqlite";
 
@@ -87,6 +88,38 @@ describe("hitAuthRate", () => {
     const noIp = { scope: "login:ip", value: "", limit: 1 };
     for (let i = 0; i < 3; i++) expect(await hitAuthRate(db, [noIp], IN_WINDOW)).toEqual({ limited: false });
     expect(rows(raw)).toEqual([]);
+  });
+});
+
+// Wraps the test db so the nth statement whose SQL starts with `prefix` rejects, as a transient D1 error would.
+function failingNth(inner: DbPort, prefix: string, n: number): DbPort {
+  let seen = 0;
+  return {
+    prepare(sql) {
+      const statement = inner.prepare(sql);
+      if (!sql.startsWith(prefix) || ++seen !== n) return statement;
+      const fail = async (): Promise<never> => {
+        throw new Error("D1_ERROR: transient");
+      };
+      const broken = { bind: () => broken, all: fail, first: fail, run: fail };
+      return broken;
+    },
+  };
+}
+
+describe("hitAuthRate when a later query fails", () => {
+  test("a counted bucket over its limit still limits when a later bucket's upsert throws", async () => {
+    const { db } = setup();
+    await hitAuthRate(db, [email(1)], IN_WINDOW);
+    const flaky = failingNth(db, "INSERT INTO auth_rate", 2);
+    expect(await hitAuthRate(flaky, [email(1), ip(30)], IN_WINDOW)).toEqual({ limited: true, retryAfter: 800 });
+  });
+
+  test("a counted bucket over its limit still limits when the prune DELETE throws", async () => {
+    const { db } = setup();
+    await hitAuthRate(db, [email(1)], IN_WINDOW);
+    const flaky = failingNth(db, "DELETE FROM auth_rate", 1);
+    expect(await hitAuthRate(flaky, [email(1), ip(30)], IN_WINDOW)).toEqual({ limited: true, retryAfter: 800 });
   });
 });
 
