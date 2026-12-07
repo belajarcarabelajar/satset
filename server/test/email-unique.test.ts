@@ -14,7 +14,7 @@ const OTHER_ID = "00000000-0000-4000-8000-000000000002";
 const EMAIL = "pemilik@example.com";
 const NEW_EMAIL = "baru@example.com";
 const OWNER_PASSWORD = "pemilik-asli-456";
-const SIGNUP_PASSWORD = "pendaftar-123";
+const SIGNUP_PASSWORD = "daftar-123";
 const LOOKUP = "FROM profiles WHERE lower(trim(email)) = ?";
 
 interface SentMail {
