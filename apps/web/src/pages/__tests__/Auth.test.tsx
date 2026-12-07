@@ -308,3 +308,48 @@ describe('Auth page forgot password', () => {
     expect(screen.getByRole('button', { name: 'Kirim Link Reset' })).toBeDisabled();
   });
 });
+
+describe('Auth page rate limit', () => {
+  const LIMITED = 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    issuedTokens = 0;
+  });
+
+  it('shows the Indonesian rate-limit message when login answers rate_limited', async () => {
+    mockSignIn.mockResolvedValue({
+      error: { message: 'Too many attempts. Try again later.', code: 'rate_limited' },
+    });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+
+    expect(await screen.findByText(LIMITED)).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(LIMITED);
+  });
+
+  it('shows the Indonesian rate-limit message when signup is limited', async () => {
+    mockSignUp.mockResolvedValue({ error: { message: 'Too many attempts. Try again later.', code: 'rate_limited', retryAfter: 600 } });
+    renderAuth();
+    fillSignUp();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+
+    const inTenMinutes = 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.';
+    expect(await screen.findByText(inTenMinutes)).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(inTenMinutes);
+  });
+
+  it('keeps other login errors unchanged', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials', code: 'invalid_credentials' } });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+
+    expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith('Invalid credentials');
+  });
+});

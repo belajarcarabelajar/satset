@@ -29,6 +29,7 @@ import {
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { FormFieldError } from "@/components/ui/form-field-error";
 import { CharacterCount } from "@/components/ui/character-count";
+import { rateLimitMessage } from "@/lib/rateLimitMessage";
 
 /**
  * Authentication page component.
@@ -203,7 +204,7 @@ const Auth = () => {
     }
 
     if (isSignUp) {
-      let error: { message: string } | null;
+      let error: { message: string; code?: string; retryAfter?: number } | null;
       try {
         ({ error } = await signUp(form.email.trim(), form.password, {
           display_name: form.displayName.trim(),
@@ -214,14 +215,15 @@ const Auth = () => {
       }
 
       if (error) {
-        setError(error.message);
-        toast.error(error.message);
+        const message = rateLimitMessage(error) ?? error.message;
+        setError(message);
+        toast.error(message);
       } else {
         setPendingLinkSent(true);
         setPendingEmail(form.email.trim().toLowerCase());
       }
     } else {
-      let error: { message: string; code?: string } | null;
+      let error: { message: string; code?: string; retryAfter?: number } | null;
       try {
         ({ error } = await signIn(form.email.trim(), form.password, captchaToken || undefined));
       } finally {
@@ -229,9 +231,10 @@ const Auth = () => {
       }
 
       if (error) {
-        setError(error.message);
+        const message = rateLimitMessage(error) ?? error.message;
+        setError(message);
         setLoginFailed(true);
-        toast.error(error.message);
+        toast.error(message);
       } else {
         toast.success("Login successful!");
         navigate("/app", { replace: true });
