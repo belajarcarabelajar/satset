@@ -67,7 +67,7 @@ export const quickStartSteps = [
   {
     number: 1,
     title: "Buat Akun atau Login",
-    description: "Klik tombol 'Get Started' atau 'Sign In' di halaman utama. Daftar dengan email dan password, gunakan Google Sign-In, atau gunakan magic link via email untuk proses yang lebih cepat dan aman.",
+    description: "Klik tombol 'Get Started' atau 'Sign In' di halaman utama. Daftar dengan email dan password, atau gunakan Google Sign-In.",
     icon: "👤",
   },
   {

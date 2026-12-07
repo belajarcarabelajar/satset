@@ -135,7 +135,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Email & Password** tradisional
 - **Cookie-based Persistence** untuk sesi login jangka panjang
 - **QR Code Session Transfer** untuk memindahkan login antar perangkat dengan aman
-- **Magic Links** untuk login tanpa password
 - **User Invitation** untuk mengundang pengguna baru via email
 - Session management via custom JWT (`/api/auth/*` Pages Functions)
 
