@@ -196,6 +196,17 @@ describe('old Obsidian plugin guide URLs', () => {
     },
     60_000,
   );
+
+  it(
+    'send a signed-out visitor who opens /obsidian-sync to the login page',
+    async () => {
+      open('/obsidian-sync');
+      await waitFor(() => expect(window.location.pathname).toBe('/auth'), SLOW);
+      expect(await screen.findByRole('button', { name: 'Lupa Password?' }, SLOW)).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'Integrations' })).toBeNull();
+    },
+    60_000,
+  );
 });
 
 describe('/app/admin/blog routes', () => {
