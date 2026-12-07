@@ -11,7 +11,7 @@ const TELEGRAM_BOT =
 const AES = 'AES-GCM 256-bit: Enkripsi Paling Aman yang Dipakai Internet';
 const KEBIASAAN = 'Cara Membangun Kebiasaan Mencatat yang Konsisten';
 const E2E = 'Kenapa Catatan Kamu Butuh Enkripsi End-to-End (dan Bagaimana Satset Melakukannya)';
-const OBSIDIAN = 'Sinkronisasi Satu Arah Satset ke Obsidian: Solusi Cepat Tangkap Ide';
+const OBSIDIAN = 'Arsip: Sinkronisasi Satu Arah Satset ke Obsidian';
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });

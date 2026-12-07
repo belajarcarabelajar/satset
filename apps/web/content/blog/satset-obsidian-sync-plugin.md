@@ -1,12 +1,12 @@
 ---
-title: "Sinkronisasi Satu Arah Satset ke Obsidian: Solusi Cepat Tangkap Ide"
+title: "Arsip: Sinkronisasi Satu Arah Satset ke Obsidian"
 slug: "satset-obsidian-sync-plugin"
 date: "2026-03-10T17:43:17.306+00:00"
 updated: "2026-03-20T14:47:33.137001+00:00"
 category: {"name":"Produktivitas","slug":"produktivitas"}
 tags: [{"name":"obsidian","slug":"obsidian"},{"name":"markdown","slug":"markdown"},{"name":"plugin","slug":"plugin"},{"name":"integrasi","slug":"integrasi"}]
-excerpt: "Integrasi plugin Satset untuk sinkronisasi satu arah langsung ke vault Obsidian. Tangkap ide dengan kecepatan tinggi, simpan dengan mudah sebagai markdown."
-metaDescription: "Integrasi plugin Satset untuk sinkronisasi satu arah langsung ke vault Obsidian. Tangkap ide dengan kecepatan tinggi, simpan dengan mudah sebagai markdown."
+excerpt: "Arsip: plugin Satset untuk Obsidian sudah dihentikan sejak Desember 2026 dan tidak lagi menyinkronkan catatan. Untuk memindahkan catatan ke Obsidian, pakai Export Note di Satset."
+metaDescription: "Arsip: plugin Satset untuk Obsidian sudah dihentikan sejak Desember 2026 dan tidak lagi menyinkronkan catatan. Untuk memindahkan catatan ke Obsidian, pakai Export Note di Satset."
 cover: "/api/storage/blog-images/covers/obsidian-sync.png"
 author: "Iwan Kurniawan"
 ---

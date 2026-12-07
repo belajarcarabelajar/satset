@@ -68,7 +68,7 @@ Oleh karena itu, setiap baris huruf di Satset dikunci menggunakan enkripsi _End-
 
 Aplikasi yang baik tidak akan "menyandera" data penggunanya. Kami menolak praktik _vendor lock-in_ (situasi di mana kamu dipersulit untuk memindahkan data).
 
-Coretan kilatmu di web Satset bisa kamu ekspor sebagai _file_ teks berformat Markdown (_.md_), lalu kamu simpan di _vault_ Obsidian-mu atau aplikasi lain yang membaca Markdown. Catatanmu adalah milik ekosistemmu, bukan milik _database_ tertutup kami.
+Coretan kilatmu di web Satset bisa kamu ekspor sebagai _file_ teks (_.md_ atau _.txt_), lalu kamu simpan sebagai _.md_ di _vault_ Obsidian-mu atau aplikasi lain yang membaca Markdown. Catatanmu adalah milik ekosistemmu, bukan milik _database_ tertutup kami.
 
 ---
 
