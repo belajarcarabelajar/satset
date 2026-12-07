@@ -75,3 +75,10 @@ const notV3 = (col: string) =>
 
 /** `FROM ... WHERE` for one user's legacy notes (bind: user id). Notes marked unreadable stay as they are. */
 export const LEGACY_NOTES_SQL = `FROM notes WHERE user_id = ? AND encryption_version IS NOT 'unreadable' AND (${notV3("title")} OR ${notV3("content")})`;
+
+// Value still sealed with a pre-v3 key: `v1|` or `v2|` (case-sensitive) and exactly four parts.
+const legacy = (col: string) =>
+  `(substr(${col}, 1, 3) IN ('v1|', 'v2|') AND length(${col}) - length(replace(${col}, '|', '')) = 3)`;
+
+/** `FROM ... WHERE` for one user's notes that only the email-derived legacy keyring opens (bind: user id). */
+export const LEGACY_CIPHERTEXT_SQL = `FROM notes WHERE user_id = ? AND encryption_version IS NOT 'unreadable' AND (${legacy("title")} OR ${legacy("content")})`;

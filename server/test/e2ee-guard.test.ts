@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { onRequest as notesRequest } from "../../functions/api/notes";
 import type { DbPort } from "../db/port";
+import { LEGACY_CIPHERTEXT_SQL } from "../policy/e2ee";
 import { handleDb } from "../policy/gateway";
 import { migratedDb } from "./d1Sqlite";
 import { signTestToken } from "./token";
@@ -275,5 +276,56 @@ describe("conditional migration write", () => {
     const res = await migrate("n-changed", V2_TITLE, PLAIN);
     expect(res.status).toBe(200);
     expect(body(res).count).toBe(0);
+  });
+});
+
+// Email change is refused while any note still needs the email-derived legacy keyring.
+describe("LEGACY_CIPHERTEXT_SQL", () => {
+  async function legacyCount(): Promise<number | undefined> {
+    const row = await db.prepare(`SELECT COUNT(*) AS cnt ${LEGACY_CIPHERTEXT_SQL}`).bind(A).first<{ cnt: number }>();
+    return row?.cnt;
+  }
+
+  test("a v2 note counts", async () => {
+    await seedNote("v2", V2_TITLE, V2_CONTENT);
+    expect(await legacyCount()).toBe(1);
+  });
+
+  test("a v2 title with v3 content counts once", async () => {
+    await seedNote("mixed", V2_TITLE, V3_CONTENT);
+    expect(await legacyCount()).toBe(1);
+  });
+
+  test("a four-part v1 value counts", async () => {
+    await seedNote("v1", PLAIN, "v1|a|b|c");
+    expect(await legacyCount()).toBe(1);
+  });
+
+  test("plaintext, v3 and empty notes do not count", async () => {
+    await seedNote("plain", PLAIN, PLAIN, null);
+    await seedNote("v3", V3_TITLE, V3_CONTENT, "v3");
+    await seedNote("empty", "", "", null);
+    await seedNote("null-content", "", null, null);
+    expect(await legacyCount()).toBe(0);
+  });
+
+  test("an unreadable v2 note does not count", async () => {
+    await seedNote("unreadable", V2_TITLE, V2_CONTENT, "unreadable");
+    expect(await legacyCount()).toBe(0);
+  });
+
+  test("a v1 value with two pipes and an upper-case V2 prefix do not count", async () => {
+    await seedNote("short", "v1|x|y", "V2|a|b|c");
+    expect(await legacyCount()).toBe(0);
+  });
+
+  test("another user's v2 note does not count", async () => {
+    await db
+      .prepare(
+        "INSERT INTO notes (id, user_id, title, content, pinned, labels, archived, timestamp, created_at, updated_at, encrypted, encryption_version) VALUES ('b-note', ?, ?, ?, 0, '[]', 0, 1, '2026-01-01', '2026-01-01', 1, 'v2')",
+      )
+      .bind(B, V2_TITLE, V2_CONTENT)
+      .run();
+    expect(await legacyCount()).toBe(0);
   });
 });
