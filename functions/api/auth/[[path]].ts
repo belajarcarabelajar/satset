@@ -8,6 +8,7 @@ import { claimAndSend, releaseClaim } from "../../../server/auth/mailClaim";
 import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "../../../server/auth/password";
 import { handleUpdateUser } from "../../../server/auth/updateUser";
 import { handleConfirmEmailChange } from "../../../server/auth/emailChange";
+import { handleRequestPasswordReset, handleResetPassword } from "../../../server/auth/passwordReset";
 
 // JSON.stringify leaves "</script>" intact, which would end the inline script early.
 function jsonForScript(value: unknown): string {
@@ -517,6 +518,23 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       return await handleConfirmEmailChange(request, env, jwtSecret);
     } catch (error: unknown) {
       return internalError("confirm-email-change", error);
+    }
+  }
+
+  if (path === "/api/auth/request-password-reset" && request.method === "POST") {
+    try {
+      const waitUntil = typeof context.waitUntil === "function" ? context.waitUntil.bind(context) : undefined;
+      return await handleRequestPasswordReset(request, env, jwtSecret, waitUntil);
+    } catch (error: unknown) {
+      return internalError("request-password-reset", error);
+    }
+  }
+
+  if (path === "/api/auth/reset-password" && request.method === "POST") {
+    try {
+      return await handleResetPassword(request, env, jwtSecret);
+    } catch (error: unknown) {
+      return internalError("reset-password", error);
     }
   }
 
