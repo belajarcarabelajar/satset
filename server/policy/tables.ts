@@ -661,4 +661,6 @@ export const POLICY: Record<string, TableRules> = {
   storage: closed(["bucket", "path"]),
   // Rate-limit counter of the agent inbox endpoint (migrations/0008_agent_inbox.sql).
   api_key_rate: closed(["api_key_id"]),
+  // Login, signup and account rate-limit counters (migrations/0009_auth_rate.sql); server-only.
+  auth_rate: closed(["bucket"]),
 };

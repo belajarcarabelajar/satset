@@ -47,9 +47,9 @@ describe("production schema baseline", () => {
     expect(prod.get("teams")?.has("id")).toBe(true);
   });
 
-  test("prod snapshot plus the pending migrations has 44 tables", async () => {
+  test("prod snapshot plus the pending migrations has 45 tables", async () => {
     const prod = await columnMap(prodWithPendingDb());
-    expect(prod.size).toBe(44);
+    expect(prod.size).toBe(45);
     expect(prod.has("agent_inbox")).toBe(true);
     expect(prod.has("api_key_rate")).toBe(true);
   });

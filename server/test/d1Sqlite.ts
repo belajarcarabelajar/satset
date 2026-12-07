@@ -52,7 +52,7 @@ export function freshDb(): DbPort {
  * (migrations/README.md). Remove a name once production has it and
  * prod-schema.sql is refreshed.
  */
-export const PENDING_IN_PROD: string[] = [];
+export const PENDING_IN_PROD: string[] = ["0009_auth_rate.sql"];
 
 export const pendingMigrationPaths = (): string[] => PENDING_IN_PROD.map((name) => join(MIGRATIONS_DIR, name));
 
