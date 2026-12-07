@@ -19,7 +19,7 @@
  *   - Layer 2 is checked when all notes have been loaded (loadAllNotes)
  *   - Server (D1) is the source of truth
  */
-import type { Note } from "@/hooks/useNotes";
+import type { Note } from "@/lib/notes";
 
 const LEGACY_CACHE_KEY_PREFIX = "notes_cache_";
 const LEGACY_ALL_LOADED_KEY_PREFIX = "notes_all_loaded_";

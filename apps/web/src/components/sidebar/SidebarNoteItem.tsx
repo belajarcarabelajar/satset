@@ -12,7 +12,7 @@
  */
 
 import { memo } from 'react';
-import { Note, getFormattedDate } from '@/hooks/useNotes';
+import { Note, getFormattedDate } from '@/lib/notes';
 import { stripMarkdown } from '@/utils/markdownConverter';
 import { cn } from '@/lib/utils';
 import { getSidebarStyles } from './sidebarStyles';

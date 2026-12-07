@@ -3,7 +3,7 @@ import { encryptNoteFields, isKeyValid } from "@/lib/encryption";
 import { encryptV3 } from "@/lib/e2ee/keys";
 import { syncManager } from "@/lib/syncManager";
 import type { LocalNote } from "@/lib/db";
-import type { Note } from "@/hooks/useNotes";
+import type { Note } from "@/lib/notes";
 
 export class EncryptionUnavailableError extends Error {
   constructor() {

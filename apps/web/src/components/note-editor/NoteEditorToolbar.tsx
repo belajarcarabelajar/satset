@@ -21,7 +21,7 @@
  * @module components/note-editor
  */
 
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import TitleEditor from './TitleEditor';
 import LabelManager from './LabelManager';
 import ToolbarActions from './ToolbarActions';

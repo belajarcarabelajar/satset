@@ -1,7 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-vi.mock('@/hooks/useNotes', () => ({}));
-
 import {
   isAllNotesLoaded,
   setAllNotesLoaded,

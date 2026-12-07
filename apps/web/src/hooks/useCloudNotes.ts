@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import type { Note } from "@/hooks/useNotes";
+import type { Note } from "@/lib/notes";
 import { useAuth } from "@/hooks/useAuth";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useEncryption } from "@/hooks/useEncryption";

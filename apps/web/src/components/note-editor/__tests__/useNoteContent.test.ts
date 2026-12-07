@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { useNoteContent } from '../useNoteContent';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 import { saveDraft, loadDraft, clearDraft } from '@/lib/noteDraftStorage';
 import { generateTitle } from '@/utils/titleGenerator';
 import { generateWritingAssistant } from '@/utils/writingAssistantGenerator';

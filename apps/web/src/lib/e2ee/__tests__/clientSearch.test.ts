@@ -5,7 +5,7 @@ import { generateDek, encryptV3 } from '../keys';
 import { mapRawNoteToNote, removeCachedDecryption } from '@/hooks/useNotesFetcher';
 import { notesSearchCache } from '@/lib/searchCache';
 import { notesApi } from '@/api/notesApi';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 
 const KEY_ID = 'k1';
 const TIMESTAMP = 1_700_000_000_000;

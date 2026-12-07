@@ -11,7 +11,7 @@
  * Related modules:
  * - `AudioRecorder` / `FloatingAudioButton` — shared audio-transcription pattern
  * - `api/functions/transcribe-audio` — backend transcription handler
- * - `@/hooks/useNotes` — creates the first note via `onCreateNote`
+ * - `pages/Index.tsx`: passes `onCreateNote`, which creates the first note
  */
 
 import { useState, useRef, useEffect } from 'react';
