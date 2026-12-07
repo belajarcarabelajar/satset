@@ -505,6 +505,7 @@ const RPC_ARGS: Record<string, Record<string, unknown>> = {
   get_my_shared_link: { p_note_id: "note-1" },
   import_shared_note: { p_token: "tok", p_title: V3, p_content: V3 },
   set_post_tags: { p_post_id: "post-1", p_tag_ids: ["tag-1"] },
+  get_team_members_with_profiles: { p_team_id: T },
 };
 
 describe("client contract: rpc calls", () => {

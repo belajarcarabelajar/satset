@@ -27,7 +27,7 @@ interface SearchResult {
     slug: string;
     color: string;
     icon: string;
-  };
+  } | null;
 }
 
 /** Props for the {@link ForumSearch} component. */
@@ -360,11 +360,13 @@ const ForumSearch = ({ defaultValue = '', onSearch, className }: ForumSearchProp
                         <h4 className="text-sm font-medium text-foreground line-clamp-1 flex-1">
                           {result.title}
                         </h4>
-                        <ForumCategoryBadge
-                          name={result.forum_categories.name}
-                          color={result.forum_categories.color}
-                          size="sm"
-                        />
+                        {result.forum_categories && (
+                          <ForumCategoryBadge
+                            name={result.forum_categories.name}
+                            color={result.forum_categories.color}
+                            size="sm"
+                          />
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground line-clamp-1">
                         {getSnippet(result.content)}
