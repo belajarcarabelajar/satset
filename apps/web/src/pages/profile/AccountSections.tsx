@@ -6,7 +6,8 @@ import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { InviteForm } from './InviteForm';
-import { AccordionSection, type ReauthProps } from './SectionParts';
+import type { User } from '@/api/types';
+import { AccordionSection } from './SectionParts';
 import { SecurityForms } from './SecurityForms';
 
 interface LinkProps {
@@ -139,10 +140,10 @@ export function UsageCard() {
   );
 }
 
-export function AccountSections({ backup, ...reauthProps }: ReauthProps & { backup: ReactNode }) {
+export function AccountSections({ user, backup }: { user: User; backup: ReactNode }) {
   return (
     <Accordion type="multiple" defaultValue={OPEN_SECTIONS} className="w-full space-y-4">
-      <SecurityForms {...reauthProps} />
+      <SecurityForms user={user} />
       <AccordionSection
         id="backup-notes"
         icon={Download}

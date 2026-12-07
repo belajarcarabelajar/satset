@@ -57,7 +57,7 @@ async function saveAvatar(userId: string, file: File): Promise<Selected<{ url: s
   if (!uploaded.ok) return uploaded;
   const path = uploaded.data;
   const url = toMediaUrl(api.storage.from(AVATARS).getPublicUrl(path).data.publicUrl);
-  // profiles.avatar_url wins on the next load, so it is written first and a failure stops here.
+  // profiles.avatar_url is the only stored copy of the url, so a failed write drops the upload.
   const saved = await api
     .from('profiles')
     .update({ avatar_url: url, updated_at: new Date().toISOString() })
@@ -66,8 +66,6 @@ async function saveAvatar(userId: string, file: File): Promise<Selected<{ url: s
     await api.storage.from(AVATARS).remove([path]);
     return { ok: false, error: 'Could not save the new avatar. Please try again.' };
   }
-  const { error } = await api.auth.updateUser({ data: { avatar_url: url } });
-  if (error) return { ok: false, error: 'Error uploading avatar' };
   return { ok: true, data: { url, path } };
 }
 

@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { PasswordStrengthIndicator } from '@/components/ui/password-strength-indicator';
 import { useE2ee } from '@/hooks/useE2ee';
 import { emailChangeSchema, passwordChangeSchema } from '@/lib/validation';
-import { AccordionSection, ConfirmIdentity, Field, type ReauthProps } from './SectionParts';
+import { AccordionSection, Field } from './SectionParts';
 
 function useForm<T extends Record<string, string>>(empty: T) {
   const [fields, setFields] = useState(empty);
@@ -41,20 +41,30 @@ function useForm<T extends Record<string, string>>(empty: T) {
   return { fields, bind, check, reset };
 }
 
-function EmailForm({ user, reauth, onReauth }: ReauthProps) {
+const EMAIL_ERRORS = new Map([
+  ['wrong_password', 'Current password is incorrect'],
+  ['legacy_notes', 'Buka aplikasi sampai enkripsi ulang catatan selesai, lalu coba lagi.'],
+  ['no_password', 'Akun ini masuk dengan Google, jadi email tidak bisa diganti di sini.'],
+  ['cooldown', 'Tunggu 1 menit sebelum meminta tautan baru.'],
+]);
+
+async function changeEmail(newEmail: string, currentPassword: string): Promise<string | null> {
+  const { error } = await api.auth.updateUser({ email: newEmail, currentPassword });
+  if (!error) return null;
+  return EMAIL_ERRORS.get(error.code ?? '') ?? `Failed to update email: ${error.message}`;
+}
+
+function EmailForm({ user }: { user: User }) {
   const form = useForm({ newEmail: '', password: '' });
   const [busy, setBusy] = useState(false);
-  const pending = reauth?.action === 'email' ? reauth.newEmail : null;
-  const submit = () => {
+  const submit = async () => {
     const valid = form.check(emailChangeSchema);
-    if (valid) onReauth({ action: 'email', newEmail: valid.newEmail });
-  };
-  const confirmed = async (newEmail: string) => {
+    if (!valid) return;
     setBusy(true);
-    const { error } = await api.auth.updateUser({ email: newEmail });
+    const failure = await changeEmail(valid.newEmail, valid.password);
     setBusy(false);
-    if (error) {
-      toast.error(`Failed to update email: ${error.message}`);
+    if (failure) {
+      toast.error(failure);
       return;
     }
     toast.success('Email update initiated. Please check your new email for confirmation.');
@@ -65,7 +75,7 @@ function EmailForm({ user, reauth, onReauth }: ReauthProps) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          void submit();
         }}
         className="space-y-4"
       >
@@ -87,26 +97,15 @@ function EmailForm({ user, reauth, onReauth }: ReauthProps) {
           {busy ? 'Updating...' : 'Update Email'}
         </Button>
       </form>
-      <ConfirmIdentity
-        open={pending !== null}
-        user={user}
-        actionLabel="Ubah Email"
-        onClose={() => {
-          onReauth(null);
-        }}
-        onSuccess={() => {
-          if (pending !== null) void confirmed(pending);
-        }}
-      />
     </AccordionSection>
   );
 }
 
-async function changePassword(email: string, currentPassword: string, newPassword: string): Promise<string | null> {
-  const signIn = await api.auth.signInWithPassword({ email, password: currentPassword });
-  if (signIn.error) return 'Current password is incorrect';
-  const { error } = await api.auth.updateUser({ password: newPassword });
-  return error ? `Failed to update password: ${error.message}` : null;
+async function changePassword(currentPassword: string, newPassword: string): Promise<string | null> {
+  const { error } = await api.auth.updateUser({ password: newPassword, currentPassword });
+  if (!error) return null;
+  if (error.code === 'wrong_password') return 'Current password is incorrect';
+  return `Failed to update password: ${error.message}`;
 }
 
 async function sendReset(email: string | undefined) {
@@ -126,7 +125,7 @@ function PasswordForm({ user }: { user: User }) {
     const valid = form.check(passwordChangeSchema);
     if (!valid) return;
     setBusy(true);
-    const failure = await changePassword(user.email ?? '', valid.currentPassword, valid.newPassword);
+    const failure = await changePassword(valid.currentPassword, valid.newPassword);
     setBusy(false);
     if (failure) {
       toast.error(failure);
@@ -222,11 +221,11 @@ function EncryptionItem() {
   );
 }
 
-export function SecurityForms(props: ReauthProps) {
+export function SecurityForms({ user }: { user: User }) {
   return (
     <>
-      <EmailForm {...props} />
-      <PasswordForm user={props.user} />
+      <EmailForm user={user} />
+      <PasswordForm user={user} />
       <EncryptionItem />
     </>
   );
