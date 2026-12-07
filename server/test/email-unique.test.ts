@@ -6,7 +6,7 @@ import { createLinkToken } from "../auth/linkToken";
 import { hashPassword } from "../auth/password";
 import type { DbPort, DbStatement } from "../db/port";
 import { RESEND_EMAILS_URL } from "../email/resend";
-import { d1FromSqlite, prodWithPendingSqlite } from "./d1Sqlite";
+import { d1FromSqlite, migratedSqlite } from "./d1Sqlite";
 
 const SECRET = "email-unique-test-secret";
 const OWNER_ID = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
@@ -104,14 +104,14 @@ const CHECK_YOUR_EMAIL = { status: 201, body: { verification_required: true, ema
 
 describe("migration 0010: one profile per email", () => {
   it("rejects a second profile whose email differs only in letter case", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, EMAIL, 1);
     await expect(seed(sqlite, OTHER_ID, "Pemilik@Example.COM", 0)).rejects.toThrow("UNIQUE constraint failed");
     expect(countAnyCase(sqlite, EMAIL)).toBe(1);
   });
 
   it("rejects a second profile whose email differs only by surrounding spaces", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, EMAIL, 1);
     await expect(seed(sqlite, OTHER_ID, `  ${EMAIL} `, 0)).rejects.toThrow("UNIQUE constraint failed");
     expect(countAnyCase(sqlite, EMAIL)).toBe(1);
@@ -120,13 +120,13 @@ describe("migration 0010: one profile per email", () => {
 
 describe("signup that loses the insert race", () => {
   it("answers a verified twin with the same 201 as an existing-account signup and mails the owner a notice", async () => {
-    const reference = prodWithPendingSqlite();
+    const reference = migratedSqlite();
     await seed(reference, OWNER_ID, EMAIL, 1);
     const expected = await signup(d1FromSqlite(reference));
     expect(expected).toEqual(CHECK_YOUR_EMAIL);
     sent = [];
 
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, "Pemilik@Example.com", 1);
     const ownerHash = hashOf(sqlite, OWNER_ID);
     const race = lostRace(sqlite);
@@ -140,7 +140,7 @@ describe("signup that loses the insert race", () => {
   });
 
   it("takes over an unverified twin the way an existing-account signup does", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, EMAIL, 0);
     const race = lostRace(sqlite);
 
@@ -154,7 +154,7 @@ describe("signup that loses the insert race", () => {
   });
 
   it("still answers 500 when the insert fails for another reason", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     const inner = d1FromSqlite(sqlite);
     const db: DbPort = {
       prepare: (sql: string) => {
@@ -174,7 +174,7 @@ describe("signup that loses the insert race", () => {
 
 describe("Google sign-in that loses the insert race", () => {
   it("returns the id of the profile that won", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, "Pemilik@Example.com", 1, null);
     const race = lostRace(sqlite);
 
@@ -184,7 +184,7 @@ describe("Google sign-in that loses the insert race", () => {
   });
 
   it("clears the password of an unverified twin, as the existing-profile branch does", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, EMAIL, 0);
     const race = lostRace(sqlite);
 
@@ -213,7 +213,7 @@ describe("confirm-email-change that hits the index", () => {
   }
 
   it("answers 409 email_taken and leaves the email unchanged", async () => {
-    const sqlite = prodWithPendingSqlite();
+    const sqlite = migratedSqlite();
     await seed(sqlite, OWNER_ID, EMAIL, 1);
     await seed(sqlite, OTHER_ID, "Baru@Example.com", 1);
     const hash = hashOf(sqlite, OWNER_ID);
