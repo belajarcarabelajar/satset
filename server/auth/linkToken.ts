@@ -1,7 +1,7 @@
 // Signed, expiring links for email change and password reset. Each MAC covers a purpose string and
 // the profile's current binding (email and password hash), so a token dies once either changes.
 
-import { fromBase64url, hmacKey, toBase64url } from "./emailVerification";
+import { fromBase64url, hmacKey, toBase64url } from "./jwt";
 
 export type LinkPurpose = "email-change" | "password-reset";
 
