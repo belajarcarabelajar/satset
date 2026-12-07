@@ -2,8 +2,8 @@
  * @file Writing statistics section, rendered under "Statistik" on the Usage page.
  *
  * @route /app/usage (second section; /app/stats and /stats redirect there)
- * @access Protected — requires authentication.
- * @exports PersonalStats — Default section component visualising the user's note-writing activity over time.
+ * @access Protected, requires authentication.
+ * @exports PersonalStats: default section component visualising the user's note-writing activity over time.
  *
  * Data sources:
  *  - user_stats table: authoritative totals (notes, words, streak, xp, level)
@@ -38,7 +38,7 @@ interface FreqStats {
 /**
  * Writing statistics section component.
  *
- * Metrics sourced entirely from the D1 API — no dependency on useCloudNotes.
+ * Metrics sourced entirely from the D1 API, with no dependency on useCloudNotes.
  * Avoids the infinite re-render that was caused by getAllNotesForExport including
  * `notes` in its useCallback deps, which triggered this page's useEffect on every
  * paginated batch load.
@@ -78,7 +78,7 @@ const PersonalStats = () => {
           currentLevel: data.current_level ?? 1,
         });
       } else {
-        // user_stats row not created yet — use zero-state
+        // user_stats row not created yet: use zero-state
         setDbStats({ totalNotes: 0, totalWords: 0, currentStreak: 0, totalXp: 0, currentLevel: 1 });
       }
     } catch {

@@ -2,8 +2,8 @@
  * @file Usage limits and quota dashboard page, with the personal writing statistics below.
  *
  * @route /app/usage (also the target of the old /app/stats and /stats links)
- * @access Protected — requires authentication; inside the E2EE gate because the Statistik section reads notes.
- * @exports Usage — Default page component: the "Penggunaan" section (usage against plan limits), then the "Statistik" section.
+ * @access Protected, requires authentication; inside the E2EE gate because the Statistik section reads notes.
+ * @exports Usage: default page component, the "Penggunaan" section (usage against plan limits), then the "Statistik" section.
  * @see src/hooks/useSubscription.ts for USAGE_LIMITS constants and subscription tier resolution.
  */
 import { useState, useEffect, useCallback } from 'react';
@@ -182,7 +182,7 @@ const Usage = () => {
                                     <CardContent className="p-6">
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div>
-                                                <h2 className="text-lg font-semibold text-muted-foreground mb-1">Paket Aktif Saat Ini</h2>
+                                                <h3 className="text-lg font-semibold text-muted-foreground mb-1">Paket Aktif Saat Ini</h3>
                                                 <div className="flex items-center gap-2">
                                                     <Zap className="w-6 h-6 text-yellow-500 fill-yellow-500" />
                                                     <span className="text-3xl font-bold">{tierName} Plan</span>

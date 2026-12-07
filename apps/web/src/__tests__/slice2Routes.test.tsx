@@ -105,3 +105,16 @@ describe('/app/usage route', () => {
     60_000,
   );
 });
+
+describe('/app/admin/billing route', () => {
+  it(
+    'is gone, so a signed-in user who opens it sees the 404 page',
+    async () => {
+      signIn();
+      window.history.pushState({}, '', '/app/admin/billing');
+      render(<App />);
+      expect(await screen.findByRole('heading', { name: '404' }, SLOW)).toBeTruthy();
+    },
+    60_000,
+  );
+});
