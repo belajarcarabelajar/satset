@@ -9,7 +9,7 @@ import expected from "./fixtures/expected-denials.json";
 import { prodWithPendingDb } from "./d1Sqlite";
 
 // Every client call from client-calls.json runs against seeded rows owned by
-// A (blog author, owner of team T). A call may fail only when it is listed in
+// A (owner of team T). A call may fail only when it is listed in
 // expected-denials.json, with the status written there.
 
 const A = "user-a";
@@ -154,29 +154,6 @@ const SEED: Record<string, Row[]> = {
   user_usage: [
     { id: "usage-1", user_id: A, metric_name: "ai_calls", usage_count: 1, period_type: "monthly", reset_at: NOW, created_at: NOW, updated_at: NOW },
   ],
-  blog_posts: [
-    {
-      id: "post-1",
-      title: "Judul",
-      slug: "judul",
-      content: "Isi",
-      excerpt: "Ringkas",
-      featured_image: null,
-      author_id: A,
-      category_id: "bcat-1",
-      status: "published",
-      published_at: NOW,
-      meta_title: null,
-      meta_description: null,
-      deleted_at: null,
-      updated_by: null,
-      created_at: NOW,
-      updated_at: NOW,
-    },
-  ],
-  blog_categories: [{ id: "bcat-1", name: "Umum", slug: "umum", description: null, sort_order: 1, created_at: NOW }],
-  blog_tags: [{ id: "tag-1", name: "tag", slug: "tag", created_at: NOW }],
-  blog_post_tags: [{ post_id: "post-1", tag_id: "tag-1" }],
   forum_categories: [
     {
       id: "cat-1",
@@ -315,16 +292,6 @@ const DYNAMIC: Record<string, Extra> = {
     filters: [{ op: "or", val: `total_xp.gt.5,and(total_xp.eq.5,last_active_at.gt.${NOW})` }],
   },
   "apps/web/src/pages/forum/ForumSearchResults.tsx|forum_threads|select": { filters: [orTitle("content")] },
-  "apps/web/src/services/BlogService.ts|blog_posts|select": {
-    filters: [orTitle("excerpt")],
-    orderBy: [{ column: "updated_at", ascending: false }],
-  },
-  "apps/web/src/services/BlogService.ts|blog_posts|insert": {
-    data: { title: "Baru", slug: "baru", content: "Isi", excerpt: "R", category_id: "bcat-1", status: "draft", meta_title: "M" },
-  },
-  "apps/web/src/services/BlogService.ts|blog_posts|update": { data: { title: "Ubah", content: "Isi ubah", status: "published", published_at: NOW } },
-  "apps/web/src/services/BlogService.ts|blog_categories|insert": { data: { name: "Baru", slug: "baru", description: "d", sort_order: 2 } },
-  "apps/web/src/services/BlogService.ts|blog_categories|update": { data: { name: "Ubah", description: "d2" } },
   // First setup on a device: the caller has no user_keys row yet (ACTOR below).
   "apps/web/src/hooks/useE2ee.ts|user_keys|insert": {
     data: {
@@ -504,7 +471,6 @@ const RPC_ARGS: Record<string, Record<string, unknown>> = {
   get_shared_note_by_token: { token_val: "tok" },
   get_my_shared_link: { p_note_id: "note-1" },
   import_shared_note: { p_token: "tok", p_title: V3, p_content: V3 },
-  set_post_tags: { p_post_id: "post-1", p_tag_ids: ["tag-1"] },
   get_team_members_with_profiles: { p_team_id: T },
 };
 
