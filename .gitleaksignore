@@ -1,3 +1,5 @@
 # Test fixtures flagged by generic-api-key in branch commits of the account-update PR; the values were replaced in a later commit.
 24c82b28bddb80f0737f1e0ad15f88188ac05614:server/test/link-token.test.ts:generic-api-key:124
 f5f816d202f9e6c2891165c71d6fd20859ba2f13:server/test/password-reset.test.ts:generic-api-key:250
+# Test fixture flagged by generic-api-key in a branch commit of the auth-hardening PR; the value was replaced in a later commit.
+318f300aecf5c893d7e4f4299efe662995e9211f:server/test/email-unique.test.ts:generic-api-key:17
