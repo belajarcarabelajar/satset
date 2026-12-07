@@ -320,6 +320,10 @@ const BOOLEAN_COLUMNS = new Set([
   "is_restricted",
   "is_pinned",
   "is_locked",
+  "is_banned",
+  "is_read",
+  "is_active",
+  "is_enabled",
 ]);
 
 /** Same post-processing the old handler applied: 0/1 flags to booleans and `labels` JSON to an array. */
