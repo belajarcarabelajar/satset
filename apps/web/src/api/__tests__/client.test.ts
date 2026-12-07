@@ -330,6 +330,13 @@ describe('shim auth', () => {
     expect((await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123')).error?.code).toBe('email_taken');
   });
 
+  it('passes the rate limit code and retry_after through on confirm email change', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Too many attempts. Try again later.', code: 'rate_limited', retry_after: 600 }), { status: 429 });
+    const result = await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123');
+    expect(result.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+  });
+
   it('posts the token and new password to the reset password endpoint', async () => {
     responseFactory = () => new Response(JSON.stringify({ reset: true }), { status: 200 });
     expect((await api.auth.resetPassword('pr1.abc.def', 'baru-rahasia-456')).error).toBeNull();

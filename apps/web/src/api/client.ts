@@ -336,13 +336,13 @@ async function postAuth(
   url: string,
   body: Record<string, unknown>,
   token?: string,
-): Promise<{ error: { message: string; code?: string } | null }> {
+): Promise<{ error: DbError | null }> {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     const result = await res.json().catch(() => ({}));
-    if (!res.ok) return { error: { message: result.error || 'Request failed', code: result.code } };
+    if (!res.ok) return { error: authError(result, 'Request failed') };
     return { error: null };
   } catch (err: unknown) {
     return { error: { message: err instanceof Error ? err.message : 'Request failed' } };

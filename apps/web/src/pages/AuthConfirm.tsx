@@ -14,6 +14,7 @@ import { Helmet } from "react-helmet-async";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/api/client";
+import { rateLimitMessage } from "@/lib/rateLimitMessage";
 
 type Status = "idle" | "verifying" | "verified" | "failed";
 
@@ -64,8 +65,9 @@ const AuthConfirm = () => {
     const { error } = isEmailChange
       ? await api.auth.confirmEmailChange(token, password)
       : await api.auth.verifyEmail(token, password);
-    if (error?.code === "wrong_password") {
-      setPasswordError(copy.wrongPassword);
+    const waitText = error ? rateLimitMessage(error) : null;
+    if (error?.code === "wrong_password" || waitText) {
+      setPasswordError(waitText ?? copy.wrongPassword);
       setStatus("idle");
       return;
     }
