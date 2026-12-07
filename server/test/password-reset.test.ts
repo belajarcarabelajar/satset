@@ -247,7 +247,7 @@ describe("POST /api/auth/reset-password", () => {
     expect((await post(sqlite, "reset-password", { token, password: NEW_PASSWORD })).status).toBe(200);
     const after = passwordHash(sqlite);
 
-    const res = await post(sqlite, "reset-password", { token, password: "rahasia-ketiga-789" });
+    const res = await post(sqlite, "reset-password", { token, password: "third-password-here" });
 
     expect(res.status).toBe(400);
     expect(await codeOf(res)).toBe("invalid_token");

@@ -121,7 +121,7 @@ describe("link token shape", () => {
 });
 
 describe("link mail templates", () => {
-  const TOKEN = "ec1.eyJzdWIiOiJ4In0.c2ln";
+  const TOKEN = "ec1.payload.mac";
 
   test("the email-change mail links /auth/confirm with the token in text and html", () => {
     const mail = emailChangeEmail("new@example.com", TOKEN);
