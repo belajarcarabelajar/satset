@@ -26,7 +26,8 @@
     "changelog:preview": "bun scripts/generate-changelog.ts --dry-run",
     "changelog:tsx": "bun scripts/generate-changelog.ts --format tsx --dry-run",
     "changelog:save": "bun scripts/generate-changelog.ts --format md --output release-notes/NEXT.md",
-    "build:packages": "bun run --cwd packages/cli build && bun run --cwd packages/mcp build"
+    "build:packages": "bun run --cwd packages/cli build && bun run --cwd packages/mcp build",
+    "leaks:range": "gitleaks git --redact --no-banner --log-opts=origin/main..HEAD ."
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
