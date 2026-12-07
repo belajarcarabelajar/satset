@@ -15,8 +15,8 @@ migrations/
 ├── 0006_profiles_token_valid_after.sql ← server-side logout (token revocation); in production (seen in the live schema on 2026-11-28)
 ├── 0007_profiles_email_verified.sql ← email verification for password signups (existing rows default to verified); in production (seen in the live schema on 2026-11-28)
 ├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes, two triggers; in production since 2026-11-28
-├── 0009_auth_rate.sql       ← auth_rate table and its window index for the login, signup and account-update rate limit; pending
-├── 0010_profiles_email_unique.sql ← unique index on lower(trim(email)) in profiles; pending
+├── 0009_auth_rate.sql       ← auth_rate table and its window index for the login, signup and account-update rate limit; in production since 2026-12-08
+├── 0010_profiles_email_unique.sql ← unique index on lower(trim(email)) in profiles; in production since 2026-12-08
 └── ...                      ← append-only, never edit a shipped file
 ```
 
@@ -57,15 +57,13 @@ afterwards found its two tables, three indexes and two triggers. It starts with
 a statement rather than a comment, so it also runs when comment lines are
 stripped and the SQL is passed as a single `--command` value.
 
-`0009_auth_rate.sql` and `0010_profiles_email_unique.sql` are pending. Apply
-0009 before or right after the deploy that ships the rate limit: until the
-table exists the limiter logs the error name and lets every request through.
-0010 can be applied at any time; a check on 2026-12-07 found no profiles that
-share `lower(trim(email))`. If the index creation fails on a duplicate, find
-the pair with
-`SELECT lower(trim(email)) AS e, COUNT(*) FROM profiles GROUP BY e HAVING COUNT(*) > 1`
-and resolve it with the owner before retrying. 0010 adds an index only, so
-`prod-schema.sql` does not change; 0009 adds a table.
+`0009_auth_rate.sql` and `0010_profiles_email_unique.sql` were applied to
+production on 2026-12-08 with `wrangler d1 execute --remote --file`, before the
+deploy that uses them; a `sqlite_master` check afterwards found the `auth_rate`
+table, `idx_auth_rate_window` and `idx_profiles_email_unique`. A check on
+2026-12-07 had found no profiles sharing `lower(trim(email))`. `prod-schema.sql`
+was refreshed in the same pull request; it gained only `auth_rate`, since 0010
+adds an index.
 
 `prod-schema.sql` holds tables only, so it does not carry the indexes and
 triggers of 0004 and 0008. A test that needs them builds its database from the

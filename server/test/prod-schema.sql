@@ -89,6 +89,13 @@ CREATE TABLE audit_logs (
     created_at TEXT NOT NULL
 );
 
+-- table auth_rate
+CREATE TABLE auth_rate (
+    bucket TEXT PRIMARY KEY NOT NULL,
+    window_start INTEGER NOT NULL,
+    count INTEGER NOT NULL
+);
+
 -- table blog_categories
 CREATE TABLE blog_categories (
     id TEXT PRIMARY KEY NOT NULL,
