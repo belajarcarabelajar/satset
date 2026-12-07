@@ -11,6 +11,8 @@ cover: "/api/storage/blog-images/covers/obsidian-sync.png"
 author: "Iwan Kurniawan"
 ---
 
+> **Catatan (Desember 2026):** Plugin `satset-obsidian-sync` sudah diarsipkan sejak Desember 2026 dan tidak lagi menyinkronkan catatan, karena server sync lama yang dipanggilnya sudah dimatikan. Untuk memindahkan catatan ke Obsidian, ekspor catatan dari Satset lewat **Export Note** (`Ctrl+E`), lalu simpan file itu sebagai `.md` di _vault_ Obsidian-mu. Artikel di bawah ini disimpan sebagai arsip, jadi langkah pemasangan plugin di dalamnya sudah tidak berlaku.
+
 Mencatat ide secepat kilat adalah impian setiap orang, namun terkadang aplikasi pencatat yang besar membuat kita enggan membukanya. Saat kamu sedang di jalan atau terburu-buru, menunggu _loading_ aplikasi yang lambat bisa menghilangkan inspirasi berharga tersebut. Bayangkan jika kamu bisa langsung merekam ide dalam hitungan detik tanpa ragu.
 
 Seringkali, proses memindahkan catatan singkat ke dalam _knowledge base_ utama memakan waktu dan berujung pada penumpukan teks acak. Ide brilian kamu malah terperangkap di aplikasi pesan atau alat pencatat bawaan ponsel, tanpa pernah terorganisasi. Ini membuat kamu kehilangan jejak atas pemikiran berharga tersebut.
