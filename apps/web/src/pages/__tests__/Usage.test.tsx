@@ -165,7 +165,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     renderUsage();
 
     // Check heading
-    expect(screen.getByRole('heading', { name: /Usage & Limits/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /^Penggunaan & Statistik$/ })).toBeInTheDocument();
     
     // Check package name
     expect(screen.getByText('Free Plan')).toBeInTheDocument();
@@ -271,7 +271,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     renderUsage();
 
     await waitFor(() => {
-      expect(document.title).toBe('Usage & Limits - Satset Note-taking');
+      expect(document.title).toBe('Penggunaan & Statistik - Satset Note-taking');
       const robotsMeta = document.querySelector('meta[name="robots"]');
       expect(robotsMeta).toBeInTheDocument();
       expect(robotsMeta?.getAttribute('content')).toBe('noindex, nofollow');
@@ -394,7 +394,7 @@ describe('Statistik section', () => {
     expect(screen.getByText('14:00 - 15:00')).toBeInTheDocument();
   });
 
-  it('should redirect user back to the application dashboard when the back button is clicked', async () => {
+  it('has no second back button under the statistics; the header arrow is the only one', async () => {
     renderStats();
 
     // Await database fetch loading resolution
@@ -402,11 +402,7 @@ describe('Statistik section', () => {
       expect(screen.getByText('42')).toBeInTheDocument();
     });
 
-    // Bottom block button "Kembali ke Beranda"
-    const homeBtn = screen.getByRole('button', { name: /Kembali ke Beranda/i });
-    expect(homeBtn).toBeInTheDocument();
-    fireEvent.click(homeBtn);
-    expect(mockNavigate).toHaveBeenLastCalledWith('/app');
+    expect(screen.queryByRole('button', { name: /Kembali ke Beranda/i })).toBeNull();
   });
 
   it('should support dynamic text exporting of note-taking metrics and initiate document download', async () => {

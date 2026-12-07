@@ -133,7 +133,7 @@ const Usage = () => {
     return (
         <>
             <Helmet>
-                <title>Usage & Limits - Satset Note-taking</title>
+                <title>Penggunaan & Statistik - Satset Note-taking</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
 
@@ -154,10 +154,10 @@ const Usage = () => {
                                 <div>
                                     <h1 className="text-3xl font-bold flex items-center gap-2">
                                         <Activity className="w-8 h-8 text-primary" />
-                                        Usage & Limits
+                                        Penggunaan & Statistik
                                     </h1>
                                     <p className="text-gray-600 dark:text-gray-400">
-                                        Lacak penggunaan fitur dan limit paket Anda
+                                        Lacak penggunaan fitur, limit paket, dan statistik menulis Anda
                                     </p>
                                 </div>
                             </div>

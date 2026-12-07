@@ -11,7 +11,6 @@
  */
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useNavigate } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -46,7 +45,6 @@ interface FreqStats {
  * @returns The Statistik section UI.
  */
 const PersonalStats = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
 
   // ── DB-authoritative stats (user_stats table) ────────────────────────────
@@ -428,12 +426,6 @@ ${Array.from(freqStats.dayMap.entries()).sort((a, b) => a[0] - b[0]).map(([day, 
             </CardContent>
           </Card>
 
-          {/* Back Button */}
-          <div className="flex justify-center">
-            <Button onClick={() => navigate('/app')} size="lg">
-              Kembali ke Beranda
-            </Button>
-          </div>
         </>
       )}
     </div>
