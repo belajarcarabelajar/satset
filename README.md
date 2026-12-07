@@ -38,7 +38,7 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 | **Team Manager** | Mengundang kolaborator untuk berbagi akses catatan dalam satu workspace. | Team Workspace Dashboard, E2E Note Sharing |
 | **Social / Community User** | Diskusi dan berbagi wawasan di forum komunitas. | Semua fitur kasual + Forum Komunitas, Leaderboard, Achievements |
 
-> **💡 Telegram dan Forum adalah fitur opsional.** Anda bisa menggunakan Satset sepenuhnya hanya dari web app tanpa menyentuh keduanya.
+> **Telegram dan Forum adalah fitur opsional.** Anda bisa menggunakan Satset sepenuhnya hanya dari web app tanpa menyentuh keduanya.
 
 ---
 
@@ -507,7 +507,7 @@ Catatan lama berformat v1 dan v2 dimigrasikan ke v3 di perangkat pengguna.
 
 > **Batasan:** Yang tidak dienkripsi: label, status pin, dan waktu (timestamp) catatan. Saat Anda memakai fitur AI, isi catatan tersebut dikirim ke penyedia AI. Persetujuan Anda diminta sekali di setiap perangkat, dan diminta lagi setelah logout. Pesan Telegram melewati server kami sebelum diimpor ke catatan Anda. Enkripsi baru berlaku setelah pesan itu masuk ke catatan. Catatan milik pengguna yang belum login sejak pembaruan ini tetap memakai skema enkripsi lama sampai login berikutnya. Jika passphrase enkripsi dan kunci pemulihan sama-sama hilang, catatan Anda tidak dapat dipulihkan. Rincian lengkap ada di halaman [Syarat & Ketentuan](https://satset.belajarcarabelajar.com/terms) bagian 5 (Enkripsi Sisi Klien & Risiko Kehilangan Data).
 
-> ⚠️ **Catatan untuk ekspor catatan:** Catatan didekripsi di perangkat sebelum diekspor. File hasil ekspor adalah **plaintext** dan tidak dilindungi oleh enkripsi E2E Satset. Pastikan perangkat Anda menggunakan enkripsi disk (full-disk encryption) untuk proteksi tambahan.
+> **Catatan untuk ekspor catatan:** Catatan didekripsi di perangkat sebelum diekspor. File hasil ekspor adalah **plaintext** dan tidak dilindungi oleh enkripsi E2E Satset. Pastikan perangkat Anda menggunakan enkripsi disk (full-disk encryption) untuk proteksi tambahan.
 
 ### **API Key Security**
 
