@@ -11,7 +11,7 @@ const TELEGRAM_BOT =
 const AES = 'AES-GCM 256-bit: Enkripsi Paling Aman yang Dipakai Internet';
 const KEBIASAAN = 'Cara Membangun Kebiasaan Mencatat yang Konsisten';
 const E2E = 'Kenapa Catatan Kamu Butuh Enkripsi End-to-End (dan Bagaimana Satset Melakukannya)';
-const OBSIDIAN = 'Sinkronisasi Satu Arah Satset ke Obsidian: Solusi Cepat Tangkap Ide';
+const OBSIDIAN = 'Arsip: Sinkronisasi Satu Arah Satset ke Obsidian';
 
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -177,6 +177,33 @@ describe('old taxonomy URLs', () => {
     async (from, to) => {
       open(from);
       await waitFor(() => expect(window.location.pathname).toBe(to), SLOW);
+    },
+    60_000,
+  );
+});
+
+describe('old Obsidian plugin guide URLs', () => {
+  // The plugin is archived and its guide page deleted, so old links land on Integrations.
+  it.each(['/app/obsidian-sync', '/obsidian-sync'])(
+    'send a signed-in user who opens %s to /app/integrations',
+    async (path) => {
+      localStorage.setItem(
+        'satset-session',
+        JSON.stringify({ access_token: 'token-1', user: { id: 'user-1', email: 'iwan@example.com' } }),
+      );
+      open(path);
+      await waitFor(() => expect(window.location.pathname).toBe('/app/integrations'), SLOW);
+    },
+    60_000,
+  );
+
+  it(
+    'send a signed-out visitor who opens /obsidian-sync to the login page',
+    async () => {
+      open('/obsidian-sync');
+      await waitFor(() => expect(window.location.pathname).toBe('/auth'), SLOW);
+      expect(await screen.findByRole('button', { name: 'Lupa Password?' }, SLOW)).toBeTruthy();
+      expect(screen.queryByRole('heading', { name: 'Integrations' })).toBeNull();
     },
     60_000,
   );

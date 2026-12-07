@@ -183,10 +183,10 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
 
     // Verify upgrade cards and lock screen
     expect(screen.getByText('Fitur Khusus Pro & Team')).toBeInTheDocument();
-    expect(screen.getByText(/Integrasi eksternal \(Obsidian Sync & API Keys\) hanya tersedia/)).toBeInTheDocument();
+    expect(screen.getByText(/Integrasi eksternal \(Telegram & API Keys\) hanya tersedia/)).toBeInTheDocument();
+    expect(screen.queryByText(/Obsidian/)).not.toBeInTheDocument();
     
     // Verify features list
-    expect(screen.getByText('Sinkronisasi catatan ke Obsidian')).toBeInTheDocument();
     expect(screen.getByText('Generate & kelola API Keys')).toBeInTheDocument();
     expect(screen.getByText('Integrasi Telegram Bot')).toBeInTheDocument();
 
@@ -197,12 +197,11 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
   });
 
   // 3. Test unlocked workspace for Pro/Team users
-  it('should render all three integration cards if user has Pro/Team status', async () => {
+  it('should render the Telegram and API Keys cards if user has Pro/Team status', async () => {
     renderComponent();
     await waitForLoadingToSettle();
 
     expect(screen.queryByText('Fitur Khusus Pro & Team')).not.toBeInTheDocument();
-    expect(screen.getByText('Obsidian Sync')).toBeInTheDocument();
     expect(screen.getByText('Telegram Integration')).toBeInTheDocument();
     expect(screen.getByText('API Keys')).toBeInTheDocument();
 
@@ -215,18 +214,13 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     }
   });
 
-  // 4. Test Obsidian Sync card instructions
-  it('should render Obsidian Sync card details and verification instructions link', async () => {
-    renderComponent();
+  // 4. The Obsidian plugin is archived, so the page offers neither its card nor its guide link
+  it('shows no Obsidian plugin card and no link to the archived plugin guide', async () => {
+    const { container } = renderComponent();
     await waitForLoadingToSettle();
 
-    expect(screen.getByText('Obsidian Sync')).toBeInTheDocument();
-    expect(screen.getByText(/Sinkronkan catatan Satset Anda dengan vault Obsidian lokal/)).toBeInTheDocument();
-    expect(screen.getByText('Cara kerja:')).toBeInTheDocument();
-    expect(screen.getByText('Generate API key di bawah')).toBeInTheDocument();
-    
-    const docLink = screen.getByText('Panduan Instalasi & Dokumentasi');
-    expect(docLink.closest('a')).toHaveAttribute('href', '/app/obsidian-sync');
+    expect(screen.queryByText(/Obsidian/)).not.toBeInTheDocument();
+    expect(container.querySelector('a[href*="obsidian"]')).toBeNull();
   });
 
   // 5. Test Telegram Bot Pairing guide and poll lifecycle (disconnected)
@@ -362,13 +356,13 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     await waitForLoadingToSettle();
 
     const inputName = screen.getByLabelText('Key Name');
-    fireEvent.change(inputName, { target: { value: 'Obsidian Home Sync' } });
-    expect(inputName).toHaveValue('Obsidian Home Sync');
+    fireEvent.change(inputName, { target: { value: 'Agen AI di laptop' } });
+    expect(inputName).toHaveValue('Agen AI di laptop');
 
     const generateBtn = screen.getByRole('button', { name: 'Generate Key' });
     fireEvent.click(generateBtn);
 
-    expect(mockGenerateApiKey).toHaveBeenCalledWith('Obsidian Home Sync');
+    expect(mockGenerateApiKey).toHaveBeenCalledWith('Agen AI di laptop');
 
     // Displays newly generated key
     await waitFor(() => {
@@ -425,7 +419,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
       activeKeys: [
         {
           id: 'key-active-id',
-          name: 'My Obsidian Sync Key',
+          name: 'Agen AI laptop kerja',
           token: 'satset_tok***4567',
           created_at: '2026-05-01T00:00:00Z',
           expires_at: expiryDate.toISOString(),
@@ -440,7 +434,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
 
     // Check display items
     expect(screen.getByText('Active Keys')).toBeInTheDocument();
-    expect(screen.getByText('My Obsidian Sync Key')).toBeInTheDocument();
+    expect(screen.getByText('Agen AI laptop kerja')).toBeInTheDocument();
     expect(screen.getByText('satset_tok***4567')).toBeInTheDocument();
     expect(screen.getByText('6 hari lagi')).toBeInTheDocument();
     expect(screen.getByText(/⚠️ Key ini akan kedaluwarsa dalam 6 hari/)).toBeInTheDocument();
@@ -474,7 +468,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
       expiredKeys: [
         {
           id: 'key-expired-id',
-          name: 'Old Obsidian Sync',
+          name: 'Agen AI lama',
           token: 'satset_tok***old',
           created_at: '2026-01-01T00:00:00Z',
           expires_at: '2026-04-01T00:00:00Z',
@@ -488,7 +482,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     await waitForLoadingToSettle();
 
     expect(screen.getByText('Key Kedaluwarsa')).toBeInTheDocument();
-    expect(screen.getByText('Old Obsidian Sync')).toBeInTheDocument();
+    expect(screen.getByText('Agen AI lama')).toBeInTheDocument();
     expect(screen.getByText('satset_tok***old')).toBeInTheDocument();
 
     // Test Regenerate Flow
@@ -501,7 +495,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
 
     expect(mockRevokeApiKey).toHaveBeenCalledWith('key-expired-id');
     await waitFor(() => {
-      expect(mockGenerateApiKey).toHaveBeenCalledWith('Old Obsidian Sync');
+      expect(mockGenerateApiKey).toHaveBeenCalledWith('Agen AI lama');
       expect(mockSonnerSuccess).toHaveBeenCalledWith('API key berhasil di-regenerate!');
     });
 
@@ -531,7 +525,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
       revokedKeys: [
         {
           id: 'key-revoked-id',
-          name: 'Revoked Obsidian Sync',
+          name: 'Agen AI dicabut',
           token: 'satset_token_to_mask',
           created_at: '2026-05-01T00:00:00Z',
           expires_at: '2026-08-01T00:00:00Z',
@@ -545,7 +539,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
     await waitForLoadingToSettle();
 
     expect(screen.getByText('Revoked Keys')).toBeInTheDocument();
-    expect(screen.getByText('Revoked Obsidian Sync')).toBeInTheDocument();
+    expect(screen.getByText('Agen AI dicabut')).toBeInTheDocument();
     // Tokens are masked: satset_tok••••••••mask
     expect(screen.getByText('satset_tok••••••••mask')).toBeInTheDocument();
 
@@ -579,7 +573,7 @@ describe('Integrations Page - Comprehensive Test Suite', () => {
       expect(document.querySelector('link[rel="canonical"]')).toHaveAttribute('href', 'https://satset.belajarcarabelajar.com/integrations');
       expect(document.querySelector('meta[name="description"]')).toHaveAttribute(
         'content',
-        'Manage external integrations for Satset Note-taking. Connect with Obsidian and other tools.',
+        'Manage external integrations for Satset Note-taking. Connect Telegram, API keys and AI agents.',
       );
       expect(document.querySelector('meta[property="og:title"]')).toHaveAttribute('content', 'Integrations - Satset Note-taking');
       expect(document.querySelector('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');

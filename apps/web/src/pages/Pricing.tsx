@@ -101,7 +101,7 @@ const Pricing = () => {
   const pageUrl = `${siteUrl}/pricing`;
   const title = "Pricing & Plans — Satset Note-taking";
   const description =
-    "Choose the right plan for your note-taking needs. Start for free, or upgrade to Pro for unlimited AI and Obsidian Sync.";
+    "Choose the right plan for your note-taking needs. Start for free, or upgrade to Pro for unlimited notes and AI.";
 
   const structuredData = {
     "@context": "https://schema.org",

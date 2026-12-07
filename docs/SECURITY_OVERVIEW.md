@@ -31,13 +31,12 @@ menggambarkan kebijakan database dan Edge Function dari backend lama yang sudah 
 | Fitur AI | Izin per perangkat, label tetap | Teks catatan dikirim ke fitur AI hanya setelah pengguna menyetujui dialog izin di perangkat itu, dan aksi AI diberi label permanen. Teks yang dikirim ke AI keluar dari perlindungan E2EE. |
 | Telegram | Teks polos sampai diimpor | Pesan bot masuk ke `telegram_inbox` sebagai teks polos (Telegram juga melihatnya). Perangkat mengenkripsinya ke v3 saat impor, lalu menghapus baris inbox. |
 | Inbox agen AI | Tersegel di mesin agen | Agen (MCP server atau CLI) mengenkripsi catatan di mesinnya ke kunci publik inbox milik pengguna (ECDH P-256, HKDF-SHA256, AES-256-GCM) dan mengirim amplop ke `POST /api/agent/inbox` dengan API key yang hanya bisa menulis. Server tidak pernah melihat teks catatan dari agen. Yang dilihat server: ukuran dan waktu tiap item, API key mana yang menulis, kunci publik inbox dan id kuncinya, serta label setelah catatan diimpor (label catatan tidak dienkripsi). Kunci privat inbox disimpan terbungkus DEK; perangkat yang terbuka mengimpor item jadi catatan v3 lalu menghapus barisnya. Rincian: [AGENT_API.md](AGENT_API.md). |
-| Obsidian Sync | Teks polos di vault, server sync tidak aktif | Plugin (`satset-obsidian-sync`) menyimpan catatan sebagai file `.md` polos dan memanggil `api.belajarcarabelajar.com/functions/v1/sync-notes`, host yang sudah tidak ter-resolve; D1 tidak punya handler `sync-notes`. Gunakan enkripsi disk (BitLocker, FileVault, LUKS). |
+| Obsidian Sync | Diarsipkan | Plugin (`satset-obsidian-sync`) diarsipkan sejak Desember 2026 dan halaman Obsidian Sync di aplikasi sudah dihapus. Plugin itu memanggil `api.belajarcarabelajar.com/functions/v1/sync-notes`, host yang sudah tidak ter-resolve; D1 tidak punya handler `sync-notes`. Catatan dipindah ke Obsidian lewat ekspor, yang menghasilkan file teks polos. Gunakan enkripsi disk (BitLocker, FileVault, LUKS). |
 
 ## Belum ditangani
 
 Rinciannya ada di bagian Follow-ups kedua plan.
 
-- Plugin Obsidian belum mendukung enkripsi passphrase.
 - Selama aplikasi terbuka dan kunci aktif, catatan terdekripsi ada di cache `sessionStorage`. Cache itu dikosongkan saat logout dan saat perangkat tidak punya kunci.
 
 - `is_banned` belum ditegakkan.

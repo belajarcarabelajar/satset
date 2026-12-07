@@ -60,7 +60,6 @@ const Status = lazy(() => import("./pages/Status"));
 const Shortcuts = lazy(() => import("./pages/Shortcuts"));
 const SharedNoteView = lazy(() => import("./pages/SharedNoteView"));
 const Integrations = lazy(() => import("./pages/Integrations"));
-const ObsidianSync = lazy(() => import("./pages/ObsidianSync"));
 const AgenAiGuide = lazy(() => import("./pages/AgenAiGuide"));
 const ReportSecurity = lazy(() => import("./pages/ReportSecurity"));
 const Leaderboard = lazy(() => import("./pages/Community"));
@@ -133,7 +132,8 @@ const AppContent = () => {
           <Route path="/app/community/forum/c/:categorySlug" element={<ProtectedRoute><ForumCategory /></ProtectedRoute>} />
           <Route path="/app/community/forum/t/:threadId" element={<ProtectedRoute><ForumThread /></ProtectedRoute>} />
           <Route path="/app/community/forum/search" element={<ProtectedRoute><ForumSearchResults /></ProtectedRoute>} />
-          <Route path="/app/obsidian-sync" element={<ProtectedRoute><ObsidianSync /></ProtectedRoute>} />
+          {/* The Obsidian plugin is archived; old links to its guide land on Integrations */}
+          <Route path="/app/obsidian-sync" element={<Navigate to="/app/integrations" replace />} />
           <Route path="/app/shortcuts" element={<ProtectedRoute><Shortcuts /></ProtectedRoute>} />
 
           {/* Billing & Subscription Routes (Protected) */}
@@ -145,7 +145,7 @@ const AppContent = () => {
           <Route path="/app/team" element={<ProtectedRoute><TeamDashboard /></ProtectedRoute>} />
 
           {/* Redirects for SEO & Backward Compatibility */}
-          <Route path="/obsidian-sync" element={<Navigate to="/app/obsidian-sync" replace />} />
+          <Route path="/obsidian-sync" element={<Navigate to="/app/integrations" replace />} />
           <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
           <Route path="/notifications" element={<Navigate to="/app/notifications" replace />} />
           <Route path="/leaderboard" element={<Navigate to="/app/leaderboard" replace />} />

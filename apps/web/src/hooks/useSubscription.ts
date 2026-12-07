@@ -18,7 +18,6 @@ const FEATURE_GATES: Record<string, PlanTier[]> = {
   // Pro features
   "unlimited_notes": ["pro", "team"],
   "telegram_integration": ["pro", "team"],
-  "obsidian_sync": ["pro", "team"],
   "advanced_analytics": ["pro", "team"],
   "audio_transcription": ["pro", "team"],
   "ai_title_generation": ["pro", "team"],
@@ -91,7 +90,6 @@ export const PLAN_FEATURES: Record<string, string[]> = {
     "Everything in Free",
     "Unlimited notes",
     "Telegram integration",
-    "Obsidian sync",
     "AI title generation",
     "Audio transcription",
     "Voice recording",

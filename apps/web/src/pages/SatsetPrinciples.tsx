@@ -26,7 +26,7 @@ const SatsetPrinciples = () => {
   const siteUrl = "https://satset.belajarcarabelajar.com";
   const pageUrl = `${siteUrl}/satset-principles`;
   const title = "Prinsip Satset - Filosofi Produktivitas yang Mengutamakan Kecepatan dan Keamanan";
-  const description = "Pelajari filosofi Satset: Velocity, Simplicity, Intelligence, Security, dan Interoperability. Satset adalah filosofi produktivitas dengan enkripsi AES-GCM 256-bit untuk judul dan isi catatan, serta integrasi Obsidian Sync.";
+  const description = "Pelajari filosofi Satset: Velocity, Simplicity, Intelligence, Security, dan Interoperability. Satset adalah filosofi produktivitas dengan enkripsi AES-GCM 256-bit untuk judul dan isi catatan, ekspor Markdown standar, dan API agen.";
   const imageUrl = "https://storage.googleapis.com/gpt-engineer-file-uploads/a0sdQp4s3gMMZYU4tiVFgibKXcv2/social-images/social-1763461850091-1f4dd.png";
 
   return (
@@ -112,7 +112,7 @@ const SatsetPrinciples = () => {
             <p className="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
               Satset bukan sekadar aplikasi pencatat biasa. Ini adalah filosofi produktivitas yang mengutamakan
               kecepatan, kesederhanaan, enkripsi end-to-end untuk judul dan isi catatan, kecerdasan AI, dan keterbukaan
-              melalui integrasi Obsidian Sync.
+              melalui ekspor Markdown standar dan API agen.
             </p>
           </div>
 
@@ -213,18 +213,17 @@ const SatsetPrinciples = () => {
                   <div>
                     <CardTitle className="text-2xl">Prinsip Interoperability</CardTitle>
                     <CardDescription className="text-base">
-                      Catatan Anda, di ekosistem Anda—termasuk Obsidian
+                      Catatan Anda, di ekosistem Anda
                     </CardDescription>
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-700 dark:text-gray-300 leading-relaxed">
-                  Satset tidak mengunci data Anda. Dengan integrasi Obsidian Sync bawaan, catatan Anda
-                  otomatis tersinkronisasi ke vault Obsidian sebagai file Markdown standar—siap diolah dengan
-                  plugin, graph view, atau workflow apapun yang Anda suka. Catatan yang disinkronkan didekripsi
-                  di perangkat Anda sebelum disimpan ke vault, sehingga tetap dalam kendali Anda sepenuhnya.
-                  Disarankan menggunakan Full Disk Encryption (BitLocker/FileVault) untuk melindungi file lokal.
+                  Satset tidak mengunci data Anda. Ekspor catatan sebagai file Markdown standar yang bisa
+                  dibuka di Obsidian atau editor apa pun. Agen AI Anda juga bisa menyimpan catatan ke Satset
+                  lewat API agen, dengan satset CLI atau server MCP. File hasil ekspor tersimpan di perangkat
+                  Anda, jadi disarankan menggunakan Full Disk Encryption (BitLocker/FileVault) untuk melindunginya.
                 </p>
               </CardContent>
             </Card>
@@ -257,7 +256,7 @@ const SatsetPrinciples = () => {
                   <li>• Langsung tulis, catatan langsung ada</li>
                   <li>• AI bantu generate judul otomatis</li>
                   <li>• Keyboard shortcut untuk semua aksi</li>
-                  <li>• Sync ke Obsidian sebagai Markdown standar</li>
+                  <li>• Ekspor catatan sebagai Markdown standar</li>
                   <li>• E2EE untuk judul dan isi catatan: server hanya menyimpan ciphertext keduanya</li>
                   <li>• Auto-save &amp; cloud sync terenkripsi</li>
                 </ul>

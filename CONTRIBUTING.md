@@ -72,6 +72,6 @@ Guidelines:
 
 This repository is licensed under the [GNU AGPL-3.0](./LICENSE) (AGPL-3.0-only). Contributions are inbound=outbound: by opening a pull request you agree that your contribution is licensed under the same license as the files it changes. There is no contributor license agreement and no DCO sign-off.
 
-The client packages live in their own repositories under the MIT License, for example the [Obsidian plugin](https://github.com/belajarcarabelajar/satset-obsidian-sync).
+The client packages live in their own repositories under the MIT License, for example the archived [Obsidian plugin](https://github.com/belajarcarabelajar/satset-obsidian-sync).
 
 The name "Satset Notetaking" is not covered by the code license; see [TRADEMARKS.md](./TRADEMARKS.md).

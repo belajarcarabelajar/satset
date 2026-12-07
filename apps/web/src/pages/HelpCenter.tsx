@@ -50,7 +50,7 @@ const HelpCenter = () => {
   const siteUrl = "https://satset.belajarcarabelajar.com";
   const pageUrl = `${siteUrl}/help`;
   const title = "Pusat Bantuan - Satset Note-taking";
-  const description = "Pusat bantuan Satset Note-taking. Temukan jawaban atas pertanyaan Anda, troubleshooting, dan panduan lengkap untuk menggunakan aplikasi — termasuk Telegram Bot, Obsidian Sync, Agen AI, OCR, dan fitur lainnya.";
+  const description = "Pusat bantuan Satset Note-taking. Temukan jawaban atas pertanyaan Anda, troubleshooting, dan panduan lengkap untuk menggunakan aplikasi, termasuk Telegram Bot, Agen AI, OCR, dan fitur lainnya.";
 
   const helpArticles: HelpArticle[] = [
     {
@@ -91,7 +91,6 @@ const HelpCenter = () => {
 - **Search**: Cari catatan dengan Ctrl/Cmd + K
 - **Dark Mode**: Toggle dengan Ctrl/Cmd + Shift + D
 - **Telegram Bot**: Capture catatan dari mana saja via Telegram
-- **Obsidian Sync**: Sinkronkan catatan ke vault Obsidian Anda
       `
     },
     {
@@ -168,51 +167,6 @@ const HelpCenter = () => {
 - Pesan tidak masuk? Cek status koneksi dengan /status
 - Teks foto tidak terbaca? Pastikan OCR foto Telegram aktif, kuota foto bulan ini belum habis, dan foto cukup jelas
 - Keyboard shortcut Ctrl+Shift+I untuk buka inbox langsung
-      `
-    },
-    {
-      id: "obsidian-sync",
-      title: "Obsidian Sync Plugin",
-      category: "Fitur",
-      icon: RefreshCw,
-      keywords: ["obsidian", "sync", "plugin", "vault", "markdown", "sinkronisasi", "one-way"],
-      content: `
-**Sinkronisasi satu arah dari Satset ke Obsidian (sejak v1.7.0):**
-
-**1. Cara Install Plugin**
-- Download plugin dari repository satset-obsidian-sync
-- Copy ke folder .obsidian/plugins/ di vault Anda
-- Aktifkan plugin di Obsidian → Settings → Community Plugins
-- Masukkan API Key Anda (generate di Profile → API Keys)
-- Tentukan folder sinkronisasi di vault
-
-**2. Cara Kerja Sync (Satset → Obsidian)**
-- Catatan di Satset Web otomatis sync sebagai file .md di Obsidian
-- Perubahan yang Anda buat di Obsidian tidak dikirim kembali ke Satset Web
-- Label di Satset = tags di frontmatter Obsidian
-- Title, content, labels, dan timestamps semua tersinkron
-
-**3. Status Indikator**
-- 🟢 Synced — Semua catatan sinkron
-- 🟡 Syncing — Proses sinkronisasi berjalan
-- 🔴 Error — Ada masalah, cek log
-- ⚫ Offline — Tidak ada koneksi
-
-**4. Conflict Resolution**
-- Strategi default: last-write-wins
-- Backup otomatis dibuat sebagai {title}.conflict.md
-- Anda bisa review dan merge manual dari file conflict
-
-**5. Selective Sync**
-- Pilih folder spesifik untuk sync
-- Exclude catatan yang diarsipkan
-- Filter by tag/label
-
-**6. Performa**
-- ~100 catatan sync dalam ~2 detik
-- Batch operations untuk efisiensi
-- ⚠️ Gambar >1MB dalam catatan belum di-sync
-- ⚠️ Plugin belum mendukung Obsidian Mobile
       `
     },
     {
@@ -335,14 +289,14 @@ Panduan lengkap: [Panduan Agen AI](/panduan/agen-ai)
       title: "Manajemen API Key",
       category: "Fitur",
       icon: Key,
-      keywords: ["api", "key", "token", "generate", "revoke", "obsidian", "integrasi"],
+      keywords: ["api", "key", "token", "generate", "revoke", "agen", "cli", "mcp", "integrasi"],
       content: `
 **Kelola API key untuk integrasi (sejak v1.6.0):**
 
 **1. Untuk Apa API Key?**
-- Menghubungkan Obsidian Sync Plugin dengan akun Satset Anda
+- Menghubungkan agen AI lewat CLI atau MCP dengan akun Satset Anda (key "Agent" dibuat saat Anda klik "Hubungkan agen" di Profile → Integrations)
 - Autentikasi integrasi pihak ketiga
-- Setiap key bisa diberi nama sesuai tujuan (misal: "Obsidian Desktop")
+- Setiap key bisa diberi nama sesuai tujuan (misal: "Laptop kerja")
 
 **2. Cara Generate API Key**
 - Buka Profile → API Keys
@@ -528,14 +482,7 @@ Panduan lengkap: [Panduan Agen AI](/panduan/agen-ai)
 - Pilih versi yang ingin disimpan
 - Paste konten yang di-copy jika perlu
 
-**4. Obsidian Sync Tidak Berjalan**
-- Cek status indikator plugin (🟢/🟡/🔴/⚫)
-- Pastikan API Key valid dan belum di-revoke
-- Cek koneksi internet
-- Restart plugin atau Obsidian jika perlu
-- Lihat file .conflict.md untuk catatan dengan conflict
-
-**5. Tips Mencegah Masalah Sync**
+**4. Tips Mencegah Masalah Sync**
 - Selalu gunakan versi terbaru aplikasi
 - Jangan force close saat sedang sync
 - Export backup secara berkala
@@ -593,22 +540,20 @@ Lihat detail teknis di halaman **[Security Deep Dive](/security)**
 
 **1. Export Single Note**
 - Buka catatan yang ingin di-export
-- Klik menu (3 titik) di toolbar
-- Pilih "Export Note"
-- File .md (Markdown) akan ter-download
+- Klik ikon Export note di toolbar, atau tekan Ctrl+E
+- Di tablet dan HP, pilih "Export Note" dari menu toolbar
+- File .md ter-download bila toolbar Rich Text aktif, atau file .txt bila tidak
 
-**2. Export All Notes**
-- Buka sidebar
-- Klik menu (3 titik) di header sidebar
-- Pilih "Export All Notes"
-- Semua catatan akan di-download sebagai 1 file .md
-- Separator "---" antar catatan
+**2. Backup Semua Catatan**
+- Buka halaman Profile
+- Di bagian "Backup Notes", klik "Download Backup"
+- Semua catatan aktif di-download sebagai 1 file .txt
+- Catatan yang diarsipkan tidak ikut
 
 **3. Format Export**
-- Markdown (.md) format
-- Formatting lengkap dipertahankan (bold, italic, heading, list, dll.)
-- Termasuk title dan content
-- Kompatibel dengan Obsidian, Notion, dan editor Markdown lainnya
+- Export Note: judul sebagai heading, lalu isi catatan
+- Backup: tiap catatan berisi judul, label, tanggal dibuat, dan isi
+- File .md: Kompatibel dengan Obsidian, Notion, dan editor Markdown lainnya
 
 **Import Catatan:**
 
@@ -622,16 +567,11 @@ Lihat detail teknis di halaman **[Security Deep Dive](/security)**
 - Pesan suara dan dokumen (file) belum didukung
 - Pesan masuk ke Inbox; proses inbox untuk membuat catatan terenkripsi
 
-**3. Obsidian Sync tidak mengimpor**
-- Plugin Obsidian Sync hanya mengirim catatan dari Satset ke Obsidian (satu arah)
-- File .md di vault Obsidian tidak masuk ke Satset; pakai Import dari File di atas
-
 **Tips Backup:**
 - Export berkala (mingguan/bulanan)
 - Simpan backup di cloud (Google Drive, Dropbox)
 - Rename file dengan tanggal (backup-2026-02-17.md)
 - Test restore sesekali untuk memastikan backup valid
-- Alternatif: gunakan Obsidian Sync sebagai backup otomatis
       `
     },
     {
@@ -667,11 +607,7 @@ Lihat detail teknis di halaman **[Security Deep Dive](/security)**
 - Hanya catatan dengan label tersebut yang muncul
 - Klik "All Notes" untuk clear filter
 
-**4. Label → Obsidian Tags**
-- Jika menggunakan Obsidian Sync, label otomatis menjadi tags di frontmatter
-- Perubahan tag di Obsidian tidak mengubah label di Satset
-
-**5. Search + Label**
+**4. Search + Label**
 Combine search dengan filter label:
 - Filter by label terlebih dahulu
 - Gunakan Ctrl/Cmd + K untuk search dalam hasil filter
@@ -771,7 +707,6 @@ Satset adalah web app, buka di browser mobile:
 
 **5. Keterbatasan Mobile**
 - Tour interaktif hanya tersedia di desktop (layar ≥ 1024px)
-- Obsidian Sync Plugin belum mendukung Obsidian Mobile
 - Rich text toolbar mungkin lebih compact di layar kecil
       `
     },
@@ -817,7 +752,6 @@ Satset adalah web app, buka di browser mobile:
 ⚠️ **Karena Client-Side Encryption, kami tidak bisa reset data Anda!**
 - Jika lupa password → tidak bisa recover catatan terenkripsi
 - Export backup adalah satu-satunya cara recovery
-- Obsidian Sync bisa menjadi backup tambahan (file .md di vault)
 
 **7. Red Flags**
 🚨 Segera contact support jika:
@@ -949,10 +883,10 @@ Offline mode otomatis aktif:
               },
               {
                 "@type": "Question",
-                "name": "Bagaimana cara sinkronisasi Satset dengan Obsidian?",
+                "name": "Bagaimana cara menghubungkan agen AI ke Satset?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Install plugin satset-obsidian-sync di vault Obsidian Anda, masukkan API Key dari Profile → API Keys, dan tentukan folder sinkronisasi. Catatan dikirim satu arah dari Satset ke Obsidian sebagai file .md."
+                  "text": "Buka Profile → Integrations, klik \"Hubungkan agen\" di kartu \"Agen AI\" (paket Pro atau Team), lalu pasangkan string pairing di mesin agen. Claude Code, Codex, OpenCode, dan agen lain menyimpan catatan lewat MCP atau CLI ke inbox agen Anda; agen hanya bisa menulis, dan catatan masuk setelah Anda mengimpornya."
                 }
               },
               {
@@ -976,7 +910,7 @@ Offline mode otomatis aktif:
                 "name": "Bagaimana cara export dan backup catatan?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Klik menu (3 titik) di toolbar lalu Export Note, atau Export All Notes dari sidebar. File di-download dalam format Markdown (.md). Alternatif backup: Obsidian Sync sebagai backup otomatis."
+                  "text": "Untuk satu catatan, klik ikon Export note di toolbar atau tekan Ctrl+E; file berformat .md bila toolbar Rich Text aktif, atau .txt bila tidak. Untuk semua catatan, buka halaman Profile, bagian Backup Notes, lalu klik Download Backup; semua catatan aktif di-download sebagai satu file .txt."
                 }
               },
               {
@@ -1043,7 +977,7 @@ Offline mode otomatis aktif:
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
                   <Input
                     type="text"
-                    placeholder="Cari artikel bantuan... (contoh: telegram, obsidian, login, encryption)"
+                    placeholder="Cari artikel bantuan... (contoh: telegram, agen, login, encryption)"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="pl-10 pr-4 py-3 text-base"
