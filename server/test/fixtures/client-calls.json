@@ -910,38 +910,6 @@
       ]
     },
     {
-      "file": "apps/web/src/pages/Profile.tsx",
-      "table": "profiles",
-      "action": "select",
-      "columns": [
-        "avatar_url",
-        "display_name",
-        "id",
-        "phone_number"
-      ]
-    },
-    {
-      "file": "apps/web/src/pages/Profile.tsx",
-      "table": "profiles",
-      "action": "update",
-      "columns": [
-        "avatar_url",
-        "id",
-        "updated_at"
-      ]
-    },
-    {
-      "file": "apps/web/src/pages/Profile.tsx",
-      "table": "profiles",
-      "action": "update",
-      "columns": [
-        "display_name",
-        "id",
-        "phone_number",
-        "updated_at"
-      ]
-    },
-    {
       "file": "apps/web/src/pages/SharedNoteView.tsx",
       "table": "user_keys",
       "action": "select",
@@ -1130,6 +1098,38 @@
         "display_name",
         "forum_role",
         "id"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/profile/AvatarUpload.tsx",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "avatar_url",
+        "id",
+        "updated_at"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/profile/ProfileInfoForm.tsx",
+      "table": "profiles",
+      "action": "select",
+      "columns": [
+        "avatar_url",
+        "display_name",
+        "id",
+        "phone_number"
+      ]
+    },
+    {
+      "file": "apps/web/src/pages/profile/ProfileInfoForm.tsx",
+      "table": "profiles",
+      "action": "update",
+      "columns": [
+        "display_name",
+        "id",
+        "phone_number",
+        "updated_at"
       ]
     },
     {

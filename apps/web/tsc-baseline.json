@@ -67,9 +67,6 @@
     "apps/web/src/pages/Index.tsx": {
       "TS2322": 3
     },
-    "apps/web/src/pages/Profile.tsx": {
-      "TS2339": 3
-    },
     "apps/web/src/pages/SharedNoteView.tsx": {
       "TS2339": 1
     },
@@ -104,5 +101,5 @@
       "TS2769": 1
     }
   },
-  "total": 63
+  "total": 60
 }

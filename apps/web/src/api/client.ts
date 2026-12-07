@@ -554,6 +554,14 @@ export const api = {
       return await postAuth('/api/auth/verify-email', { token, password });
     },
 
+    // No server route changes a password, an email or user metadata yet, so every call fails with
+    // this message. The real route is follow-up F4 of plan 2026-12-07-satset-simplify.
+    async updateUser(
+      _attributes: { email: string } | { password: string } | { data: { avatar_url: string } },
+    ): Promise<{ data: null; error: DbError | null }> {
+      return { data: null, error: { message: 'Updating account details is not available yet' } };
+    },
+
     async signInWithPassword(credentials: PasswordCredentials) {
       try {
         const res = await fetch('/api/auth/login', {
