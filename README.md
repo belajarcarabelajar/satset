@@ -63,7 +63,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **OCR otomatis** menggunakan Claude Haiku 5.5 (Anthropic) untuk ekstraksi teks dari gambar
 - Dukungan berbagai format file: `.txt`, `.md`, `.csv`, `.json`, `.pdf`, `.docx`, `.xlsx`, `.pptx`
 - Pairing mudah dengan kode verifikasi 6 karakter
-- Notifikasi real-time untuk catatan baru di inbox
 
 #### 🔄 **Sinkronisasi Obsidian** *(Opsional)*
 
@@ -94,7 +93,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 #### 💬 **Community Forum** *(v2.7.0)*
 
 - **Forum diskusi** lengkap dengan sistem kategori, threads, dan replies
-- **Real-time updates** untuk thread dan reply baru
 - **File/image attachments** — upload gambar dan file ke threads dan replies (maks 5MB, 3 file per post)
 - **Drag & drop** support untuk upload attachments di desktop
 - **Format didukung:** JPEG, PNG, GIF, WebP, TXT
@@ -187,7 +185,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 
 - **Toolbar Avatar** — Ikon profil circular dengan fallback chain: profiles table → Google `user_metadata` → initials
 - **Avatar uploads** — Upload foto profil langsung dari halaman Profile
-- **Real-time subscription** untuk live avatar updates di seluruh aplikasi
 - **Profile Management** — Enhanced profile page dengan transfer history
 - **Notification Bell** — Radix UI Popover untuk aksesibilitas mobile, viewport-safe positioning dengan `collisionPadding`
 
@@ -286,13 +283,11 @@ satset-notetaking/
 │   │   ├── Community.tsx    # Leaderboard, achievements, challenges
 │   │   ├── Integrations.tsx # Telegram integration setup
 │   │   ├── ObsidianSync.tsx # Obsidian sync configuration
-│   │   ├── Stats.tsx        # Personal analytics & statistik
 │   │   ├── Status.tsx       # System status & health
 │   │   ├── Security.tsx     # Security deep dive documentation
 │   │   ├── ReportSecurity.tsx # Security vulnerability reporting
 │   │   ├── Shortcuts.tsx    # Keyboard shortcuts reference
 │   │   ├── Changelog.tsx    # Release history (auto-parsed dari CHANGELOG.md)
-│   │   ├── Demo.tsx         # Demo/preview page
 │   │   ├── About.tsx        # About Satset
 │   │   ├── SatsetPrinciples.tsx # Prinsip & filosofi Satset
 │   │   ├── BeginnerGuide.tsx # Panduan pemula
