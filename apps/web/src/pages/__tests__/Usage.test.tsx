@@ -181,7 +181,8 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
 
     // Check note metrics
     expect(screen.getByText('Note Storage')).toBeInTheDocument();
-    expect(screen.getByText('20 / 50')).toBeInTheDocument();
+    // PersonalStats also queries notes, so the call check above can pass before the count arrives.
+    expect(await screen.findByText('20 / 50')).toBeInTheDocument();
 
     // Check AI title usage (5 out of 10)
     expect(screen.getByText('AI Title Generation')).toBeInTheDocument();
