@@ -29,3 +29,6 @@ Istilah proyek satset. Hanya arti, tanpa detail implementasi.
 - **Kotak masuk agen (agent inbox):** tempat server menyimpan amplop tersegel dari agen sampai web app yang terbuka mengimpornya jadi catatan.
 - **Pasangan kunci inbox (inbox keypair):** kunci publik dan kunci privat per user untuk kotak masuk agen; kunci privat disimpan terbungkus DEK.
 - **Amplop tersegel (sealed envelope):** catatan agen yang sudah dienkripsi ke kunci publik inbox, satu-satunya bentuk yang dilihat server.
+- **Zona ketat (strict zone):** berkas yang dijaga aturan lint ketat; berkas masuk saat slice-nya menulis ulang berkas itu dan tidak pernah keluar.
+- **Slice:** satu pull request program penyederhanaan, dinilai dari hitungan sebelum dan sesudah.
+- **Batas bertipe (typed boundary):** satu tempat jawaban server di-parse menjadi hasil bertipe.

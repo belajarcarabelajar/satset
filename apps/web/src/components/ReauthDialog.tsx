@@ -10,7 +10,7 @@
  *
  * Related modules:
  * - `@/api/client` — D1 / Pages Functions client for re-authentication
- * - `Profile.tsx` — primary consumer for account-deletion and email-change flows
+ * - `pages/profile/SecurityForms.tsx`, `pages/profile/DeleteAccount.tsx` — consumers for the email-change and account-deletion flows
  */
 
 import { useRef, useState } from 'react';

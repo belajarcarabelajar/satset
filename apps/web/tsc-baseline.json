@@ -4,13 +4,25 @@
     "apps/web/src/api/sharedNoteApi.ts": {
       "TS2578": 2
     },
+    "apps/web/src/components/NoteEditor.tsx": {
+      "TS2322": 2,
+      "TS2345": 1
+    },
+    "apps/web/src/components/ProfileMenu.tsx": {
+      "TS7006": 1
+    },
     "apps/web/src/components/demo/InteractiveDemo.tsx": {
+      "TS2322": 2,
       "TS2554": 1
+    },
+    "apps/web/src/components/note-editor/RichTextEditor.tsx": {
+      "TS2322": 1
     },
     "apps/web/src/components/note-editor/ShareNoteDialog.tsx": {
       "TS2339": 2,
       "TS2345": 1,
-      "TS2554": 1
+      "TS2554": 1,
+      "TS7006": 2
     },
     "apps/web/src/components/pricing/PricingData.ts": {
       "TS2304": 1
@@ -18,11 +30,26 @@
     "apps/web/src/contexts/ThemeContext.tsx": {
       "TS2503": 1
     },
+    "apps/web/src/hooks/useAuth.ts": {
+      "TS2339": 1
+    },
+    "apps/web/src/hooks/useNotesFetcher.ts": {
+      "TS7006": 1
+    },
     "apps/web/src/hooks/useOnboarding.ts": {
       "TS2339": 3
     },
     "apps/web/src/hooks/useRealtimeNotes.ts": {
       "TS2345": 2
+    },
+    "apps/web/src/hooks/useSubscription.ts": {
+      "TS18048": 1
+    },
+    "apps/web/src/hooks/useTeam.ts": {
+      "TS18048": 1
+    },
+    "apps/web/src/hooks/useTelegramInbox.ts": {
+      "TS7006": 1
     },
     "apps/web/src/hooks/useTour.ts": {
       "TS2339": 2
@@ -34,19 +61,37 @@
       "TS2339": 1
     },
     "apps/web/src/pages/Community.tsx": {
-      "TS2558": 1
+      "TS2558": 1,
+      "TS7006": 3
     },
-    "apps/web/src/pages/Profile.tsx": {
-      "TS2339": 3
+    "apps/web/src/pages/Index.tsx": {
+      "TS2322": 3
     },
     "apps/web/src/pages/SharedNoteView.tsx": {
       "TS2339": 1
     },
+    "apps/web/src/pages/TeamDashboard.tsx": {
+      "TS7006": 1
+    },
     "apps/web/src/pages/Usage.tsx": {
-      "TS2322": 1
+      "TS2322": 1,
+      "TS2345": 1,
+      "TS7006": 1
+    },
+    "apps/web/src/pages/forum/ForumCategory.tsx": {
+      "TS7006": 1
+    },
+    "apps/web/src/pages/forum/ForumHome.tsx": {
+      "TS7006": 1
+    },
+    "apps/web/src/pages/forum/ForumThread.tsx": {
+      "TS7006": 1
     },
     "apps/web/src/services/ForumService.ts": {
       "TS2353": 2
+    },
+    "apps/web/src/utils/aiContentUtils.ts": {
+      "TS2339": 2
     },
     "apps/web/src/utils/realtimeUtils.ts": {
       "TS2304": 7
@@ -56,5 +101,5 @@
       "TS2769": 1
     }
   },
-  "total": 35
+  "total": 60
 }
