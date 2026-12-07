@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,17 +15,16 @@ import { useDebounce } from '@/hooks/useDebounce';
 const POSTS_PER_PAGE = 12;
 
 function BlogHomeContent() {
-  const [currentPage, setCurrentPage] = useState(1);
+  // The page belongs to the query it was chosen for, so a new query starts on page 1.
+  const [paging, setPaging] = useState({ query: '', page: 1 });
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebounce(searchInput.trim(), 300);
   const matches = useMemo(() => searchPosts(debouncedSearch), [debouncedSearch]);
   const categories = useMemo(() => listCategories(), []);
   const tags = useMemo(() => listTags(), []);
 
-  // Reset to page 1 when search query changes
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [debouncedSearch]);
+  const currentPage = paging.query === debouncedSearch ? paging.page : 1;
+  const setCurrentPage = (page: number) => setPaging({ query: debouncedSearch, page });
 
   const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
   const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);

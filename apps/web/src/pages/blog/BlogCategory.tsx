@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -11,16 +11,11 @@ import { getCategory, listCategories, postsByCategory } from '@/lib/blogContent'
 
 const POSTS_PER_PAGE = 12;
 
-function BlogCategoryContent() {
-  const { slug = '' } = useParams<{ slug: string }>();
+function BlogCategoryContent({ slug }: { slug: string }) {
   const [currentPage, setCurrentPage] = useState(1);
   const category = useMemo(() => getCategory(slug), [slug]);
   const categories = useMemo(() => listCategories(), []);
   const matches = useMemo(() => postsByCategory(slug), [slug]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [slug]);
 
   const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
   const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
@@ -60,10 +55,14 @@ function BlogCategoryContent() {
   );
 }
 
-const BlogCategory = () => (
-  <BlogErrorBoundary>
-    <BlogCategoryContent />
-  </BlogErrorBoundary>
-);
+const BlogCategory = () => {
+  const { slug = '' } = useParams<{ slug: string }>();
+  // Keyed by slug, so another category starts again on page 1.
+  return (
+    <BlogErrorBoundary>
+      <BlogCategoryContent key={slug} slug={slug} />
+    </BlogErrorBoundary>
+  );
+};
 
 export default BlogCategory;

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Tag } from 'lucide-react';
@@ -10,15 +10,10 @@ import { getTag, postsByTag } from '@/lib/blogContent';
 
 const POSTS_PER_PAGE = 12;
 
-function BlogTagContent() {
-  const { slug = '' } = useParams<{ slug: string }>();
+function BlogTagContent({ slug }: { slug: string }) {
   const [currentPage, setCurrentPage] = useState(1);
   const tag = useMemo(() => getTag(slug), [slug]);
   const matches = useMemo(() => postsByTag(slug), [slug]);
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [slug]);
 
   const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
   const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
@@ -72,10 +67,14 @@ function BlogTagContent() {
   );
 }
 
-const BlogTag = () => (
-  <BlogErrorBoundary>
-    <BlogTagContent />
-  </BlogErrorBoundary>
-);
+const BlogTag = () => {
+  const { slug = '' } = useParams<{ slug: string }>();
+  // Keyed by slug, so another tag starts again on page 1.
+  return (
+    <BlogErrorBoundary>
+      <BlogTagContent key={slug} slug={slug} />
+    </BlogErrorBoundary>
+  );
+};
 
 export default BlogTag;
