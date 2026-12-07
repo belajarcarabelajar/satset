@@ -1,6 +1,8 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect } from 'vitest';
 import { CompetitorComparison } from '../CompetitorComparison';
+import { FAQ_CATEGORIES, FEATURE_SECTIONS, PRICING_TIERS } from '../PricingData';
+import { PLAN_FEATURES } from '@/hooks/useSubscription';
 import React from 'react';
 import * as matchers from '@testing-library/jest-dom/matchers';
 
@@ -83,5 +85,25 @@ describe('CompetitorComparison Component Tests', () => {
     // Click Keep tab
     fireEvent.click(keepTab);
     expect(tableHeader?.textContent).toContain('Google Keep');
+  });
+
+  // The Satset Obsidian plugin is archived: pricing must not sell it, but Obsidian stays as a competitor column.
+  it('no longer offers Obsidian Sync as a Satset feature while keeping the Obsidian column', () => {
+    const { container } = render(<CompetitorComparison />);
+    const desktopWrapper = container.querySelector('.hidden.md\\:block');
+    expect(desktopWrapper?.textContent).toContain('Obsidian');
+    expect(container.textContent).not.toMatch(/obsidian sync/i);
+  });
+
+  it('keeps Obsidian Sync out of the plan tiers, FAQ, feature matrix and plan feature lists', () => {
+    const offered = [
+      ...PRICING_TIERS.flatMap((tier) => [tier.description, ...tier.features]),
+      ...FAQ_CATEGORIES.flatMap((category) => category.items.flatMap((item) => [item.q, item.a])),
+      ...FEATURE_SECTIONS.flatMap((section) => section.features.map((row) => row.feature)),
+      ...Object.values(PLAN_FEATURES).flat(),
+    ];
+    // Positive control: the lists are populated, so an empty import cannot pass.
+    expect(offered).toContain('Unlimited notes');
+    expect(offered.filter((text) => /obsidian/i.test(text))).toEqual([]);
   });
 });
