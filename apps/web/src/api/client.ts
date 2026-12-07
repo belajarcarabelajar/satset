@@ -35,13 +35,16 @@ function clearSession() {
 // login) is kept.
 function handleUnauthorized(sentToken: string | undefined) {
   if (!sentToken) return;
-  let currentToken: unknown;
+  if (storedAccessToken() === sentToken) clearSession();
+}
+
+function storedAccessToken(): string | undefined {
   try {
-    currentToken = JSON.parse(localStorage.getItem('satset-session') ?? 'null')?.access_token;
+    const token: unknown = JSON.parse(localStorage.getItem('satset-session') ?? 'null')?.access_token;
+    return typeof token === 'string' && token ? token : undefined;
   } catch {
-    currentToken = undefined;
+    return undefined;
   }
-  if (currentToken === sentToken) clearSession();
 }
 
 // One filter predicate, in the same shape the db.ts handler expects.
@@ -319,9 +322,15 @@ interface SignUpCredentials extends PasswordCredentials {
 }
 
 // The auth routes answer JSON with `error` and a machine-readable `code` on failure.
-async function postAuth(url: string, body: Record<string, unknown>): Promise<{ error: { message: string; code?: string } | null }> {
+async function postAuth(
+  url: string,
+  body: Record<string, unknown>,
+  token?: string,
+): Promise<{ error: { message: string; code?: string } | null }> {
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     const result = await res.json().catch(() => ({}));
     if (!res.ok) return { error: { message: result.error || 'Request failed', code: result.code } };
     return { error: null };
@@ -554,12 +563,42 @@ export const api = {
       return await postAuth('/api/auth/verify-email', { token, password });
     },
 
-    // No server route changes a password, an email or user metadata yet, so every call fails with
-    // this message. The real route is follow-up F4 of plan 2026-12-07-satset-simplify.
+    async confirmEmailChange(token: string, password: string) {
+      return await postAuth('/api/auth/confirm-email-change', { token, password });
+    },
+
+    async resetPassword(token: string, password: string) {
+      return await postAuth('/api/auth/reset-password', { token, password });
+    },
+
     async updateUser(
-      _attributes: { email: string } | { password: string } | { data: { avatar_url: string } },
-    ): Promise<{ data: null; error: DbError | null }> {
-      return { data: null, error: { message: 'Updating account details is not available yet' } };
+      attributes: { password: string; currentPassword: string } | { email: string; currentPassword: string },
+    ): Promise<{ data: { session?: Json; email_change_pending?: boolean } | null; error: DbError | null }> {
+      const token = storedAccessToken();
+      if (!token) return { data: null, error: { message: 'Not signed in' } };
+      const body = 'password' in attributes
+        ? { password: attributes.password, currentPassword: attributes.currentPassword }
+        : { email: attributes.email, currentPassword: attributes.currentPassword };
+      try {
+        const res = await fetch('/api/auth/update-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (res.status === 401) handleUnauthorized(token);
+        if (!res.ok) {
+          return { data: null, error: { message: result.error || 'Request failed', code: result.code as string | undefined } };
+        }
+        if (result.session) {
+          localStorage.setItem('satset-session', JSON.stringify(result.session));
+          authListeners.forEach(listener => listener('SIGNED_IN', result.session));
+          return { data: { session: result.session }, error: null };
+        }
+        return { data: { email_change_pending: result.email_change_pending === true }, error: null };
+      } catch (err: unknown) {
+        return { data: null, error: { message: errorMessage(err) } };
+      }
     },
 
     async signInWithPassword(credentials: PasswordCredentials) {
@@ -637,13 +676,12 @@ export const api = {
       }
       return { data: null, error: { message: "Unsupported provider" } };
     },
-    // No email is sent behind these two yet, so a success here would tell the user to wait for
-    // a message that never comes.
-    async resetPasswordForEmail(_email: string, _options?: unknown) {
-      return { data: null, error: { message: "Fitur ini belum tersedia" } };
-    },
-    async signInWithOtp(_credentials: unknown) {
-      return { data: null, error: { message: "Fitur ini belum tersedia" } };
+    async resetPasswordForEmail(email: string, options?: { captchaToken?: string }) {
+      return await postAuth(
+        '/api/auth/request-password-reset',
+        { email, captchaToken: options?.captchaToken },
+        storedAccessToken(),
+      );
     }
   }
 };

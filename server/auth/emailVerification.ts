@@ -1,6 +1,8 @@
 // Email verification links. The token is not a JWT and its MAC covers a purpose prefix, so a
 // verification token never passes verifyToken and a session token never passes here.
 
+import { fromBase64url, hmacKey, toBase64url } from "./jwt";
+
 const LIFETIME_MS = 24 * 60 * 60 * 1000;
 const PURPOSE = "satset-email-verify-v1.";
 const PREFIX = "ev1.";
@@ -12,25 +14,6 @@ export interface VerificationClaims {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
-
-function toBase64url(bytes: Uint8Array): string {
-  let bin = "";
-  for (const b of bytes) bin += String.fromCharCode(b);
-  return btoa(bin).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-}
-
-function fromBase64url(str: string): Uint8Array<ArrayBuffer> {
-  let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
-  while (base64.length % 4) base64 += "=";
-  const bin = atob(base64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
-}
-
-function hmacKey(secret: string, usage: "sign" | "verify"): Promise<CryptoKey> {
-  return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
-}
 
 export async function createVerificationToken(
   claims: VerificationClaims,

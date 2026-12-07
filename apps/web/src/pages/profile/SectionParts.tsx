@@ -7,7 +7,7 @@ import { FormFieldError } from '@/components/ui/form-field-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-export type Reauth = null | { action: 'email'; newEmail: string } | { action: 'delete' };
+export type Reauth = null | { action: 'delete' };
 
 export interface ReauthProps {
   user: User;

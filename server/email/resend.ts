@@ -41,6 +41,9 @@ export function escapeHtml(value: string): string {
 
 // A fixed origin, not the request's, so the link always points at the real site.
 export const VERIFY_EMAIL_URL = "https://satset.belajarcarabelajar.com/auth/confirm";
+export const RESET_PASSWORD_URL = "https://satset.belajarcarabelajar.com/auth/reset";
+// The contact the public legal and security pages already list.
+export const SUPPORT_EMAIL = "iwan@belajarcarabelajar.com";
 
 /** The signup verification link, in Indonesian. The token is base64url, so it needs no escaping. */
 export function verificationEmail(to: string, token: string): EmailMessage {
@@ -122,6 +125,86 @@ export function inviteEmail(to: string, inviter: string): EmailMessage {
     `<p><a href="${SIGN_IN_URL}">Buat akun atau masuk ke Satset</a></p>`,
     `<p>Atau buka tautan ini: ${SIGN_IN_URL}</p>`,
     "<p>Kalau kamu tidak mengenal pengirimnya, abaikan saja email ini.</p>",
+    "<p>Satset</p>",
+  ].join("\n");
+  return { to, subject, html, text };
+}
+
+/** The email-change confirmation link, sent to the new address. It opens the same /auth/confirm page. */
+export function emailChangeEmail(to: string, token: string): EmailMessage {
+  const link = `${VERIFY_EMAIL_URL}?token=${token}`;
+  const subject = "Konfirmasi email baru akun Satset kamu";
+  const text = [
+    "Halo,",
+    "",
+    "Seseorang meminta agar akun Satset dipindah ke alamat email ini. Kalau itu kamu, buka tautan ini lalu ketik password akun untuk mengonfirmasi:",
+    link,
+    "",
+    "Tautan berlaku 24 jam.",
+    "",
+    "Kalau kamu tidak memintanya, abaikan saja email ini. Email akun tidak berubah tanpa konfirmasi.",
+    "",
+    "Satset",
+  ].join("\n");
+  const html = [
+    "<p>Halo,</p>",
+    "<p>Seseorang meminta agar akun Satset dipindah ke alamat email ini. Kalau itu kamu, buka tautan di bawah lalu ketik password akun untuk mengonfirmasi.</p>",
+    `<p><a href="${link}">Konfirmasi email baru</a></p>`,
+    `<p>Atau buka tautan ini: ${link}</p>`,
+    "<p>Tautan berlaku 24 jam.</p>",
+    "<p>Kalau kamu tidak memintanya, abaikan saja email ini. Email akun tidak berubah tanpa konfirmasi.</p>",
+    "<p>Satset</p>",
+  ].join("\n");
+  return { to, subject, html, text };
+}
+
+/** Sent to the old address once an email change is confirmed. It carries no token. */
+export function emailChangedNotice(to: string, newEmail: string): EmailMessage {
+  const subject = "Email akun Satset kamu sudah diganti";
+  const text = [
+    "Halo,",
+    "",
+    `Email akun Satset yang tadinya memakai alamat ini sudah diganti menjadi ${newEmail}.`,
+    "",
+    `Kalau bukan kamu yang menggantinya, segera kirim email ke ${SUPPORT_EMAIL} supaya akunmu bisa dipulihkan.`,
+    "",
+    "Satset",
+  ].join("\n");
+  const html = [
+    "<p>Halo,</p>",
+    `<p>Email akun Satset yang tadinya memakai alamat ini sudah diganti menjadi ${escapeHtml(newEmail)}.</p>`,
+    `<p>Kalau bukan kamu yang menggantinya, segera kirim email ke <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a> supaya akunmu bisa dipulihkan.</p>`,
+    "<p>Satset</p>",
+  ].join("\n");
+  return { to, subject, html, text };
+}
+
+/** The password reset link. The token is base64url, so it needs no escaping. */
+export function passwordResetEmail(to: string, token: string): EmailMessage {
+  const link = `${RESET_PASSWORD_URL}?token=${token}`;
+  const subject = "Atur ulang password akun Satset kamu";
+  const text = [
+    "Halo,",
+    "",
+    "Seseorang meminta pengaturan ulang password akun Satset untuk alamat email ini. Kalau itu kamu, buka tautan ini lalu buat password baru:",
+    link,
+    "",
+    "Tautan berlaku 1 jam.",
+    "",
+    "Password login tidak membuka catatan terenkripsi. Catatan itu tetap dibuka dengan passphrase enkripsi kamu.",
+    "",
+    "Kalau kamu tidak memintanya, abaikan saja email ini. Password kamu tidak berubah.",
+    "",
+    "Satset",
+  ].join("\n");
+  const html = [
+    "<p>Halo,</p>",
+    "<p>Seseorang meminta pengaturan ulang password akun Satset untuk alamat email ini. Kalau itu kamu, buka tautan di bawah lalu buat password baru.</p>",
+    `<p><a href="${link}">Atur ulang password</a></p>`,
+    `<p>Atau buka tautan ini: ${link}</p>`,
+    "<p>Tautan berlaku 1 jam.</p>",
+    "<p>Password login tidak membuka catatan terenkripsi. Catatan itu tetap dibuka dengan passphrase enkripsi kamu.</p>",
+    "<p>Kalau kamu tidak memintanya, abaikan saja email ini. Password kamu tidak berubah.</p>",
     "<p>Satset</p>",
   ].join("\n");
   return { to, subject, html, text };

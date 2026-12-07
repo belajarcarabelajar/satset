@@ -32,3 +32,5 @@ Istilah proyek satset. Hanya arti, tanpa detail implementasi.
 - **Zona ketat (strict zone):** berkas yang dijaga aturan lint ketat; berkas masuk saat slice-nya menulis ulang berkas itu dan tidak pernah keluar.
 - **Slice:** satu pull request program penyederhanaan, dinilai dari hitungan sebelum dan sesudah.
 - **Batas bertipe (typed boundary):** satu tempat jawaban server di-parse menjadi hasil bertipe.
+- **Token tautan (link token):** token bertanda tangan dan berbatas waktu di tautan email, terikat pada satu tujuan serta email dan password akun saat ini.
+- **Ciphertext lama (legacy ciphertext):** nilai catatan yang dienkripsi dengan kunci sebelum v3 (`v1|` atau `v2|`), hanya terbuka dengan keyring dari email akun.

@@ -299,81 +299,109 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
     );
   });
 
-  it('should change email via re-authentication modal triggers', async () => {
-    mockUpdateUser.mockResolvedValue({ error: null });
-    mockSignInWithPassword.mockResolvedValue({ error: null });
-    const { container } = renderProfile();
-
+  const fillEmailForm = (container: HTMLElement) => {
     const emailInput = container.querySelector('#new_email') as HTMLInputElement;
     fireEvent.change(emailInput, { target: { value: 'new@example.com' } });
     fireEvent.blur(emailInput);
-
-    // The email form also requires current password for schema validation
     const emailPasswordInput = container.querySelector('#email_password') as HTMLInputElement;
     fireEvent.change(emailPasswordInput, { target: { value: 'current-pass' } });
+    fireEvent.click(screen.getByRole('button', { name: /update email/i }));
+    return emailInput;
+  };
 
-    const updateEmailButton = screen.getByRole('button', { name: /update email/i });
-    fireEvent.click(updateEmailButton);
+  it('changes the email with the current password and no re-auth modal', async () => {
+    mockUpdateUser.mockResolvedValue({ data: { email_change_pending: true }, error: null });
+    const { container } = renderProfile();
 
-    // Reauth Dialog should show up — DialogTitle contains Lock icon + text, use role
+    const emailInput = fillEmailForm(container);
+
     await waitFor(
       () => {
-        expect(screen.getByRole('dialog')).toBeInTheDocument();
+        expect(mockUpdateUser).toHaveBeenCalledWith({
+          email: 'new@example.com',
+          currentPassword: 'current-pass',
+        });
+        expect(mockToastSuccess).toHaveBeenCalledWith(
+          'Check your new email. If nothing arrives in a few minutes, try again.'
+        );
+        expect(emailInput.value).toBe('');
       },
       { timeout: 10000 }
     );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(mockSignInWithPassword).not.toHaveBeenCalled();
+  }, 15000);
 
-    // Fill reauth password and submit
-    const reauthPassword = screen.getByPlaceholderText('Masukkan password Anda');
-    fireEvent.change(reauthPassword, { target: { value: 'my-password' } });
+  it('tells the user to finish re-encrypting notes when the email change answers legacy_notes', async () => {
+    mockUpdateUser.mockResolvedValue({ data: null, error: { message: 'legacy notes', code: 'legacy_notes' } });
+    const { container } = renderProfile();
 
-    const confirmButton = screen.getByRole('button', { name: 'Konfirmasi' });
-    fireEvent.click(confirmButton);
+    fillEmailForm(container);
 
     await waitFor(
       () => {
-        expect(mockSignInWithPassword).toHaveBeenCalledWith({
-          email: 'user@example.com',
-          password: 'my-password',
-          options: { captchaToken: 'captcha-token' },
-        });
-        expect(mockUpdateUser).toHaveBeenCalledWith({
-          email: 'new@example.com',
-        });
-        expect(mockToastSuccess).toHaveBeenCalledWith(
-          'Email update initiated. Please check your new email for confirmation.'
+        expect(mockToastError).toHaveBeenCalledWith(
+          'Buka aplikasi sampai enkripsi ulang catatan selesai, lalu coba lagi.'
         );
       },
       { timeout: 10000 }
     );
+    expect(mockToastSuccess).not.toHaveBeenCalled();
   }, 15000);
 
-  it('should change password successfully', async () => {
-    mockSignInWithPassword.mockResolvedValue({ error: null });
-    mockUpdateUser.mockResolvedValue({ error: null });
-    const { container } = renderProfile();
-
+  const fillPasswordForm = (container: HTMLElement) => {
     const currentPasswordInput = container.querySelector('#current_password') as HTMLInputElement;
     const newPasswordInput = container.querySelector('#new_password') as HTMLInputElement;
     const confirmPasswordInput = container.querySelector('#confirm_password') as HTMLInputElement;
-
     fireEvent.change(currentPasswordInput, { target: { value: 'old-pass' } });
     fireEvent.change(newPasswordInput, { target: { value: 'NewPass123!' } });
     fireEvent.change(confirmPasswordInput, { target: { value: 'NewPass123!' } });
+    fireEvent.click(screen.getByRole('button', { name: /change password/i }));
+  };
 
-    const changePasswordButton = screen.getByRole('button', { name: /change password/i });
-    fireEvent.click(changePasswordButton);
+  it('should change password successfully', async () => {
+    mockUpdateUser.mockResolvedValue({ data: { session: {} }, error: null });
+    const { container } = renderProfile();
+
+    fillPasswordForm(container);
 
     await waitFor(
       () => {
-        expect(mockSignInWithPassword).toHaveBeenCalledWith({
-          email: 'user@example.com',
-          password: 'old-pass',
-        });
         expect(mockUpdateUser).toHaveBeenCalledWith({
           password: 'NewPass123!',
+          currentPassword: 'old-pass',
         });
         expect(mockToastSuccess).toHaveBeenCalledWith('Password updated successfully');
+      },
+      { timeout: 10000 }
+    );
+    expect(mockSignInWithPassword).not.toHaveBeenCalled();
+  });
+
+  it('says the current password is incorrect when the change answers wrong_password', async () => {
+    mockUpdateUser.mockResolvedValue({ data: null, error: { message: 'wrong', code: 'wrong_password' } });
+    const { container } = renderProfile();
+
+    fillPasswordForm(container);
+
+    await waitFor(
+      () => {
+        expect(mockToastError).toHaveBeenCalledWith('Current password is incorrect');
+      },
+      { timeout: 10000 }
+    );
+    expect(mockToastSuccess).not.toHaveBeenCalled();
+  });
+
+  it('sends a reset email to the signed-in address', async () => {
+    renderProfile();
+
+    fireEvent.click(screen.getByRole('button', { name: /send reset email/i }));
+
+    await waitFor(
+      () => {
+        expect(mockResetPasswordForEmail).toHaveBeenCalledWith('user@example.com');
+        expect(mockToastSuccess).toHaveBeenCalledWith('If this account can be reset, an email is on its way.');
       },
       { timeout: 10000 }
     );
@@ -618,7 +646,7 @@ describe('Profile Page Settings - Comprehensive Test Suite', () => {
       expect(mockGetPublicUrl).toHaveBeenCalledWith(signedKey(sentName));
       const expectedUrl = `http://localhost/api/storage/avatars/${signedKey(sentName)}`;
       expect(mockUpdate).toHaveBeenCalledWith(expect.objectContaining({ avatar_url: expectedUrl }));
-      expect(mockUpdateUser).toHaveBeenCalledWith({ data: { avatar_url: expectedUrl } });
+      expect(mockUpdateUser).not.toHaveBeenCalled();
     });
 
     it('reports a failed profile save, removes the uploaded file and never claims success', async () => {

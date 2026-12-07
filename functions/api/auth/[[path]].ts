@@ -2,26 +2,17 @@ import { DEFAULT_PROFILE_ROLES, normalizeEmail, resolveGoogleUser, type GoogleUs
 import { getUser, misconfigured, revokeTokens, signToken } from "../../../server/auth/jwt";
 import { createVerificationToken, readVerificationToken } from "../../../server/auth/emailVerification";
 import { accountExistsEmail, sendEmail, verificationEmail } from "../../../server/email/resend";
-
-// Only the error name is logged: a body parse error message can quote the request body,
-// which holds the password.
-function internalError(route: string, error: unknown, headers: Record<string, string> = {}): Response {
-  console.log(`[api/auth] ${route} failed:`, error instanceof Error ? error.name : typeof error);
-  return new Response(JSON.stringify({ error: "Internal error", code: "internal" }), {
-    status: 500,
-    headers: { "Content-Type": "application/json", ...headers },
-  });
-}
+import { captchaRejected } from "../../../server/auth/captcha";
+import { badRequest, internalError, jsonObject, jsonResponse } from "../../../server/auth/http";
+import { claimAndSend, releaseClaim } from "../../../server/auth/mailClaim";
+import { MIN_PASSWORD_LENGTH, hashPassword, sameHash } from "../../../server/auth/password";
+import { handleUpdateUser } from "../../../server/auth/updateUser";
+import { handleConfirmEmailChange } from "../../../server/auth/emailChange";
+import { handleRequestPasswordReset, handleResetPassword } from "../../../server/auth/passwordReset";
 
 // JSON.stringify leaves "</script>" intact, which would end the inline script early.
 function jsonForScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-}
-
-// Destructuring a JSON null throws, which used to surface as a 500; a body that is not an
-// object counts as one with no fields so the missing-field 400 answers it.
-function jsonObject(value: unknown): Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
 interface Env {
@@ -31,12 +22,6 @@ interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   TURNSTILE_SECRET_KEY?: string;
   RESEND_API_KEY?: string;
-}
-
-const RESEND_COOLDOWN_MS = 60 * 1000;
-
-function jsonResponse(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 }
 
 const emailUnavailable = () =>
@@ -65,67 +50,6 @@ async function sendAccountExists(apiKey: string, email: string): Promise<boolean
   }
 }
 
-const MIN_PASSWORD_LENGTH = 8;
-const TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
-
-function badRequest(error: string): Response {
-  return new Response(JSON.stringify({ error }), {
-    status: 400,
-    headers: { "Content-Type": "application/json" }
-  });
-}
-
-// Without a secret (local dev, tests) the check is off so nothing breaks before the owner sets it.
-// A network failure counts as a failed check.
-async function captchaRejected(env: Env, request: Request, token: unknown): Promise<boolean> {
-  const secret = env.TURNSTILE_SECRET_KEY;
-  if (!secret) return false;
-  if (typeof token !== "string" || !token) return true;
-  const form = new URLSearchParams({ secret, response: token });
-  const ip = request.headers.get("CF-Connecting-IP");
-  if (ip) form.set("remoteip", ip);
-  try {
-    const res = await fetch(TURNSTILE_VERIFY_URL, { method: "POST", body: form });
-    const outcome = (await res.json()) as { success?: boolean };
-    return outcome.success !== true;
-  } catch {
-    return true;
-  }
-}
-
-// Compares every character so the time taken does not reveal how much of the hash matched.
-function sameHash(a: string, b: string): boolean {
-  let diff = a.length ^ b.length;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ (i < b.length ? b.charCodeAt(i) : 0);
-  }
-  return diff === 0;
-}
-
-async function hashPassword(password: string, salt: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const passwordBytes = encoder.encode(password);
-  const saltBytes = encoder.encode(salt);
-  const baseKey = await crypto.subtle.importKey(
-    "raw",
-    passwordBytes,
-    "PBKDF2",
-    false,
-    ["deriveBits"]
-  );
-  const derivedKeyBits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      salt: saltBytes,
-      iterations: 100000,
-      hash: "SHA-256"
-    },
-    baseKey,
-    256
-  );
-  return btoa(String.fromCharCode(...new Uint8Array(derivedKeyBits)));
-}
-
 function parseCookies(cookieHeader: string | null): Record<string, string> {
   if (!cookieHeader) return {};
   const cookies: Record<string, string> = {};
@@ -136,29 +60,6 @@ function parseCookies(cookieHeader: string | null): Record<string, string> {
     }
   }
   return cookies;
-}
-
-// One conditional UPDATE claims the send, so parallel requests cannot both pass the cooldown.
-// A failed send gives the claim back, so the user can retry at once. The same stamp limits the
-// notice to a verified owner, so signup cannot be used to flood their inbox. Callers never see
-// the cooldown: telling "cooldown" from "sent" would show which addresses have a profile.
-async function claimAndSend(db: D1Database, userId: string, send: () => Promise<boolean>): Promise<"sent" | "failed" | "cooldown"> {
-  const now = Date.now();
-  const stamp = new Date(now).toISOString();
-  const claimed = await db
-    .prepare(
-      "UPDATE profiles SET verification_sent_at = ? WHERE id = ? AND (verification_sent_at IS NULL OR verification_sent_at < ?)"
-    )
-    .bind(stamp, userId, new Date(now - RESEND_COOLDOWN_MS).toISOString())
-    .run();
-  if (!claimed.meta?.changes) return "cooldown";
-  if (await send()) return "sent";
-  await releaseClaim(db, userId, stamp);
-  return "failed";
-}
-
-async function releaseClaim(db: D1Database, userId: string, stamp: string): Promise<void> {
-  await db.prepare("UPDATE profiles SET verification_sent_at = NULL WHERE id = ? AND verification_sent_at = ?").bind(userId, stamp).run();
 }
 
 export const onRequest: PagesFunction<Env> = async (context) => {
@@ -353,7 +254,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return badRequest(`Password must be at least ${MIN_PASSWORD_LENGTH} characters`);
       }
 
-      if (await captchaRejected(env, request, body.captchaToken)) {
+      if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
       }
 
@@ -459,7 +360,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         });
       }
 
-      if (await captchaRejected(env, request, body.captchaToken)) {
+      if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
       }
 
@@ -557,7 +458,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       const body = jsonObject(await request.json());
       const email = typeof body.email === "string" ? normalizeEmail(body.email) : "";
       if (!email) return badRequest("Missing email");
-      if (await captchaRejected(env, request, body.captchaToken)) {
+      if (await captchaRejected(env.TURNSTILE_SECRET_KEY, request, body.captchaToken)) {
         return badRequest("Captcha verification failed");
       }
       const resendKey = env.RESEND_API_KEY;
@@ -601,6 +502,40 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       });
     } catch (error: unknown) {
       return internalError("logout", error);
+    }
+  }
+
+  if (path === "/api/auth/update-user" && request.method === "POST") {
+    try {
+      const waitUntil = typeof context.waitUntil === "function" ? context.waitUntil.bind(context) : undefined;
+      return await handleUpdateUser(request, env, jwtSecret, waitUntil);
+    } catch (error: unknown) {
+      return internalError("update-user", error);
+    }
+  }
+
+  if (path === "/api/auth/confirm-email-change" && request.method === "POST") {
+    try {
+      return await handleConfirmEmailChange(request, env, jwtSecret);
+    } catch (error: unknown) {
+      return internalError("confirm-email-change", error);
+    }
+  }
+
+  if (path === "/api/auth/request-password-reset" && request.method === "POST") {
+    try {
+      const waitUntil = typeof context.waitUntil === "function" ? context.waitUntil.bind(context) : undefined;
+      return await handleRequestPasswordReset(request, env, jwtSecret, waitUntil);
+    } catch (error: unknown) {
+      return internalError("request-password-reset", error);
+    }
+  }
+
+  if (path === "/api/auth/reset-password" && request.method === "POST") {
+    try {
+      return await handleResetPassword(request, env, jwtSecret);
+    } catch (error: unknown) {
+      return internalError("reset-password", error);
     }
   }
 

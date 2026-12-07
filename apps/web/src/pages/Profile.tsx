@@ -125,8 +125,6 @@ const Profile = () => {
               <UsageCard />
               <AccountSections
                 user={user}
-                reauth={reauth}
-                onReauth={setReauth}
                 backup={<BackupButton notes={notes} getAllNotes={getAllNotesForExport} />}
               />
               <DeleteAccount user={user} reauth={reauth} onReauth={setReauth} />

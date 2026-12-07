@@ -9,6 +9,7 @@ import tseslint from "typescript-eslint";
 const STRICT_ZONE = [
   "apps/web/src/api/select.ts",
   "apps/web/src/pages/Profile.tsx",
+  "apps/web/src/pages/AuthReset.tsx",
   "apps/web/src/pages/profile/**/*.tsx",
 ];
 

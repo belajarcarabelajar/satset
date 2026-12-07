@@ -43,6 +43,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const E2eeGate = lazy(() => import("./components/e2ee/E2eeGate").then((m) => ({ default: m.E2eeGate })));
 const Auth = lazy(() => import("./pages/Auth"));
 const AuthConfirm = lazy(() => import("./pages/AuthConfirm"));
+const AuthReset = lazy(() => import("./pages/AuthReset"));
 
 // Lazy imports: code-split heavy or infrequently accessed pages to reduce initial bundle
 const Index = lazy(() => import("./pages/Index"));
@@ -118,6 +119,7 @@ const AppContent = () => {
         <Routes>
           <Route path="/auth" element={<Auth />} />
           <Route path="/auth/confirm" element={<AuthConfirm />} />
+          <Route path="/auth/reset" element={<AuthReset />} />
 
           {/* Public Landing Page */}
           <Route path="/" element={<Home />} />

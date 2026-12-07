@@ -8,8 +8,14 @@ import AuthConfirm from '../AuthConfirm';
 expect.extend(matchers);
 
 const mockVerify = vi.fn();
+const mockConfirmEmailChange = vi.fn();
 vi.mock('@/api/client', () => ({
-  api: { auth: { verifyEmail: (...args: unknown[]) => mockVerify(...args) } },
+  api: {
+    auth: {
+      verifyEmail: (...args: unknown[]) => mockVerify(...args),
+      confirmEmailChange: (...args: unknown[]) => mockConfirmEmailChange(...args),
+    },
+  },
 }));
 
 const renderAt = (url: string) =>
@@ -78,5 +84,76 @@ describe('AuthConfirm email verification landing', () => {
     renderAt('/auth/confirm');
     expect(screen.getByText(/tidak valid atau sudah kedaluwarsa/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Verifikasi email' })).not.toBeInTheDocument();
+  });
+});
+
+const submitEmailChange = (password: string) => {
+  fireEvent.change(screen.getByLabelText('Password'), { target: { value: password } });
+  fireEvent.click(screen.getByRole('button', { name: 'Konfirmasi email' }));
+};
+
+describe('AuthConfirm email change link', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('shows the email-change form for an ec1 token without calling the server', () => {
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    expect(screen.getByRole('heading', { name: 'Konfirmasi email baru' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Masukkan password akun Satset kamu untuk memindahkan akun ke alamat email ini.'),
+    ).toBeInTheDocument();
+    expect(mockConfirmEmailChange).not.toHaveBeenCalled();
+    expect(mockVerify).not.toHaveBeenCalled();
+  });
+
+  it('calls confirmEmailChange, not verifyEmail, and shows the success text', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: null });
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    submitEmailChange('rahasia-123');
+
+    expect(await screen.findByRole('heading', { name: 'Email berhasil diganti' })).toBeInTheDocument();
+    expect(screen.getByText('Silakan login dengan email baru dan password kamu.')).toBeInTheDocument();
+    expect(mockConfirmEmailChange).toHaveBeenCalledWith('ec1.abc.def', 'rahasia-123');
+    expect(mockVerify).not.toHaveBeenCalled();
+  });
+
+  it('shows the taken-address text when another account owns the new email', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: { message: 'Email taken', code: 'email_taken' } });
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    submitEmailChange('rahasia-123');
+
+    expect(await screen.findByText('Alamat email ini sudah dipakai akun lain.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Konfirmasi email' })).not.toBeInTheDocument();
+  });
+
+  it('tells the user to finish re-encrypting notes when the server answers legacy_notes', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: { message: 'Legacy notes', code: 'legacy_notes' } });
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    submitEmailChange('rahasia-123');
+
+    expect(
+      await screen.findByText(
+        'Buka aplikasi dengan email lama sampai enkripsi ulang catatan selesai, lalu buka tautan ini lagi.',
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it('shows the invalid-link text for any other error', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: { message: 'Invalid or expired link', code: 'invalid_token' } });
+    renderAt('/auth/confirm?token=ec1.bad');
+    submitEmailChange('rahasia-123');
+
+    expect(await screen.findByText(/tidak valid atau sudah kedaluwarsa/)).toBeInTheDocument();
+  });
+
+  it('stays on the form with the wrong-password text', async () => {
+    mockConfirmEmailChange.mockResolvedValue({ error: { message: 'Wrong password', code: 'wrong_password' } });
+    renderAt('/auth/confirm?token=ec1.abc.def');
+    submitEmailChange('salah');
+
+    expect(await screen.findByText('Password salah. Coba lagi.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Konfirmasi email' })).toBeInTheDocument();
+    expect(screen.queryByText('Email berhasil diganti')).not.toBeInTheDocument();
   });
 });

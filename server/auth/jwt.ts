@@ -23,7 +23,7 @@ export class MissingSecretError extends Error {
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-function toBase64url(bytes: Uint8Array): string {
+export function toBase64url(bytes: Uint8Array): string {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -31,7 +31,7 @@ function toBase64url(bytes: Uint8Array): string {
 
 // Built with `new Uint8Array(length)` so the type is backed by ArrayBuffer,
 // which crypto.subtle.verify requires; Uint8Array.from widens to ArrayBufferLike.
-function fromBase64url(str: string) {
+export function fromBase64url(str: string): Uint8Array<ArrayBuffer> {
   let base64 = str.replace(/-/g, "+").replace(/_/g, "/");
   while (base64.length % 4) base64 += "=";
   const bin = atob(base64);
@@ -49,7 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function hmacKey(secret: string, usage: "sign" | "verify"): Promise<CryptoKey> {
+export function hmacKey(secret: string, usage: "sign" | "verify"): Promise<CryptoKey> {
   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
 }
 

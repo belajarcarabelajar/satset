@@ -36,14 +36,14 @@ vi.mock('@marsidev/react-turnstile', async () => {
 
 const mockSignIn = vi.fn();
 const mockSignUp = vi.fn();
+const mockResetPassword = vi.fn();
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: null,
     isLoading: false,
     signIn: mockSignIn,
     signUp: mockSignUp,
-    resetPassword: vi.fn(),
-    sendMagicLink: vi.fn(),
+    resetPassword: mockResetPassword,
   }),
 }));
 
@@ -266,5 +266,36 @@ describe('Auth page email verification', () => {
 
     expect(await screen.findByText('Failed to authenticate with Google')).toBeInTheDocument();
     expect(screen.queryByRole('button', hint)).toBeNull();
+  });
+});
+
+describe('Auth page forgot password', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    issuedTokens = 0;
+  });
+
+  it('offers no Magic Link sign-in', () => {
+    renderAuth();
+    expect(screen.queryByText(/magic link/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lupa Password?' }));
+    expect(screen.queryByText(/magic link/i)).toBeNull();
+  });
+
+  it('sends the reset request with the email and a fresh captcha token, then resets the widget', async () => {
+    mockResetPassword.mockResolvedValue({ error: null });
+    renderAuth();
+    fireEvent.click(screen.getByRole('button', { name: 'Lupa Password?' }));
+    mockReset.mockClear();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'user@example.com' } });
+    expect(screen.getByRole('button', { name: 'Kirim Link Reset' })).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim Link Reset' }));
+
+    await waitFor(() => expect(mockResetPassword).toHaveBeenCalledWith('user@example.com', 'token-1'));
+    await waitFor(() => expect(mockReset).toHaveBeenCalledTimes(1));
+    expect(toast.success).toHaveBeenCalledWith('Email reset password telah dikirim. Silakan cek inbox Anda.');
+    expect(screen.getByRole('button', { name: 'Kirim Link Reset' })).toBeDisabled();
   });
 });

@@ -3,7 +3,7 @@
  *
  * @route /auth
  * @access Public — redirects authenticated users to the app.
- * @exports Auth — Default page component handling sign-in, sign-up, magic link, and password reset flows.
+ * @exports Auth, the default page component handling sign-in, sign-up, and password reset flows.
  * @see src/hooks/useAuth.ts for the underlying auth state and actions.
  * @see AuthConfirm.tsx for the post-confirmation redirect handler.
  */
@@ -33,7 +33,7 @@ import { CharacterCount } from "@/components/ui/character-count";
 /**
  * Authentication page component.
  *
- * Manages sign-in, sign-up, magic-link, and password-reset tabs. Validates
+ * Manages sign-in, sign-up, and password-reset tabs. Validates
  * all form inputs with Zod schemas and integrates Cloudflare Turnstile for
  * bot protection. Redirects authenticated users to `/app`.
  *
@@ -41,7 +41,7 @@ import { CharacterCount } from "@/components/ui/character-count";
  * @returns The Auth page UI.
  */
 const Auth = () => {
-  const { user, isLoading, signIn, signUp, resetPassword, sendMagicLink } = useAuth();
+  const { user, isLoading, signIn, signUp, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -53,7 +53,6 @@ const Auth = () => {
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
-  const [isMagicLink, setIsMagicLink] = useState(false);
 
   const [form, setForm] = useState({
     email: "",
@@ -298,7 +297,6 @@ const Auth = () => {
   const switchMode = () => {
     setIsSignUp(!isSignUp);
     setIsForgotPassword(false);
-    setIsMagicLink(false);
     setFieldErrors({});
     setTouched({});
     setError(null);
@@ -319,7 +317,12 @@ const Auth = () => {
       return;
     }
 
-    const { error } = await resetPassword(trimmedEmail);
+    let error: { message: string; code?: string } | null;
+    try {
+      ({ error } = await resetPassword(trimmedEmail, captchaToken || undefined));
+    } finally {
+      consumeCaptchaToken();
+    }
 
     if (error) {
       setError(error.message);
@@ -340,49 +343,15 @@ const Auth = () => {
     setIsSignUp(false);
     setError(null);
     setResetEmail(form.email); // Pre-fill with login email if available
+    consumeCaptchaToken();
   };
 
   const backToLogin = () => {
     setIsForgotPassword(false);
-    setIsMagicLink(false);
     setError(null);
     setResetEmail("");
+    consumeCaptchaToken();
   };
-
-  const handleMagicLinkSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    const trimmedEmail = resetEmail.trim();
-    const emailError = validateField(emailSchema, trimmedEmail);
-
-    if (emailError) {
-      setError(emailError);
-      toast.error(emailError);
-      return;
-    }
-
-    const { error } = await sendMagicLink(trimmedEmail, captchaToken || undefined);
-
-    if (error) {
-      setError(error.message);
-      toast.error(error.message);
-    } else {
-      toast.success('Magic link telah dikirim ke email Anda. Silakan cek inbox.');
-      setError(null);
-      setResetEmail("");
-      setCaptchaToken(null);
-    }
-  };
-
-  const goToMagicLink = () => {
-    setIsMagicLink(true);
-    setIsForgotPassword(false);
-    setIsSignUp(false);
-    setError(null);
-    setResetEmail(form.email);
-  };
-
 
 
   return (
@@ -453,16 +422,14 @@ const Auth = () => {
           {(
             <>
               <h2 className="text-2xl font-bold mb-2 text-center">
-                {isForgotPassword ? "Lupa Password" : isMagicLink ? "Magic Link" : isSignUp ? "Sign Up" : "Login"}
+                {isForgotPassword ? "Lupa Password" : isSignUp ? "Sign Up" : "Login"}
               </h2>
 
-              {isForgotPassword || isMagicLink ? (
-                // Forgot Password / Magic Link Form
+              {isForgotPassword ? (
+                // Forgot Password Form
                 <>
                   <p className="text-sm text-gray-600 dark:text-gray-400 text-center -mt-2 mb-2">
-                    {isMagicLink
-                      ? "Masukkan email Anda dan kami akan mengirimkan link login tanpa password"
-                      : "Masukkan email Anda dan kami akan mengirimkan link untuk reset password"}
+                    Masukkan email Anda dan kami akan mengirimkan link untuk reset password
                   </p>
 
                   <div className="space-y-1">
@@ -486,13 +453,23 @@ const Auth = () => {
                     </div>
                   )}
 
+                  <div className="flex justify-center my-2">
+                    <Turnstile
+                      ref={turnstileRef}
+                      siteKey={turnstileSiteKey}
+                      onSuccess={(token) => setCaptchaToken(token)}
+                      onExpire={() => setCaptchaToken(null)}
+                      onError={() => setCaptchaToken(null)}
+                    />
+                  </div>
+
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={isLoading}
-                    onClick={isMagicLink ? handleMagicLinkSubmit : handleForgotPasswordSubmit}
+                    disabled={isLoading || !captchaToken}
+                    onClick={handleForgotPasswordSubmit}
                   >
-                    {isLoading ? "Mengirim..." : isMagicLink ? "Kirim Magic Link" : "Kirim Link Reset"}
+                    {isLoading ? "Mengirim..." : "Kirim Link Reset"}
                   </Button>
 
                   <div className="text-center text-sm">
@@ -656,32 +633,6 @@ const Auth = () => {
                   <Button type="submit" className="w-full" disabled={isLoading || !captchaToken}>
                     {isLoading ? (isSignUp ? "Signing up..." : "Logging in...") : isSignUp ? "Sign Up" : "Login"}
                   </Button>
-
-                  {!isSignUp && (
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-white dark:bg-black px-2 text-muted-foreground">
-                          atau
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {!isSignUp && (
-                    <button
-                      type="button"
-                      className="w-full text-sm py-2 px-4 rounded-md border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors flex items-center justify-center gap-2 min-h-[44px]"
-                      onClick={goToMagicLink}
-                    >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                      Login dengan Magic Link
-                    </button>
-                  )}
 
                   <div className="text-center text-sm">
                     {isSignUp ? (
