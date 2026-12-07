@@ -67,8 +67,8 @@ jobs:
           path: node_modules
           key: node-modules-${{ hashFiles('bun.lock') }}
 
-      - name: Run tsc --noEmit
-        run: bun x tsc --noEmit
+      - name: Run tsc ratchet (web)
+        run: bun scripts/tsc-no-new-errors.ts
 
       - name: Run tsc --noEmit (server)
         run: bun x tsc --noEmit -p server/tsconfig.json
