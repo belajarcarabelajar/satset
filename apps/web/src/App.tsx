@@ -168,7 +168,9 @@ const AppContent = () => {
           <Route path="/s/:token" element={<SharedNoteView />} />
           <Route path="/blog" element={<BlogHome />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/blog/category/productivity" element={<Navigate to="/blog/category/produktivitas" replace />} />
           <Route path="/blog/category/:slug" element={<BlogCategoryPage />} />
+          <Route path="/blog/tag/obsididan" element={<Navigate to="/blog/tag/obsidian" replace />} />
           <Route path="/blog/tag/:slug" element={<BlogTagPage />} />
           <Route path="/about" element={<About />} />
           <Route path="/satset-principles" element={<SatsetPrinciples />} />

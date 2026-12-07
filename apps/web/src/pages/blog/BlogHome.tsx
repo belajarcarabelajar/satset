@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,55 +9,26 @@ import { BlogPagination } from '@/components/blog/BlogPagination';
 import { BlogCategoryFilter } from '@/components/blog/BlogCategoryFilter';
 import { BlogTagCloud } from '@/components/blog/BlogTagCloud';
 import { BlogErrorBoundary } from '@/components/blog/BlogErrorBoundary';
-import { blogService } from '@/services/BlogService';
+import { listCategories, listTags, searchPosts } from '@/lib/blogContent';
 import { useDebounce } from '@/hooks/useDebounce';
-import type { BlogPost, BlogCategory, BlogTag } from '@/types/blog';
 
 const POSTS_PER_PAGE = 12;
 
 function BlogHomeContent() {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [tags, setTags] = useState<BlogTag[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(true);
   const [searchInput, setSearchInput] = useState('');
   const debouncedSearch = useDebounce(searchInput.trim(), 300);
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const [postsResult, categoriesData, tagsData] = await Promise.all([
-        debouncedSearch
-          ? blogService.searchPublished(debouncedSearch, currentPage, POSTS_PER_PAGE)
-          : blogService.listPublished(currentPage, POSTS_PER_PAGE),
-        blogService.getCategories(),
-        blogService.getTags(),
-      ]);
-      setPosts(postsResult.data);
-      setTotalCount(postsResult.count);
-      setCategories(categoriesData);
-      setTags(tagsData);
-    } catch (error: unknown) {
-      if (import.meta.env.DEV) {
-        console.log('[ERROR] Failed to fetch blog data:', error);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [currentPage, debouncedSearch]);
-
-  useEffect(() => {
-    void fetchData();
-  }, [fetchData]);
+  const matches = useMemo(() => searchPosts(debouncedSearch), [debouncedSearch]);
+  const categories = useMemo(() => listCategories(), []);
+  const tags = useMemo(() => listTags(), []);
 
   // Reset to page 1 when search query changes
   useEffect(() => {
     setCurrentPage(1);
   }, [debouncedSearch]);
 
-  const totalPages = Math.ceil(totalCount / POSTS_PER_PAGE);
+  const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
+  const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
 
   return (
     <>
@@ -104,20 +75,12 @@ function BlogHomeContent() {
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <div className="lg:col-span-3">
-            {loading ? (
-              <div className="flex items-center justify-center py-16">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-              </div>
-            ) : (
-              <>
-                <BlogGrid posts={posts} />
-                <BlogPagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
-                />
-              </>
-            )}
+            <BlogGrid posts={posts} />
+            <BlogPagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
           </div>
 
           <aside className="hidden lg:block">

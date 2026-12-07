@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useParams, Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -7,56 +7,29 @@ import { BlogGrid } from '@/components/blog/BlogGrid';
 import { BlogPagination } from '@/components/blog/BlogPagination';
 import { BlogCategoryFilter } from '@/components/blog/BlogCategoryFilter';
 import { BlogErrorBoundary } from '@/components/blog/BlogErrorBoundary';
-import { blogService } from '@/services/BlogService';
-import type { BlogPost, BlogCategory as BlogCategoryType } from '@/types/blog';
+import { getCategory, listCategories, postsByCategory } from '@/lib/blogContent';
 
 const POSTS_PER_PAGE = 12;
 
 function BlogCategoryContent() {
-  const { slug } = useParams<{ slug: string }>();
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [categories, setCategories] = useState<BlogCategoryType[]>([]);
-  const [category, setCategory] = useState<BlogCategoryType | null>(null);
-  const [totalCount, setTotalCount] = useState(0);
+  const { slug = '' } = useParams<{ slug: string }>();
   const [currentPage, setCurrentPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-
-  const fetchData = useCallback(async () => {
-    if (!slug) return;
-    setLoading(true);
-    try {
-      const [result, categoriesData] = await Promise.all([
-        blogService.listByCategory(slug, currentPage, POSTS_PER_PAGE),
-        blogService.getCategories(),
-      ]);
-      setPosts(result.data);
-      setTotalCount(result.count);
-      setCategory(result.category);
-      setCategories(categoriesData);
-    } catch (error: unknown) {
-      if (import.meta.env.DEV) {
-        console.log('[ERROR] Failed to fetch category data:', error);
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [slug, currentPage]);
+  const category = useMemo(() => getCategory(slug), [slug]);
+  const categories = useMemo(() => listCategories(), []);
+  const matches = useMemo(() => postsByCategory(slug), [slug]);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [slug]);
 
-  useEffect(() => {
-    void fetchData();
-  }, [fetchData]);
-
-  const totalPages = Math.ceil(totalCount / POSTS_PER_PAGE);
+  const totalPages = Math.ceil(matches.length / POSTS_PER_PAGE);
+  const posts = matches.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
 
   return (
     <>
       <BlogSEO
-        title={category ? `${category.name} — Blog` : 'Category — Blog'}
-        description={category?.description || `Browse posts in ${category?.name ?? 'this category'}.`}
+        title={category ? `${category.name} | Blog` : 'Category | Blog'}
+        description={`Browse posts in ${category?.name ?? 'this category'}.`}
         url={`https://satset.belajarcarabelajar.com/blog/category/${slug}`}
       />
 
@@ -72,28 +45,16 @@ function BlogCategoryContent() {
           </h1>
         </div>
 
-        {category?.description && (
-          <p className="text-muted-foreground mb-6">{category.description}</p>
-        )}
-
         <div className="mb-6">
           <BlogCategoryFilter categories={categories} activeSlug={slug} />
         </div>
 
-        {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-          </div>
-        ) : (
-          <>
-            <BlogGrid posts={posts} />
-            <BlogPagination
-              currentPage={currentPage}
-              totalPages={totalPages}
-              onPageChange={setCurrentPage}
-            />
-          </>
-        )}
+        <BlogGrid posts={posts} />
+        <BlogPagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={setCurrentPage}
+        />
       </main>
     </>
   );

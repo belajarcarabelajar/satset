@@ -8,16 +8,16 @@
  *
  * Related modules:
  * - `BlogCard` — card component rendered for each post
- * - `@/types/blog` — `BlogPost` type definition
+ * - `@/lib/blogContent` provides the `BlogEntry` type
  */
 
-import type { BlogPost } from '@/types/blog';
+import type { BlogEntry } from '@/lib/blogContent';
 import { BlogCard } from '@/components/blog/BlogCard';
 
 /** Props for {@link BlogGrid}. */
 interface BlogGridProps {
   /** Posts to display. An empty array renders the "No posts found" empty state. */
-  posts: BlogPost[];
+  posts: BlogEntry[];
 }
 
 /**
@@ -41,7 +41,7 @@ export function BlogGrid({ posts }: BlogGridProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
       {posts.map((post) => (
-        <BlogCard key={post.id} post={post} />
+        <BlogCard key={post.slug} post={post} />
       ))}
     </div>
   );

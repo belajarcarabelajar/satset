@@ -56,6 +56,8 @@ export default defineConfig(({ mode }) => ({
         cleanupOutdatedCaches: true,
         // Precache all built assets (JS chunks, CSS, HTML, images, fonts)
         globPatterns: ['**/*.{js,css,html,png,webp,svg,ico,woff,woff2}'],
+        // Post covers in public/blog/covers/ load on demand, so installs stay small
+        globIgnores: ['**/blog/covers/**'],
         // Allow up to 3 MB per individual file in the precache manifest
         maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
         // SPA: all navigation requests fall back to the cached index.html

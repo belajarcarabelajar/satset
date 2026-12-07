@@ -7,18 +7,18 @@
  * - `BlogTagCloud` — tag cloud; returns `null` when the `tags` array is empty
  *
  * Related modules:
- * - `@/types/blog` — `BlogTag` type definition
+ * - `@/lib/blogContent` provides the `BlogTerm` type
  * - Blog sidebar — consumer of this component
  */
 
 import { Link } from 'react-router';
 import { Badge } from '@/components/ui/badge';
-import type { BlogTag } from '@/types/blog';
+import type { BlogTerm } from '@/lib/blogContent';
 
 /** Props for {@link BlogTagCloud}. */
 interface BlogTagCloudProps {
   /** Tags to display as clickable filter badges. */
-  tags: BlogTag[];
+  tags: BlogTerm[];
 }
 
 /**
@@ -39,7 +39,7 @@ export function BlogTagCloud({ tags }: BlogTagCloudProps) {
       </h3>
       <div className="flex flex-wrap gap-2">
         {tags.map((tag) => (
-          <Link key={tag.id} to={`/blog/tag/${tag.slug}`}>
+          <Link key={tag.slug} to={`/blog/tag/${tag.slug}`}>
             <Badge variant="outline" className="cursor-pointer hover:bg-accent transition-colors">
               {tag.name}
             </Badge>
