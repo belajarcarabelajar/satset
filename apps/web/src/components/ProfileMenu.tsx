@@ -31,7 +31,6 @@ import {
   LogOut,
   Info,
   BookOpen,
-  BarChart3,
   Keyboard,
   FileText,
   HelpCircle,
@@ -117,7 +116,6 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
   }, [user]);
 
   const handleProfileClick = () => navigate('/app/profile');
-  const handleStatsClick = () => navigate('/app/stats');
   const handleUsageClick = () => navigate('/app/usage');
   const handleLeaderboardClick = () => navigate('/app/leaderboard');
   const handleCommunityClick = () => navigate('/app/community');
@@ -232,13 +230,9 @@ const ProfileMenu = ({ onLogout }: ProfileMenuProps) => {
           <Settings className="mr-2 h-4 w-4" />
           Profile Settings
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleStatsClick}>
-          <BarChart3 className="mr-2 h-4 w-4" />
-          Personal Analytics
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={handleUsageClick}>
           <Activity className="mr-2 h-4 w-4" />
-          Usage & Limits
+          Penggunaan & Statistik
         </DropdownMenuItem>
 
         {isTeam && (

@@ -43,8 +43,19 @@ let mockFetchNotesError: unknown = null;
 
 const mockEq = vi.fn();
 const mockSelect = vi.fn();
+const mockMaybeSingle = vi.fn();
+const mockLimit = vi.fn();
+const mockOrder = vi.fn();
 
 const mockFrom = vi.fn((table: string) => {
+  const result = () => {
+    if (table === 'user_usage') {
+      return { data: mockFetchUsageError ? null : mockUserUsageData, error: mockFetchUsageError };
+    } else if (table === 'notes') {
+      return { count: mockFetchNotesError ? null : mockNotesCount, error: mockFetchNotesError };
+    }
+    return { data: null, error: null };
+  };
   const chain = {
     select: vi.fn((fields: string, options?: unknown) => {
       mockSelect(table, fields, options);
@@ -52,19 +63,21 @@ const mockFrom = vi.fn((table: string) => {
     }),
     eq: vi.fn((field: string, val: unknown) => {
       mockEq(table, field, val);
-      if (table === 'user_usage') {
-        return Promise.resolve({
-          data: mockFetchUsageError ? null : mockUserUsageData,
-          error: mockFetchUsageError
-        });
-      } else if (table === 'notes') {
-        return Promise.resolve({
-          count: mockFetchNotesError ? null : mockNotesCount,
-          error: mockFetchNotesError
-        });
-      }
-      return Promise.resolve({ data: null, error: null });
-    })
+      return chain;
+    }),
+    maybeSingle: vi.fn(async () => {
+      return mockMaybeSingle(table);
+    }),
+    order: vi.fn((field: string, opts: unknown) => {
+      mockOrder(table, field, opts);
+      return chain;
+    }),
+    limit: vi.fn(async (n: number) => {
+      return mockLimit(table, n);
+    }),
+    // The Usage section awaits the query right after eq(); the Statistik section chains on.
+    then: (resolve: (value: unknown) => unknown, reject?: (reason: unknown) => unknown) =>
+      Promise.resolve(result()).then(resolve, reject),
   };
   return chain;
 });
@@ -188,9 +201,12 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
   it('should support manual refresh of usage metrics', async () => {
     renderUsage();
 
+    // The Statistik section also calls the api, so only the Usage section's table is counted.
+    const usageFetches = () => mockFrom.mock.calls.filter(([table]) => table === 'user_usage').length;
+
     // Wait for initial fetch to finish and isLoading to become false
     await waitFor(() => {
-      expect(mockFrom).toHaveBeenCalledTimes(2);
+      expect(usageFetches()).toBe(1);
     });
 
     const refreshBtn = screen.getByRole('button', { name: /Refresh/i });
@@ -201,7 +217,7 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
 
     await waitFor(() => {
       // It should trigger api fetches again
-      expect(mockFrom).toHaveBeenCalledTimes(4); // 2 initially + 2 on refresh
+      expect(usageFetches()).toBe(2); // 1 initially + 1 on refresh
     });
   });
 
@@ -242,6 +258,14 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
     expect(screen.getAllByText('Tanpa batasan pemakaian')[0]).toBeInTheDocument();
   });
 
+  it('shows the Penggunaan section before the Statistik section', async () => {
+    renderUsage();
+
+    const penggunaan = await screen.findByRole('heading', { name: 'Penggunaan' });
+    const statistik = screen.getByRole('heading', { name: 'Statistik' });
+    expect(penggunaan.compareDocumentPosition(statistik) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('should inject correct Helmet SEO metadata', async () => {
     renderUsage();
 
@@ -251,5 +275,156 @@ describe('Usage Page - Comprehensive TDD Tests', () => {
       expect(robotsMeta).toBeInTheDocument();
       expect(robotsMeta?.getAttribute('content')).toBe('noindex, nofollow');
     });
+  });
+});
+
+// Statistik section: the former /app/stats page, now the second section of /app/usage
+const mockUser = {
+  id: 'user-123',
+  email: 'test@satset.com',
+  user_metadata: {
+    name: 'Wawan Kurniawan',
+    avatar_url: 'https://example.com/avatar.png',
+  },
+};
+
+describe('Statistik section', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUserUsageData = [];
+    mockNotesCount = 0;
+    mockFetchUsageError = null;
+    mockFetchNotesError = null;
+    mockUseAuth.mockReturnValue({ user: mockUser, isLoading: false });
+    mockUseSubscription.mockReturnValue({
+      currentTier: 'free',
+      isLoading: false,
+      isPro: false,
+      isTeam: false,
+      isCreatorBypass: false,
+    });
+
+    // Mock window/Blob APIs for export download triggers
+    global.URL.createObjectURL = vi.fn(() => 'blob:https://satset.belajarcarabelajar.com/stats-id');
+    global.URL.revokeObjectURL = vi.fn();
+
+    // Setup mock resolution defaults
+    mockMaybeSingle.mockImplementation(async (table) => {
+      if (table === 'user_stats') {
+        return {
+          data: {
+            total_notes: 42,
+            total_words: 8400,
+            streak_days: 7,
+            total_xp: 3200,
+            current_level: 5,
+          },
+          error: null,
+        };
+      }
+      return { data: null, error: null };
+    });
+
+    mockLimit.mockImplementation(async (table, _n) => {
+      if (table === 'notes') {
+        // Return 3 notes representing different tags, peak hours, and days timezone-resiliently
+        const d1 = new Date();
+        d1.setHours(14, 0, 0, 0);
+        const d2 = new Date();
+        d2.setHours(14, 30, 0, 0);
+        const d3 = new Date();
+        d3.setHours(15, 0, 0, 0);
+
+        return {
+          data: [
+            { labels: ['work', 'important'], timestamp: d1.getTime() },
+            { labels: ['work'], timestamp: d2.getTime() },
+            { labels: ['personal'], timestamp: d3.getTime() },
+          ],
+          error: null,
+        };
+      }
+      return { data: null, error: null };
+    });
+  });
+
+  const renderStats = () => {
+    return render(
+      <HelmetProvider>
+        <MemoryRouter initialEntries={['/app/usage']}>
+          <Usage />
+        </MemoryRouter>
+      </HelmetProvider>
+    );
+  };
+
+  it('should render loading skeleton UI initially when data fetches are in progress', async () => {
+    // Hang queries indefinitely to force loading state
+    let resolveDb: (value: unknown) => void;
+    const dbPromise = new Promise((r) => { resolveDb = r as (value: unknown) => void; });
+    mockMaybeSingle.mockReturnValue(dbPromise);
+
+    renderStats();
+
+    // Verify presence of database download progress text and skeletal visual blocks
+    expect(screen.getByText('Mengunduh histori dari database...')).toBeInTheDocument();
+    
+    // Cleanup and let promise resolve to prevent memory leak / test hanging
+    resolveDb({ data: null, error: null });
+  });
+
+  it('should load user stats and frequency trends from the API and render metrics correctly', async () => {
+    renderStats();
+
+    // 1. Authoritative totals (user_stats table)
+    await waitFor(() => {
+      expect(screen.getByText('42')).toBeInTheDocument(); // Total Notes
+    });
+    expect(screen.getByText(/8[.,]400/)).toBeInTheDocument(); // Total Words (formatted string check)
+    expect(screen.getByText('7 days')).toBeInTheDocument(); // Current Streak
+    expect(screen.getByText('200')).toBeInTheDocument(); // Avg Words/Note: 8400 / 42 = 200
+
+    // 2. Frequency insights (notes table)
+    expect(screen.getByText('work')).toBeInTheDocument();
+    expect(screen.getByText('important')).toBeInTheDocument();
+    expect(screen.getByText('personal')).toBeInTheDocument();
+
+    // Peak Hour calculation check (two notes at 14:00 vs one note at 15:00)
+    expect(screen.getByText('14:00 - 15:00')).toBeInTheDocument();
+  });
+
+  it('should redirect user back to the application dashboard when the back button is clicked', async () => {
+    renderStats();
+
+    // Await database fetch loading resolution
+    await waitFor(() => {
+      expect(screen.getByText('42')).toBeInTheDocument();
+    });
+
+    // Bottom block button "Kembali ke Beranda"
+    const homeBtn = screen.getByRole('button', { name: /Kembali ke Beranda/i });
+    expect(homeBtn).toBeInTheDocument();
+    fireEvent.click(homeBtn);
+    expect(mockNavigate).toHaveBeenLastCalledWith('/app');
+  });
+
+  it('should support dynamic text exporting of note-taking metrics and initiate document download', async () => {
+    renderStats();
+
+    await waitFor(() => {
+      expect(screen.getByText('42')).toBeInTheDocument();
+    });
+
+    // Spy on document element creation to assert download anchor insertion
+    const spyAnchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    const exportBtn = screen.getByRole('button', { name: /Export Stats/i });
+    expect(exportBtn).toBeInTheDocument();
+    fireEvent.click(exportBtn);
+
+    // Verify object URL creation
+    expect(global.URL.createObjectURL).toHaveBeenCalled();
+    expect(spyAnchorClick).toHaveBeenCalled();
+    expect(global.URL.revokeObjectURL).toHaveBeenCalled();
   });
 });

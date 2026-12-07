@@ -57,7 +57,6 @@ const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 const Security = lazy(() => import("./pages/Security"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const Status = lazy(() => import("./pages/Status"));
-const Stats = lazy(() => import("./pages/Stats"));
 const Shortcuts = lazy(() => import("./pages/Shortcuts"));
 const SharedNoteView = lazy(() => import("./pages/SharedNoteView"));
 const Integrations = lazy(() => import("./pages/Integrations"));
@@ -127,7 +126,7 @@ const AppContent = () => {
           <Route element={<ProtectedRoute><E2eeGate><Outlet /></E2eeGate></ProtectedRoute>}>
             <Route path="/app" element={<Index />} />
             <Route path="/app/profile" element={<Profile />} />
-            <Route path="/app/stats" element={<Stats />} />
+            <Route path="/app/usage" element={<Usage />} />
             <Route path="/app/leaderboard" element={<Leaderboard />} />
             {/* The agent card reads the DEK to create and open the agent inbox key */}
             <Route path="/app/integrations" element={<Integrations />} />
@@ -146,7 +145,7 @@ const AppContent = () => {
           <Route path="/app/billing" element={<ProtectedRoute><Billing /></ProtectedRoute>} />
           <Route path="/app/subscription" element={<ProtectedRoute><Navigate to="/app/billing" replace /></ProtectedRoute>} />
           <Route path="/app/subscription/success" element={<ProtectedRoute><SubscriptionSuccess /></ProtectedRoute>} />
-          <Route path="/app/usage" element={<ProtectedRoute><Usage /></ProtectedRoute>} />
+          <Route path="/app/stats" element={<Navigate to="/app/usage" replace />} />
 
           {/* Admin Routes (Protected) */}
           <Route path="/app/admin/blog" element={<ProtectedRoute><BlogAdminDashboard /></ProtectedRoute>} />
@@ -160,7 +159,7 @@ const AppContent = () => {
           <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
           <Route path="/notifications" element={<Navigate to="/app/notifications" replace />} />
           <Route path="/leaderboard" element={<Navigate to="/app/leaderboard" replace />} />
-          <Route path="/stats" element={<Navigate to="/app/stats" replace />} />
+          <Route path="/stats" element={<Navigate to="/app/usage" replace />} />
           <Route path="/shortcuts" element={<Navigate to="/app/shortcuts" replace />} />
           <Route path="/community" element={<Navigate to="/app/community" replace />} />
           <Route path="/billing" element={<Navigate to="/app/billing" replace />} />

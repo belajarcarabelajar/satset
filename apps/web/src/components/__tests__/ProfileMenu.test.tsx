@@ -188,8 +188,7 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
 
     const items = [
       { name: /Profile Settings/i, route: '/app/profile' },
-      { name: /Personal Analytics/i, route: '/app/stats' },
-      { name: /Usage & Limits/i, route: '/app/usage' },
+      { name: /Penggunaan & Statistik/i, route: '/app/usage' },
       { name: /Leaderboard/i, route: '/app/leaderboard' },
       { name: /Community/i, route: '/app/community' },
       { name: /Keyboard Shortcuts/i, route: '/app/shortcuts' },
@@ -210,6 +209,17 @@ describe('ProfileMenu - Robust TDD & Functional Audit Tests', () => {
       fireEvent.click(button);
       expect(mockNavigate).toHaveBeenCalledWith(route);
     });
+  });
+
+  it('has exactly one entry that opens /app/usage and none that opens /app/stats', () => {
+    vi.spyOn(window, 'open').mockImplementation(() => null);
+    renderProfileMenu();
+
+    screen.getAllByTestId('dropdown-item').forEach((item) => fireEvent.click(item));
+
+    const routes = mockNavigate.mock.calls.map(([route]) => route);
+    expect(routes.filter((route) => route === '/app/usage')).toHaveLength(1);
+    expect(routes).not.toContain('/app/stats');
   });
 
   it('handles dispatching of satset-restart-tour on Compass Compass click', () => {
