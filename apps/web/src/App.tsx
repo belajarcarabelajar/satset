@@ -43,6 +43,7 @@ const NotFound = lazy(() => import("./pages/NotFound"));
 const E2eeGate = lazy(() => import("./components/e2ee/E2eeGate").then((m) => ({ default: m.E2eeGate })));
 const Auth = lazy(() => import("./pages/Auth"));
 const AuthConfirm = lazy(() => import("./pages/AuthConfirm"));
+const AuthReset = lazy(() => import("./pages/AuthReset"));
 
 // Lazy imports: code-split heavy or infrequently accessed pages to reduce initial bundle
 const Index = lazy(() => import("./pages/Index"));
@@ -56,12 +57,9 @@ const HelpCenter = lazy(() => import("./pages/HelpCenter"));
 const Security = lazy(() => import("./pages/Security"));
 const Changelog = lazy(() => import("./pages/Changelog"));
 const Status = lazy(() => import("./pages/Status"));
-const Stats = lazy(() => import("./pages/Stats"));
 const Shortcuts = lazy(() => import("./pages/Shortcuts"));
-const Demo = lazy(() => import("./pages/Demo"));
 const SharedNoteView = lazy(() => import("./pages/SharedNoteView"));
 const Integrations = lazy(() => import("./pages/Integrations"));
-const ObsidianSync = lazy(() => import("./pages/ObsidianSync"));
 const AgenAiGuide = lazy(() => import("./pages/AgenAiGuide"));
 const ReportSecurity = lazy(() => import("./pages/ReportSecurity"));
 const Leaderboard = lazy(() => import("./pages/Community"));
@@ -79,7 +77,6 @@ const Billing = lazy(() => import("./pages/Billing"));
 const Usage = lazy(() => import("./pages/Usage"));
 
 // Admin pages
-const AdminBilling = lazy(() => import("./pages/AdminBilling"));
 const TeamDashboard = lazy(() => import("./pages/TeamDashboard"));
 
 // Blog pages (public)
@@ -87,11 +84,6 @@ const BlogHome = lazy(() => import("./pages/blog/BlogHome"));
 const BlogPost = lazy(() => import("./pages/blog/BlogPost"));
 const BlogCategoryPage = lazy(() => import("./pages/blog/BlogCategory"));
 const BlogTagPage = lazy(() => import("./pages/blog/BlogTag"));
-
-// Blog admin pages (protected)
-const BlogAdminDashboard = lazy(() => import("./pages/admin/blog/BlogAdminDashboard"));
-const BlogEditor = lazy(() => import("./pages/admin/blog/BlogEditor"));
-const BlogTrash = lazy(() => import("./pages/admin/blog/BlogTrash"));
 
 // Centralized queryClient is imported from src/lib/queryClient.ts
 
@@ -118,6 +110,7 @@ const AppContent = () => {
         <Routes>
           <Route path="/auth" element={<Auth />} />
           <Route path="/auth/confirm" element={<AuthConfirm />} />
+          <Route path="/auth/reset" element={<AuthReset />} />
 
           {/* Public Landing Page */}
           <Route path="/" element={<Home />} />
@@ -127,7 +120,7 @@ const AppContent = () => {
           <Route element={<ProtectedRoute><E2eeGate><Outlet /></E2eeGate></ProtectedRoute>}>
             <Route path="/app" element={<Index />} />
             <Route path="/app/profile" element={<Profile />} />
-            <Route path="/app/stats" element={<Stats />} />
+            <Route path="/app/usage" element={<Usage />} />
             <Route path="/app/leaderboard" element={<Leaderboard />} />
             {/* The agent card reads the DEK to create and open the agent inbox key */}
             <Route path="/app/integrations" element={<Integrations />} />
@@ -139,29 +132,24 @@ const AppContent = () => {
           <Route path="/app/community/forum/c/:categorySlug" element={<ProtectedRoute><ForumCategory /></ProtectedRoute>} />
           <Route path="/app/community/forum/t/:threadId" element={<ProtectedRoute><ForumThread /></ProtectedRoute>} />
           <Route path="/app/community/forum/search" element={<ProtectedRoute><ForumSearchResults /></ProtectedRoute>} />
-          <Route path="/app/obsidian-sync" element={<ProtectedRoute><ObsidianSync /></ProtectedRoute>} />
+          {/* The Obsidian plugin is archived; old links to its guide land on Integrations */}
+          <Route path="/app/obsidian-sync" element={<Navigate to="/app/integrations" replace />} />
           <Route path="/app/shortcuts" element={<ProtectedRoute><Shortcuts /></ProtectedRoute>} />
 
           {/* Billing & Subscription Routes (Protected) */}
           <Route path="/app/billing" element={<ProtectedRoute><Billing /></ProtectedRoute>} />
           <Route path="/app/subscription" element={<ProtectedRoute><Navigate to="/app/billing" replace /></ProtectedRoute>} />
           <Route path="/app/subscription/success" element={<ProtectedRoute><SubscriptionSuccess /></ProtectedRoute>} />
-          <Route path="/app/usage" element={<ProtectedRoute><Usage /></ProtectedRoute>} />
+          <Route path="/app/stats" element={<Navigate to="/app/usage" replace />} />
 
-          {/* Admin Routes (Protected) */}
-          <Route path="/app/admin/billing" element={<ProtectedRoute><AdminBilling /></ProtectedRoute>} />
-          <Route path="/app/admin/blog" element={<ProtectedRoute><BlogAdminDashboard /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/new" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/edit/:id" element={<ProtectedRoute><BlogEditor /></ProtectedRoute>} />
-          <Route path="/app/admin/blog/trash" element={<ProtectedRoute><BlogTrash /></ProtectedRoute>} />
           <Route path="/app/team" element={<ProtectedRoute><TeamDashboard /></ProtectedRoute>} />
 
           {/* Redirects for SEO & Backward Compatibility */}
-          <Route path="/obsidian-sync" element={<Navigate to="/app/obsidian-sync" replace />} />
+          <Route path="/obsidian-sync" element={<Navigate to="/app/integrations" replace />} />
           <Route path="/profile" element={<Navigate to="/app/profile" replace />} />
           <Route path="/notifications" element={<Navigate to="/app/notifications" replace />} />
           <Route path="/leaderboard" element={<Navigate to="/app/leaderboard" replace />} />
-          <Route path="/stats" element={<Navigate to="/app/stats" replace />} />
+          <Route path="/stats" element={<Navigate to="/app/usage" replace />} />
           <Route path="/shortcuts" element={<Navigate to="/app/shortcuts" replace />} />
           <Route path="/community" element={<Navigate to="/app/community" replace />} />
           <Route path="/billing" element={<Navigate to="/app/billing" replace />} />
@@ -170,7 +158,9 @@ const AppContent = () => {
           <Route path="/s/:token" element={<SharedNoteView />} />
           <Route path="/blog" element={<BlogHome />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/blog/category/productivity" element={<Navigate to="/blog/category/produktivitas" replace />} />
           <Route path="/blog/category/:slug" element={<BlogCategoryPage />} />
+          <Route path="/blog/tag/obsididan" element={<Navigate to="/blog/tag/obsidian" replace />} />
           <Route path="/blog/tag/:slug" element={<BlogTagPage />} />
           <Route path="/about" element={<About />} />
           <Route path="/satset-principles" element={<SatsetPrinciples />} />
@@ -183,7 +173,7 @@ const AppContent = () => {
           <Route path="/panduan/agen-ai" element={<AgenAiGuide />} />
           <Route path="/changelog" element={<Changelog />} />
           <Route path="/status" element={<Status />} />
-          <Route path="/demo" element={<Demo />} />
+          <Route path="/demo" element={<Navigate to="/auth?mode=signup" replace />} />
           <Route path="/pricing" element={<Pricing />} />
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

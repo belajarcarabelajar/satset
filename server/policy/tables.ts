@@ -10,11 +10,10 @@ import type { Atom, EmbedFilters, TablePolicy } from "./types";
 /** T5 additions to TablePolicy, kept here because types.ts belongs to T4. */
 export interface TableRules extends TablePolicy {
   /**
-   * Columns any signed-in caller may read on every row. A select or count
-   * that touches only these columns skips the row scope; any other column
-   * (including `*`) falls back to the table's own scope.
+   * Columns set to the caller's id on every insert, upsert and update; client
+   * values for them are dropped, never rejected.
    */
-  authedRead?: string[];
+  stamped?: Record<string, "uid">;
   /** Row filter the `public` atom applies; without it `public` grants every row. */
   publicRows?: Array<{ col?: string; op: string; val: unknown }>;
   /** Constant values the server writes on insert; client values for these columns are dropped. */
@@ -39,6 +38,26 @@ export interface TableRules extends TablePolicy {
   valueChecks?: Record<string, ValueCheck>;
   /** Insert and upsert of rows whose `id` does not exist yet count against the Free plan's note limit. */
   freeNoteLimit?: true;
+  /**
+   * Owner column kept out of `read` so other users' ids never reach the client.
+   * Every row a select or a write with RETURNING sends back carries
+   * `is_mine`, true only when a signed-in caller's id equals `col`.
+   */
+  mine?: { col: string };
+  /**
+   * Owner column of the author card: a select that names a `profiles` embed gets
+   * `profiles: { display_name, avatar_url }` of that owner (or null), read on the
+   * server. The embed's own column list and fk hint are ignored.
+   */
+  author?: { col: string };
+  /**
+   * Category card: a select that names a top-level `<table>(...)` embed (any fk
+   * hint) gets `<table>: {...}` of the row whose id is in `col` (or null), holding
+   * the requested columns that `POLICY[table].read` allows; others are ignored.
+   * The lookup checks columns only, not `POLICY[table]`'s row scope, so use it
+   * only for a table every reader of this one may read in full.
+   */
+  category?: { col: string; table: string };
 }
 
 /**
@@ -134,14 +153,12 @@ const BLOG_POST_COLUMNS = [
   "content",
   "excerpt",
   "featured_image",
-  "author_id",
   "category_id",
   "status",
   "published_at",
   "meta_title",
   "meta_description",
   "deleted_at",
-  "updated_by",
   "created_at",
   "updated_at",
 ];
@@ -155,7 +172,6 @@ const PUBLISHED_POSTS = [
 const FORUM_THREAD_COLUMNS = [
   "id",
   "category_id",
-  "user_id",
   "title",
   "content",
   "is_pinned",
@@ -163,7 +179,6 @@ const FORUM_THREAD_COLUMNS = [
   "view_count",
   "reply_count",
   "last_reply_at",
-  "last_reply_by",
   "created_at",
   "updated_at",
   "attachments",
@@ -372,7 +387,6 @@ export const POLICY: Record<string, TableRules> = {
       "blog_role",
       "email",
     ],
-    authedRead: ["id", "display_name", "avatar_url"],
     write: [
       "display_name",
       "phone_number",
@@ -429,7 +443,7 @@ export const POLICY: Record<string, TableRules> = {
     read: BLOG_POST_COLUMNS,
     publicRead: BLOG_POST_COLUMNS,
     // A getter, so every request compares published_at with the current time
-    // (ISO strings, the same comparison BlogService sends with .lte()).
+    // (ISO strings, compared the way a .lte() filter compares them).
     get publicRows() {
       return [...PUBLISHED_POSTS, { op: "or", val: `published_at.is.null,published_at.lte.${new Date().toISOString()}` }];
     },
@@ -445,10 +459,12 @@ export const POLICY: Record<string, TableRules> = {
       "meta_title",
       "meta_description",
       "deleted_at",
-      "updated_by",
     ],
     forced: { author_id: "uid", created_at: "now", updated_at: "now" },
-    // BlogService.listByTag; the row scope still applies, so a tag never reveals a draft.
+    stamped: { updated_by: "uid" },
+    mine: { col: "author_id" },
+    author: { col: "author_id" },
+    // Posts by tag through the link table; the row scope still applies, so a tag never reveals a draft.
     embedFilters: { "blog_post_tags.tag_id": { table: "blog_post_tags", fk: "post_id", col: "tag_id", pk: "id" } },
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: {
@@ -501,6 +517,9 @@ export const POLICY: Record<string, TableRules> = {
     read: FORUM_THREAD_COLUMNS,
     write: ["category_id", "title", "content", "attachments", "is_pinned", "is_locked"],
     forced: { created_at: "now", updated_at: "now" },
+    mine: { col: "user_id" },
+    author: { col: "user_id" },
+    category: { col: "category_id", table: "forum_categories" },
     insertDefaults: { is_pinned: 0, is_locked: 0, view_count: 0, reply_count: 0 },
     roleColumns: { cols: ["is_pinned", "is_locked"], role: forumModerator },
     refGuards: [{ col: "category_id", ref: "forum_categories", flag: "is_restricted", unless: forumModerator }],
@@ -514,9 +533,11 @@ export const POLICY: Record<string, TableRules> = {
   },
   forum_replies: {
     pk: ["id"],
-    read: ["id", "thread_id", "user_id", "content", "created_at", "updated_at", "attachments"],
+    read: ["id", "thread_id", "content", "created_at", "updated_at", "attachments"],
     write: ["thread_id", "content", "attachments"],
     forced: { created_at: "now", updated_at: "now" },
+    mine: { col: "user_id" },
+    author: { col: "user_id" },
     refGuards: [{ col: "thread_id", ref: "forum_threads", flag: "is_locked", unless: forumModerator }],
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: {
@@ -640,4 +661,6 @@ export const POLICY: Record<string, TableRules> = {
   storage: closed(["bucket", "path"]),
   // Rate-limit counter of the agent inbox endpoint (migrations/0008_agent_inbox.sql).
   api_key_rate: closed(["api_key_id"]),
+  // Login, signup and account rate-limit counters (migrations/0009_auth_rate.sql); server-only.
+  auth_rate: closed(["bucket"]),
 };

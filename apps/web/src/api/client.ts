@@ -11,6 +11,16 @@ type AuthListener = (event: string, session: Json) => void;
 interface DbError {
   message: string;
   code?: string;
+  retryAfter?: number;
+}
+
+// A 429 from the auth routes carries retry_after in seconds; the forms turn it into minutes.
+function authError(result: { error?: unknown; code?: unknown; retry_after?: unknown }, fallback: string): DbError {
+  return {
+    message: typeof result.error === 'string' && result.error ? result.error : fallback,
+    ...(typeof result.code === 'string' ? { code: result.code } : {}),
+    ...(typeof result.retry_after === 'number' ? { retryAfter: result.retry_after } : {}),
+  };
 }
 
 interface DbResult {
@@ -35,13 +45,16 @@ function clearSession() {
 // login) is kept.
 function handleUnauthorized(sentToken: string | undefined) {
   if (!sentToken) return;
-  let currentToken: unknown;
+  if (storedAccessToken() === sentToken) clearSession();
+}
+
+function storedAccessToken(): string | undefined {
   try {
-    currentToken = JSON.parse(localStorage.getItem('satset-session') ?? 'null')?.access_token;
+    const token: unknown = JSON.parse(localStorage.getItem('satset-session') ?? 'null')?.access_token;
+    return typeof token === 'string' && token ? token : undefined;
   } catch {
-    currentToken = undefined;
+    return undefined;
   }
-  if (currentToken === sentToken) clearSession();
 }
 
 // One filter predicate, in the same shape the db.ts handler expects.
@@ -319,11 +332,17 @@ interface SignUpCredentials extends PasswordCredentials {
 }
 
 // The auth routes answer JSON with `error` and a machine-readable `code` on failure.
-async function postAuth(url: string, body: Record<string, unknown>): Promise<{ error: { message: string; code?: string } | null }> {
+async function postAuth(
+  url: string,
+  body: Record<string, unknown>,
+  token?: string,
+): Promise<{ error: DbError | null }> {
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
     const result = await res.json().catch(() => ({}));
-    if (!res.ok) return { error: { message: result.error || 'Request failed', code: result.code } };
+    if (!res.ok) return { error: authError(result, 'Request failed') };
     return { error: null };
   } catch (err: unknown) {
     return { error: { message: err instanceof Error ? err.message : 'Request failed' } };
@@ -333,29 +352,6 @@ async function postAuth(url: string, body: Record<string, unknown>): Promise<{ e
 export const api = {
   from(table: string) {
     return new QueryBuilder(table);
-  },
-
-  channel(_name: string) {
-    const mockChannel = {
-      on(_event: string, _filter: unknown, _callback: unknown) {
-        return mockChannel;
-      },
-      subscribe(callback?: (status: string) => void) {
-        if (callback) {
-          // Trigger subscription success callback asynchronously
-          setTimeout(() => callback('SUBSCRIBED'), 0);
-        }
-        return mockChannel;
-      },
-      unsubscribe() {
-        return Promise.resolve();
-      }
-    };
-    return mockChannel;
-  },
-
-  removeChannel(_channel: unknown) {
-    return Promise.resolve();
   },
 
   rpc(fn: string, args?: unknown) {
@@ -534,7 +530,9 @@ export const api = {
         });
 
         const result = await res.json();
-        if (!res.ok) throw new Error(result.error || 'Signup failed');
+        if (!res.ok) {
+          return { data: { user: null, session: null, verificationRequired: false, emailSent: false }, error: authError(result, 'Signup failed') };
+        }
 
         // The server issues no session until the emailed link is confirmed.
         return {
@@ -554,6 +552,44 @@ export const api = {
       return await postAuth('/api/auth/verify-email', { token, password });
     },
 
+    async confirmEmailChange(token: string, password: string) {
+      return await postAuth('/api/auth/confirm-email-change', { token, password });
+    },
+
+    async resetPassword(token: string, password: string) {
+      return await postAuth('/api/auth/reset-password', { token, password });
+    },
+
+    async updateUser(
+      attributes: { password: string; currentPassword: string } | { email: string; currentPassword: string },
+    ): Promise<{ data: { session?: Json; email_change_pending?: boolean } | null; error: DbError | null }> {
+      const token = storedAccessToken();
+      if (!token) return { data: null, error: { message: 'Not signed in' } };
+      const body = 'password' in attributes
+        ? { password: attributes.password, currentPassword: attributes.currentPassword }
+        : { email: attributes.email, currentPassword: attributes.currentPassword };
+      try {
+        const res = await fetch('/api/auth/update-user', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(body),
+        });
+        const result = await res.json().catch(() => ({}));
+        if (res.status === 401) handleUnauthorized(token);
+        if (!res.ok) {
+          return { data: null, error: authError(result, 'Request failed') };
+        }
+        if (result.session) {
+          localStorage.setItem('satset-session', JSON.stringify(result.session));
+          authListeners.forEach(listener => listener('SIGNED_IN', result.session));
+          return { data: { session: result.session }, error: null };
+        }
+        return { data: { email_change_pending: result.email_change_pending === true }, error: null };
+      } catch (err: unknown) {
+        return { data: null, error: { message: errorMessage(err) } };
+      }
+    },
+
     async signInWithPassword(credentials: PasswordCredentials) {
       try {
         const res = await fetch('/api/auth/login', {
@@ -568,7 +604,7 @@ export const api = {
 
         const result = await res.json();
         if (!res.ok) {
-          return { data: { user: null, session: null }, error: { message: result.error || 'Login failed', code: result.code as string | undefined } };
+          return { data: { user: null, session: null }, error: authError(result, 'Login failed') };
         }
 
         localStorage.setItem('satset-session', JSON.stringify(result.session));
@@ -629,13 +665,12 @@ export const api = {
       }
       return { data: null, error: { message: "Unsupported provider" } };
     },
-    // No email is sent behind these two yet, so a success here would tell the user to wait for
-    // a message that never comes.
-    async resetPasswordForEmail(_email: string, _options?: unknown) {
-      return { data: null, error: { message: "Fitur ini belum tersedia" } };
-    },
-    async signInWithOtp(_credentials: unknown) {
-      return { data: null, error: { message: "Fitur ini belum tersedia" } };
+    async resetPasswordForEmail(email: string, options?: { captchaToken?: string }) {
+      return await postAuth(
+        '/api/auth/request-password-reset',
+        { email, captchaToken: options?.captchaToken },
+        storedAccessToken(),
+      );
     }
   }
 };

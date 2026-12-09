@@ -23,8 +23,6 @@ import {
   Calendar,
   Briefcase,
   Layers,
-  RefreshCw,
-  FolderOpen,
 } from "lucide-react";
 import { securityClaims, SECURITY_LIMIT_TOPICS } from "@/content/securityClaims";
 
@@ -67,7 +65,7 @@ export const quickStartSteps = [
   {
     number: 1,
     title: "Buat Akun atau Login",
-    description: "Klik tombol 'Get Started' atau 'Sign In' di halaman utama. Daftar dengan email dan password, gunakan Google Sign-In, atau gunakan magic link via email untuk proses yang lebih cepat dan aman.",
+    description: "Klik tombol 'Get Started' atau 'Sign In' di halaman utama. Daftar dengan email dan password, atau gunakan Google Sign-In.",
     icon: "👤",
   },
   {
@@ -97,7 +95,7 @@ export const quickStartSteps = [
   {
     number: 6,
     title: "Eksplorasi Fitur Lanjutan",
-    description: "Selamat! Anda sudah menguasai dasar-dasar Satset. Sekarang coba fitur lanjutan seperti AI untuk generate judul otomatis (Ctrl+G), voice recording untuk capture ide cepat (Ctrl+/), dan Obsidian sync. Scroll ke bawah untuk panduan lengkap!",
+    description: "Selamat! Anda sudah menguasai dasar-dasar Satset. Sekarang coba fitur lanjutan seperti AI untuk generate judul otomatis (Ctrl+G) dan voice recording untuk capture ide cepat (Ctrl+/). Scroll ke bawah untuk panduan lengkap!",
     icon: "🚀",
   },
 ];
@@ -516,51 +514,6 @@ export const guideSections: GuideSection[] = [
       },
     ],
   },
-  {
-    id: "obsidian-sync",
-    title: "Obsidian Vault Sync",
-    icon: RefreshCw,
-    description: "Sinkronisasi note dengan vault Obsidian Anda",
-    features: [
-      {
-        title: "Menghubungkan Vault Obsidian",
-        description: "Sinkronkan note Satset ke vault Obsidian secara otomatis",
-        howTo: [
-          "Buka halaman /app/obsidian-sync dari menu profil atau navigasi",
-          "Download plugin Satset Sync dari GitHub Releases",
-          "Ekstrak 3 file (main.js, manifest.json, styles.css) ke folder .obsidian/plugins/satset-sync/ di vault Anda",
-          "Restart Obsidian dan aktifkan plugin Satset Sync di Settings → Community Plugins",
-          "Masukkan email dan password Satset Anda di settings plugin",
-          "Plugin akan otomatis mulai sinkronisasi",
-        ],
-        tips: [
-          "Sinkronisasi bersifat satu arah: Satset → Obsidian",
-          "Note disimpan sebagai file .md di folder 'Satset Notes/' di vault Anda",
-          "Gunakan Force Resync (Ctrl+P → 'Satset: Force Resync') untuk sync ulang semua note",
-          "Plugin mendukung Obsidian Desktop dan Mobile (iOS/Android)",
-        ],
-        icon: RefreshCw,
-      },
-      {
-        title: "Mengakses Note di Obsidian",
-        description: "Baca dan edit note Satset langsung dari Obsidian",
-        howTo: [
-          "Setelah sync berhasil, buka folder 'Satset Notes/' di vault Obsidian",
-          "Semua note Anda tersimpan sebagai file Markdown (.md)",
-          "Klik pada file untuk membaca atau mengedit di Obsidian",
-          "Note dapat diakses offline — tidak perlu koneksi internet",
-          "Gunakan fitur Obsidian seperti backlinks dan graph view dengan note Satset Anda",
-        ],
-        tips: [
-          "File di Obsidian adalah plaintext — tidak terenkripsi di perangkat lokal",
-          "Gunakan enkripsi disk (BitLocker/FileVault) untuk proteksi tambahan",
-          "Edit di Obsidian tidak akan sync balik ke Satset (one-way only)",
-          "Label dari Satset disimpan sebagai tags di frontmatter file Markdown",
-        ],
-        icon: FolderOpen,
-      },
-    ],
-  },
 ];
 
 export const keyboardShortcuts: KeyboardShortcut[] = [
@@ -650,12 +603,6 @@ export const tips: TipItem[] = [
     description:
       "Sebelum meeting: buat note baru dengan agenda. Saat meeting: gunakan voice recording untuk capture poin penting. Setelah meeting: edit transkrip dan gunakan AI untuk generate summary title. Tambah label 'meeting' + 'project-name'.",
     icon: Briefcase,
-  },
-  {
-    title: "Obsidian sebagai Local Backup",
-    description:
-      "Gunakan Obsidian Sync untuk backup lokal otomatis. Note Anda akan tersimpan sebagai file .md di komputer — bisa diakses offline kapan saja. Cocok untuk knowledge workers yang butuh akses cepat tanpa internet.",
-    icon: RefreshCw,
   },
   {
     title: "Gunakan Keyboard Shortcuts",
@@ -753,12 +700,12 @@ export const faqs: FAQItem[] = [
   {
     question: "Apa itu Satset Principles?",
     answer:
-      "Satset dibangun dengan 5 prinsip inti: Velocity (capture ide secepat Anda berpikir), Simplicity (UI minimal tanpa fitur berlebihan), Immediacy (instant search dan real-time sync), Intelligence (AI untuk productivity), dan Security (enkripsi judul dan isi catatan di perangkat). Kunjungi halaman /satset-principles untuk penjelasan detail tentang filosofi di balik Satset.",
+      "Satset dibangun dengan 5 prinsip inti: Velocity (capture ide secepat Anda berpikir), Simplicity (UI minimal tanpa fitur berlebihan), Immediacy (instant search dan sinkronisasi cloud), Intelligence (AI untuk productivity), dan Security (enkripsi judul dan isi catatan di perangkat). Kunjungi halaman /satset-principles untuk penjelasan detail tentang filosofi di balik Satset.",
   },
   {
     question: "Apakah Satset bisa digunakan di beberapa perangkat sekaligus?",
     answer:
-      "Ya! Semua note Anda disinkronkan secara real-time melalui cloud. Anda bisa login dari desktop, laptop, tablet, atau smartphone dan note Anda akan selalu up-to-date. Perubahan yang Anda buat di satu perangkat akan langsung tersinkronkan ke perangkat lain saat online. Judul dan isi catatan tetap terenkripsi; di perangkat baru Anda perlu memasukkan passphrase enkripsi.",
+      "Ya! Semua note Anda tersimpan di cloud. Anda bisa login dari desktop, laptop, tablet, atau smartphone dan note Anda akan selalu up-to-date. Perubahan yang Anda buat di satu perangkat muncul di perangkat lain saat Anda membuka atau memuat ulang Satset di sana. Judul dan isi catatan tetap terenkripsi; di perangkat baru Anda perlu memasukkan passphrase enkripsi.",
   },
   {
     question: "Browser apa saja yang didukung?",
@@ -769,30 +716,5 @@ export const faqs: FAQItem[] = [
     question: "Berapa batas penggunaan fitur AI?",
     answer:
       "Fitur AI memiliki batasan penggunaan untuk memastikan fair use bagi semua pengguna. Gunakan fitur AI dengan bijak untuk generate title dan label yang benar-benar Anda butuhkan. Jika Anda mencapai batas, sistem akan fallback ke ekstraksi keyword otomatis yang tetap berfungsi dengan baik. Batas ini di-reset secara berkala.",
-  },
-  {
-    question: "Bagaimana cara menghubungkan Obsidian vault?",
-    answer:
-      "Buka halaman Obsidian Sync dari menu profil. Download plugin Satset Sync dari GitHub Releases, lalu ekstrak 3 file (main.js, manifest.json, styles.css) ke folder .obsidian/plugins/satset-sync/ di vault Anda. Restart Obsidian, aktifkan plugin di Settings → Community Plugins, dan masukkan email + password Satset Anda di settings plugin. Plugin akan otomatis mulai sinkronisasi.",
-  },
-  {
-    question: "Apakah sinkronisasi Obsidian bersifat dua arah?",
-    answer:
-      "Tidak. Sinkronisasi saat ini bersifat satu arah (one-way): Satset → Obsidian. Note yang Anda tulis di Satset akan otomatis tersinkron ke vault Obsidian, tetapi perubahan yang dibuat langsung di file Obsidian tidak akan dikirim balik ke Satset. Ini untuk menghindari konflik data dan menjaga integritas note di cloud.",
-  },
-  {
-    question: "Format file apa yang didukung untuk Obsidian sync?",
-    answer:
-      "Note di-sync ke Obsidian sebagai file Markdown (.md). Setiap note disimpan sebagai file individual di folder 'Satset Notes/' dalam vault Anda. Label dari Satset disimpan sebagai tags di frontmatter Markdown. File bisa dibaca di Obsidian atau text editor manapun yang mendukung Markdown.",
-  },
-  {
-    question: "Apakah perlu Obsidian untuk menggunakan Satset?",
-    answer:
-      "Tidak sama sekali! Obsidian Sync adalah fitur opsional untuk pengguna yang ingin backup lokal atau integrasi dengan workflow Obsidian mereka. Anda bisa menggunakan Satset sepenuhnya dari web app tanpa perlu install Obsidian. Semua fitur core (note-taking, enkripsi, AI, voice recording) berfungsi mandiri tanpa Obsidian.",
-  },
-  {
-    question: "Apakah note Obsidian saya aman saat disinkronkan?",
-    answer:
-      "Note dienkripsi saat transit dari Satset ke plugin Obsidian menggunakan HTTPS. Namun, setelah di-sync, file di vault Obsidian disimpan sebagai plaintext (tidak terenkripsi) agar bisa dibaca di Obsidian. Untuk keamanan maksimal, gunakan enkripsi disk pada perangkat Anda (BitLocker di Windows, FileVault di macOS, atau LUKS di Linux).",
   },
 ];

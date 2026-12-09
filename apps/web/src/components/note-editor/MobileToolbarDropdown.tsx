@@ -16,7 +16,7 @@
 
 import { useId, useState } from 'react';
 import { MoreVertical, Download, Plus, Moon, Sun, Upload, ImagePlus, Sparkles, Wand2, Trash2, Share2 } from 'lucide-react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 import { toast } from 'sonner';
 import { processFile } from '@/lib/fileImport';
 import { validateImageFile, extractTextFromImage } from '@/utils/imageOCR';

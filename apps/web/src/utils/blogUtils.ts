@@ -11,25 +11,6 @@ export function calculateReadingTime(markdownContent: string): number {
 }
 
 /**
- * Generate a URL-friendly slug from a title string.
- * Preserves Unicode letters while removing special characters.
- */
-export function generateSlug(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .trim()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\p{L}\p{N}\s-]/gu, '')
-    .replace(/\s+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-
-  // Fallback for empty slugs (e.g. full CJK / Arabic titles after stripping)
-  return slug || `post-${Date.now()}`;
-}
-
-/**
  * Format a date string for blog display.
  */
 export function formatBlogDate(dateString: string): string {
@@ -39,12 +20,4 @@ export function formatBlogDate(dateString: string): string {
     month: 'long',
     day: 'numeric',
   });
-}
-
-/**
- * Truncate text to a maximum length, adding ellipsis if needed.
- */
-export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength).trimEnd() + '…';
 }

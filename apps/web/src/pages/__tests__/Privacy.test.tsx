@@ -45,7 +45,7 @@ describe('Privacy Page - Robust Functional, Accessibility & SEO Metadata Tests',
     expect(mainHeading.textContent).toContain('Kebijakan Privasi');
 
     // Verify last updated date
-    expect(screen.getByText(/Terakhir diperbarui: 10 November 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/Terakhir diperbarui: 28 November 2026/i)).toBeInTheDocument();
   });
 
   it('should handle navigation back when clicking the back buttons', () => {

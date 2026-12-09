@@ -14,11 +14,13 @@ export const forumApi = {
     });
   },
 
-  /** Insert a reply, with optional file attachments (empty array if none). */
-  async insertReply(threadId: string, userId: string, content: string, attachments?: unknown[]) {
+  /**
+   * Insert a reply, with optional file attachments (empty array if none).
+   * The server sets the owner from the session.
+   */
+  async insertReply(threadId: string, content: string, attachments?: unknown[]) {
     return await api.from('forum_replies').insert({
       thread_id: threadId,
-      user_id: userId,
       content,
       attachments: attachments && attachments.length > 0 ? attachments : []
     });

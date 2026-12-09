@@ -4,7 +4,6 @@
  * Cache coordination strategy:
  * - Layer 1: In-memory Map (useNotesFetcher.ts): decrypted note content, 5-min TTL
  * - Layer 2: In-memory Map (this file): decrypted note list, 30-min TTL
- * - Layer 3: localStorage (useNotes.ts): demo mode only, independent
  *
  * Decrypted notes never go to browser storage, so a reload starts empty and
  * refetches from the server. Older versions kept Layer 2 in sessionStorage;
@@ -12,14 +11,13 @@
  *
  * On mutation (create/update/delete):
  *   - useNotesMutator invalidates both Layer 1 (removeCachedDecryption) and Layer 2 (notesCache)
- *   - Layer 3 is independent (demo mode has its own state)
  *
  * On fetch:
  *   - Layer 1 is checked first (fast, in-memory)
  *   - Layer 2 is checked when all notes have been loaded (loadAllNotes)
  *   - Server (D1) is the source of truth
  */
-import type { Note } from "@/hooks/useNotes";
+import type { Note } from "@/lib/notes";
 
 const LEGACY_CACHE_KEY_PREFIX = "notes_cache_";
 const LEGACY_ALL_LOADED_KEY_PREFIX = "notes_all_loaded_";

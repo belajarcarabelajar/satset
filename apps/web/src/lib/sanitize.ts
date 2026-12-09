@@ -1,7 +1,6 @@
 /**
  * Centralised DOMPurify configuration for blog content.
- * Both the WYSIWYG editor (paste) and the public viewer (BlogMarkdown)
- * import from here so sanitisation rules are always in sync.
+ * BlogMarkdown runs every rendered post body through it.
  */
 import DOMPurify from 'dompurify';
 
@@ -25,7 +24,7 @@ const BLOG_ALLOWED_ATTR = [
     'allowfullscreen', 'frameborder', 'allow',
     // table
     'colspan', 'rowspan', 'scope',
-    // alignment set by TipTap TextAlign extension
+    // text alignment on a block
     'data-text-align',
     // NOTE: 'style' is intentionally EXCLUDED to prevent CSS injection.
 ];

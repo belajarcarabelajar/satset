@@ -57,7 +57,9 @@ describe('SatsetPrinciples Page - Robust Functional & Accessibility Audit Tests'
     expect(screen.getByText(/AI yang membantu di belakang layar/i)).toBeInTheDocument();
     expect(screen.getByText(/Privasi dengan End-to-End Encryption untuk judul dan isi catatan/i)).toBeInTheDocument();
     expect(screen.queryByText(/Privasi mutlak/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/Obsidian Sync bawaan/i)).toBeInTheDocument();
+    expect(screen.queryByText(/vault Obsidian|tersinkronisasi/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Ekspor catatan sebagai file Markdown standar/i)).toBeInTheDocument();
+    expect(screen.getByText(/lewat API agen/i)).toBeInTheDocument();
   });
 
   it('should render correct comparison sections for old way vs satset way', () => {
@@ -110,5 +112,6 @@ describe('SatsetPrinciples Page - Robust Functional & Accessibility Audit Tests'
     expect(jsonLd['headline']).toBe('Prinsip Satset - Filosofi Produktivitas yang Mengutamakan Kecepatan dan Keamanan');
     expect(jsonLd['author']['name']).toBe('Iwan Kurniawan');
     expect(jsonLd['publisher']['name']).toBe('Satset Note-taking');
+    expect(jsonLd['description']).not.toMatch(/obsidian/i);
   });
 });

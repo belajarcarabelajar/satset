@@ -1,6 +1,6 @@
 # Satset Notetaking
 
-> **Aplikasi catatan dengan judul dan isi terenkripsi di perangkat (E2EE berbasis passphrase), forum komunitas, offline-first PWA, integrasi Telegram, sinkronisasi Obsidian, dan dukungan multi-platform.**
+> **Aplikasi catatan dengan judul dan isi terenkripsi di perangkat (E2EE berbasis passphrase), forum komunitas, offline-first PWA, integrasi Telegram, dan dukungan multi-platform.**
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-61DAFB?style=flat&logo=react&logoColor=black)](https://reactjs.org/)
@@ -17,11 +17,10 @@
 - **AI Content Generation** untuk ringkasan, perbaikan penulisan, judul, dan label otomatis
 - **E2E Encrypted Note Sharing & Team Collaboration** untuk berbagi catatan dengan aman
 - **Team Workspace Dashboard** untuk manajemen kolaborator dan role admin tim
-- **Blog & CMS Layer** untuk penulisan dan publikasi artikel dengan WYSIWYG editor
+- **Blog statis** dari file Markdown di repositori, tanpa admin atau database
 - **Forum Komunitas** untuk diskusi dan kolaborasi antar pengguna
 - **PWA Offline-First** dengan IndexedDB dan background sync untuk akses tanpa internet
 - **Integrasi Telegram** untuk input cepat dari mana saja
-- **Sinkronisasi Obsidian** untuk manajemen pengetahuan
 - **Personal Analytics** untuk tracking kebiasaan mencatat
 - **Leaderboard & Gamifikasi** untuk motivasi menulis konsisten
 
@@ -35,12 +34,11 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 | --- | --- | --- |
 | **Pengguna Kasual** | Buka web app atau install PWA, tulis catatan, selesai. | Editor, E2EE judul dan isi catatan (passphrase), pin/label, dark mode, PWA offline |
 | **Pengguna Mobile-First** | Kirim catatan cepat dari Telegram, proses nanti di web. | Semua fitur kasual + Telegram Bot, OCR gambar, inbox |
-| **Power User / Knowledge Worker** | Sinkronkan catatan ke Obsidian untuk integrasi dengan vault PKM mereka. | Semua fitur di atas + Obsidian Sync plugin, API key management |
-| **Content Writer / Marketer** | Tulis dan kelola publikasi fitur/artikel blog. | Blog & CMS Layer, WYSIWYG Editor, Trash System |
+| **Power User / Knowledge Worker** | Ekspor catatan ke vault PKM mereka, atau kirim catatan dari agen AI. | Semua fitur di atas + ekspor catatan, agen AI (MCP server dan CLI), API key management |
 | **Team Manager** | Mengundang kolaborator untuk berbagi akses catatan dalam satu workspace. | Team Workspace Dashboard, E2E Note Sharing |
 | **Social / Community User** | Diskusi dan berbagi wawasan di forum komunitas. | Semua fitur kasual + Forum Komunitas, Leaderboard, Achievements |
 
-> **💡 Telegram, Obsidian, dan Forum adalah fitur opsional.** Anda bisa menggunakan Satset sepenuhnya hanya dari web app tanpa menyentuh ketiganya.
+> **Telegram dan Forum adalah fitur opsional.** Anda bisa menggunakan Satset sepenuhnya hanya dari web app tanpa menyentuh keduanya.
 
 ---
 
@@ -63,16 +61,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **OCR otomatis** menggunakan Claude Haiku 5.5 (Anthropic) untuk ekstraksi teks dari gambar
 - Dukungan berbagai format file: `.txt`, `.md`, `.csv`, `.json`, `.pdf`, `.docx`, `.xlsx`, `.pptx`
 - Pairing mudah dengan kode verifikasi 6 karakter
-- Notifikasi real-time untuk catatan baru di inbox
-
-#### 🔄 **Sinkronisasi Obsidian** *(Opsional)*
-
-- Plugin Obsidian untuk sinkronisasi otomatis catatan (didekripsi saat sync)
-- Sinkronisasi satu arah (One-way sync): Satset → Obsidian
-- API berbasis token untuk akses aman
-- Backup otomatis untuk file yang mengalami konflik (Conflict Copy)
-- Dukungan untuk label dan sistem tagging
-- Ditujukan untuk pengguna yang sudah familiar dengan Obsidian dan konsep vault/plugin
 
 #### ✍️ **Editor Catatan (Rich Text)**
 
@@ -94,7 +82,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 #### 💬 **Community Forum** *(v2.7.0)*
 
 - **Forum diskusi** lengkap dengan sistem kategori, threads, dan replies
-- **Real-time updates** untuk thread dan reply baru
 - **File/image attachments** — upload gambar dan file ke threads dan replies (maks 5MB, 3 file per post)
 - **Drag & drop** support untuk upload attachments di desktop
 - **Format didukung:** JPEG, PNG, GIF, WebP, TXT
@@ -104,13 +91,10 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Forum service layer** untuk operasi data yang terstruktur
 - Storage via **D1 BLOB rows** (`storage` table) untuk forum attachments
 
-#### 📝 **Blog & CMS Layer** *(v2.11.0)*
+#### **Blog**
 
-- **Sistem CMS Terintegrasi** — Infrastruktur blog end-to-end tanpa party tools eksternal
-- **WYSIWYG Rich Text Editor** — Menggunakan Tiptap lengkap dengan text formatting dan SEO metadata
-- **Image Uploader** — Dukungan file upload untuk ilustrasi artikel
-- **Trash & Retention System** — Lifecycle manajemen dengan soft delete, restore, dan permanent delete
-- **Data Leakage Protection** — API security yang membatasi akses pada publikasi berstatus *Draft* dan *Trash*
+- Setiap artikel adalah satu file Markdown di `apps/web/content/blog/`, dibaca saat build; format file dan cara menerbitkan ada di `apps/web/content/blog/README.md`
+- Isi artikel adalah hak cipta pemilik; lisensi AGPL-3.0 hanya untuk kode (`apps/web/content/blog/NOTICE.md`)
 
 #### 👥 **Team Workspace** *(v2.11.0)*
 
@@ -135,7 +119,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 - **Email & Password** tradisional
 - **Cookie-based Persistence** untuk sesi login jangka panjang
 - **QR Code Session Transfer** untuk memindahkan login antar perangkat dengan aman
-- **Magic Links** untuk login tanpa password
 - **User Invitation** untuk mengundang pengguna baru via email
 - Session management via custom JWT (`/api/auth/*` Pages Functions)
 
@@ -188,7 +171,6 @@ Satset dirancang untuk digunakan secara **modular** — Anda hanya perlu menggun
 
 - **Toolbar Avatar** — Ikon profil circular dengan fallback chain: profiles table → Google `user_metadata` → initials
 - **Avatar uploads** — Upload foto profil langsung dari halaman Profile
-- **Real-time subscription** untuk live avatar updates di seluruh aplikasi
 - **Profile Management** — Enhanced profile page dengan transfer history
 - **Notification Bell** — Radix UI Popover untuk aksesibilitas mobile, viewport-safe positioning dengan `collisionPadding`
 
@@ -286,14 +268,11 @@ satset-notetaking/
 │   │   ├── Profile.tsx      # User profile, avatar, settings
 │   │   ├── Community.tsx    # Leaderboard, achievements, challenges
 │   │   ├── Integrations.tsx # Telegram integration setup
-│   │   ├── ObsidianSync.tsx # Obsidian sync configuration
-│   │   ├── Stats.tsx        # Personal analytics & statistik
 │   │   ├── Status.tsx       # System status & health
 │   │   ├── Security.tsx     # Security deep dive documentation
 │   │   ├── ReportSecurity.tsx # Security vulnerability reporting
 │   │   ├── Shortcuts.tsx    # Keyboard shortcuts reference
 │   │   ├── Changelog.tsx    # Release history (auto-parsed dari CHANGELOG.md)
-│   │   ├── Demo.tsx         # Demo/preview page
 │   │   ├── About.tsx        # About Satset
 │   │   ├── SatsetPrinciples.tsx # Prinsip & filosofi Satset
 │   │   ├── BeginnerGuide.tsx # Panduan pemula
@@ -528,7 +507,7 @@ Catatan lama berformat v1 dan v2 dimigrasikan ke v3 di perangkat pengguna.
 
 > **Batasan:** Yang tidak dienkripsi: label, status pin, dan waktu (timestamp) catatan. Saat Anda memakai fitur AI, isi catatan tersebut dikirim ke penyedia AI. Persetujuan Anda diminta sekali di setiap perangkat, dan diminta lagi setelah logout. Pesan Telegram melewati server kami sebelum diimpor ke catatan Anda. Enkripsi baru berlaku setelah pesan itu masuk ke catatan. Catatan milik pengguna yang belum login sejak pembaruan ini tetap memakai skema enkripsi lama sampai login berikutnya. Jika passphrase enkripsi dan kunci pemulihan sama-sama hilang, catatan Anda tidak dapat dipulihkan. Rincian lengkap ada di halaman [Syarat & Ketentuan](https://satset.belajarcarabelajar.com/terms) bagian 5 (Enkripsi Sisi Klien & Risiko Kehilangan Data).
 
-> ⚠️ **Catatan untuk pengguna Obsidian Sync:** Sinkronisasi ke Obsidian memerlukan dekripsi catatan di sisi klien. File yang tersimpan di vault Obsidian Anda adalah **plaintext** dan tidak dilindungi oleh enkripsi E2E Satset. Pastikan perangkat Anda menggunakan enkripsi disk (full-disk encryption) untuk proteksi tambahan.
+> **Catatan untuk ekspor catatan:** Catatan didekripsi di perangkat sebelum diekspor. File hasil ekspor adalah **plaintext** dan tidak dilindungi oleh enkripsi E2E Satset. Pastikan perangkat Anda menggunakan enkripsi disk (full-disk encryption) untuk proteksi tambahan.
 
 ### **API Key Security**
 
@@ -580,25 +559,11 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 
 ---
 
-### **Sinkronisasi Obsidian**
+### **Memindahkan Catatan ke Obsidian**
 
-### **Setup Plugin**
+Plugin `satset-obsidian-sync` diarsipkan sejak Desember 2026 dan tidak lagi menyinkronkan catatan, karena server sync lama yang dipanggilnya sudah dimatikan. Halaman Obsidian Sync di aplikasi juga sudah dihapus.
 
-1. Di aplikasi web Satset → **Obsidian Sync**
-2. Generate API Key → Salin token
-3. Install plugin Satset ke Obsidian vault Anda
-4. Paste API key di settings plugin
-5. Aktifkan auto-sync
-
-### **Cara Kerja Sync**
-
-- **One-way sync:** Catatan dari Satset dikirim ke Obsidian (Satset → Obsidian).
-- **Conflict Backup:** Jika Anda mengedit catatan di Obsidian dan ada update dari server, catatan lokal Anda akan **di-rename** sebagai backup (Conflict Copy) agar data tidak hilang.
-- **Format:** Catatan disimpan sebagai file `.md` di folder yang ditentukan.
-- **Enkripsi:**
-  - **File `.md` di vault Obsidian tersimpan sebagai teks polos.** Gunakan enkripsi disk (BitLocker, FileVault, LUKS) jika Anda membutuhkan proteksi di perangkat lokal.
-  - **Plugin belum mendukung enkripsi passphrase.** Plugin masih membuka catatan dengan kunci skema lama (diturunkan dari data akun), jadi catatan yang sudah dipindah ke enkripsi passphrase tidak bisa dibuka olehnya.
-  - Plugin juga masih memanggil server sync lama (`api.belajarcarabelajar.com/functions/v1/sync-notes`), yang saat ini tidak aktif.
+Untuk memindahkan catatan ke vault Obsidian, ekspor catatan dengan **Export Note** (`Ctrl+E`) lalu simpan filenya sebagai `.md` di vault Anda. File hasil ekspor adalah teks polos, jadi gunakan enkripsi disk (BitLocker, FileVault, LUKS) bila Anda membutuhkan proteksi di perangkat lokal.
 
 ---
 
@@ -666,7 +631,7 @@ Nama "Satset Notetaking" dicadangkan untuk layanan hosted di satset.belajarcarab
 - **[SECURITY_OVERVIEW.md](./docs/SECURITY_OVERVIEW.md)** — Detail implementasi keamanan
 - **[AGENT_API.md](./docs/AGENT_API.md)**: API agen AI (pairing, amplop tersegel, endpoint, harness)
 - **[migrations/README.md](./migrations/README.md)**: migrasi D1
-- **[satset-obsidian-sync](https://github.com/belajarcarabelajar/satset-obsidian-sync)**: plugin Obsidian (repo terpisah, MIT)
+- **[satset-obsidian-sync](https://github.com/belajarcarabelajar/satset-obsidian-sync)**: plugin Obsidian (repo terpisah, MIT, diarsipkan)
 
 ---
 
@@ -696,7 +661,7 @@ Silakan buat issue atau pull request untuk:
 
 Kode di repositori ini berlisensi **GNU Affero General Public License v3.0 only** (AGPL-3.0-only). Lihat [LICENSE](./LICENSE). Bila Anda menjalankan versi yang dimodifikasi sebagai layanan jaringan, AGPL mewajibkan kode sumbernya tersedia bagi pengguna layanan itu.
 
-Paket klien berlisensi **MIT**: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync) di repositorinya sendiri, serta CLI (`packages/cli`) dan MCP server (`packages/mcp`) di repositori ini, masing-masing dengan berkas LICENSE sendiri.
+Paket klien berlisensi **MIT**: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync) yang sudah diarsipkan di repositorinya sendiri, serta CLI (`packages/cli`) dan MCP server (`packages/mcp`) di repositori ini, masing-masing dengan berkas LICENSE sendiri.
 
 Atribusi pihak ketiga ada di [NOTICE](./NOTICE). Nama "Satset Notetaking" tidak termasuk lisensi kode; lihat [TRADEMARKS.md](./TRADEMARKS.md).
 
@@ -728,8 +693,7 @@ Jangan laporkan kerentanan lewat issue publik. Pakai [GitHub private vulnerabili
 4. **Keyboard Shortcuts:** Gunakan `Ctrl+K` untuk quick search, lihat semua shortcut di halaman `/shortcuts`
 5. **Forum Etiquette:** Gunakan forum untuk diskusi konstruktif, attach file yang relevan (maks 5MB per file)
 6. **Telegram Rate Limits:** Jangan spam bot dengan terlalu banyak request sekaligus
-7. **Obsidian Sync:** Hindari edit catatan yang sama secara bersamaan di web dan Obsidian
-8. **API Key Security:** API key untuk Obsidian Sync tersimpan di file `data.json` di vault Anda (plaintext). Jangan share folder vault ke layanan cloud yang tidak terenkripsi. Revoke key segera jika perangkat hilang atau compromised. Key berlaku 90 hari — regenerate dari halaman Integrations sebelum kedaluwarsa.
+7. **API Key Agen AI:** Pairing string agen AI berisi API key. Perlakukan sebagai rahasia, jangan share ke orang lain atau layanan yang tidak terenkripsi. Revoke key dari halaman Integrations segera jika mesin agen hilang atau compromised.
 
 ### **Untuk Developer**
 
@@ -760,7 +724,6 @@ Dibangun dengan:
 - [Radix UI](https://www.radix-ui.com) - Accessible UI primitives
 - [Anthropic Claude](https://www.anthropic.com) - OCR gambar dan fitur AI catatan
 - [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) - Transkripsi audio dengan Whisper
-- [Obsidian](https://obsidian.md) - Knowledge base platform
 - [Dexie.js](https://dexie.org) - IndexedDB wrapper for offline support
 - [Workbox](https://developer.chrome.com/docs/workbox/) - Service worker tooling
 - [@tanstack/react-virtual](https://tanstack.com/virtual) - Virtual scrolling

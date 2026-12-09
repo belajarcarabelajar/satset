@@ -145,6 +145,22 @@ describe('ForumSearch Component Tests', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/app/community/forum/t/thread-123');
   });
 
+  it('shows a result whose category is gone, without a category badge', async () => {
+    mockFromFn.mockReturnValue(
+      buildQueryChain({ data: [{ ...mockSearchResults[0], forum_categories: null }], error: null }),
+    );
+    renderComponent();
+
+    const input = screen.getByPlaceholderText(/Cari thread.../i);
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'obsidian' } });
+
+    await new Promise((r) => setTimeout(r, 350));
+
+    expect(await screen.findByText('How to use Obsidian Sync')).toBeInTheDocument();
+    expect(screen.queryByText('Tutorial')).not.toBeInTheDocument();
+  });
+
   it('handles clicking recent search item to search', () => {
     localStorage.setItem('forum_recent_searches', JSON.stringify(['encryption']));
     const onSearchMock = vi.fn();

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useEffect, useMemo } from 'react';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 
 const ACTIVE_NOTE_STORAGE_KEY = 'satset-activeNoteId';
 

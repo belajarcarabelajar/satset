@@ -121,7 +121,7 @@ export const PRICING_TIERS: PricingTier[] = [
             annual: 6,
         },
         description:
-            "Unlimited notes with powerful AI: auto-titles, summaries, and Obsidian Sync.",
+            "Unlimited notes with powerful AI: auto-titles and summaries.",
         icon: Sparkles,
         iconColor: "text-amber-500",
         cta: "Start 14-Day Free Trial",
@@ -137,7 +137,6 @@ export const PRICING_TIERS: PricingTier[] = [
             "Unlimited AI Title & Label",
             "AI Summarizer (100/mo)",
             "AI Writing Assistant (100/mo)",
-            "Obsidian Sync",
             "Telegram Auto-Title & Label",
         ],
     },
@@ -222,10 +221,6 @@ export const FAQ_CATEGORIES: FAQCategory[] = [
                 a: "You won’t be able to create new notes, but you can still read, edit, and export your existing notes. Upgrade to Pro for unlimited storage.",
             },
             {
-                q: "Does Obsidian Sync work both ways?",
-                a: "Yes! Changes made in Satset sync to your local Obsidian vault (via plugin/API), and vice versa. It's a seamless 2-way sync available on Pro and Team plans.",
-            },
-            {
                 q: "What about Voice Transcription?",
                 a: "Voice Transcription is currently in beta and available on a limited basis. Free users can transcribe up to 5 minutes, while Pro users get 100 min/mo. We're actively improving accuracy and expanding language support.",
             },
@@ -282,7 +277,6 @@ export const FEATURE_SECTIONS: FeatureSection[] = [
             { feature: "Image OCR (Text from Image)", free: "10/mo", pro: "100/mo", team: "1,000/mo" },
             { feature: "PDF/Doc Import", free: false, pro: true, team: true },
             { feature: "Voice Transcription (Beta)", free: "Limit 5 min", pro: "100 min/mo", team: "1,000 min/mo" },
-            { feature: "Obsidian Sync", free: false, pro: true, team: true },
         ],
     },
     {

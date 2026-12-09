@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
 import React from 'react';
+import { toast } from 'sonner';
 import Auth from '../Auth';
 
 expect.extend(matchers);
@@ -35,14 +36,14 @@ vi.mock('@marsidev/react-turnstile', async () => {
 
 const mockSignIn = vi.fn();
 const mockSignUp = vi.fn();
+const mockResetPassword = vi.fn();
 vi.mock('@/hooks/useAuth', () => ({
   useAuth: () => ({
     user: null,
     isLoading: false,
     signIn: mockSignIn,
     signUp: mockSignUp,
-    resetPassword: vi.fn(),
-    sendMagicLink: vi.fn(),
+    resetPassword: mockResetPassword,
   }),
 }));
 
@@ -55,10 +56,10 @@ vi.mock('sonner', () => ({
   toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }));
 
-const renderAuth = () =>
+const renderAuth = (path = '/auth') =>
   render(
     <HelmetProvider>
-      <MemoryRouter initialEntries={['/auth']}>
+      <MemoryRouter initialEntries={[path]}>
         <Auth />
       </MemoryRouter>
     </HelmetProvider>,
@@ -74,6 +75,15 @@ const fillLogin = () => {
 };
 
 const loginButton = () => screen.getByRole('button', { name: 'Login' });
+
+describe('Auth page mode from the URL', () => {
+  // /demo now sends visitors to /auth?mode=signup, so the link must land on the sign-up form.
+  it('opens the sign-up form at /auth?mode=signup', () => {
+    renderAuth('/auth?mode=signup');
+    expect(screen.getByLabelText('Display Name')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign Up' })).toHaveAttribute('type', 'submit');
+  });
+});
 
 describe('Auth page captcha token lifecycle', () => {
   beforeEach(() => {
@@ -226,17 +236,120 @@ describe('Auth page email verification', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' }));
 
     await waitFor(() => expect(mockResend).toHaveBeenCalledWith('user@example.com', 'token-2'));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Kalau email ini menunggu verifikasi, link baru sudah dikirim. Cek inbox dan folder spam.',
+      ),
+    );
     await waitFor(() => expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeDisabled());
   });
 
-  it('shows the check-your-email state when login is refused for an unverified email', async () => {
-    mockSignIn.mockResolvedValue({ error: { message: 'Email not verified', code: 'email_unverified' } });
+  it('offers the verification link after a failed login without saying the email is unverified', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    renderAuth();
+    const hint = { name: 'Belum verifikasi email? Kirim ulang link' };
+    expect(screen.queryByRole('button', hint)).toBeNull();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+
+    expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', hint));
+
+    expect(await screen.findByRole('heading', { name: 'Cek email kamu' })).toBeInTheDocument();
+    expect(screen.getByText('user@example.com')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeInTheDocument();
+    expect(mockResend).not.toHaveBeenCalled();
+  });
+
+  it('drops the verification hint when a Google sign-in error replaces the login error', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials' } });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+    const hint = { name: 'Belum verifikasi email? Kirim ulang link' };
+    expect(await screen.findByRole('button', hint)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /google/i }));
+
+    expect(await screen.findByText('Failed to authenticate with Google')).toBeInTheDocument();
+    expect(screen.queryByRole('button', hint)).toBeNull();
+  });
+});
+
+describe('Auth page forgot password', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    issuedTokens = 0;
+  });
+
+  it('offers no Magic Link sign-in', () => {
+    renderAuth();
+    expect(screen.queryByText(/magic link/i)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Lupa Password?' }));
+    expect(screen.queryByText(/magic link/i)).toBeNull();
+  });
+
+  it('sends the reset request with the email and a fresh captcha token, then resets the widget', async () => {
+    mockResetPassword.mockResolvedValue({ error: null });
+    renderAuth();
+    fireEvent.click(screen.getByRole('button', { name: 'Lupa Password?' }));
+    mockReset.mockClear();
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'user@example.com' } });
+    expect(screen.getByRole('button', { name: 'Kirim Link Reset' })).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim Link Reset' }));
+
+    await waitFor(() => expect(mockResetPassword).toHaveBeenCalledWith('user@example.com', 'token-1'));
+    await waitFor(() => expect(mockReset).toHaveBeenCalledTimes(1));
+    expect(toast.success).toHaveBeenCalledWith('Email reset password telah dikirim. Silakan cek inbox Anda.');
+    expect(screen.getByRole('button', { name: 'Kirim Link Reset' })).toBeDisabled();
+  });
+});
+
+describe('Auth page rate limit', () => {
+  const LIMITED = 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    issuedTokens = 0;
+  });
+
+  it('shows the Indonesian rate-limit message when login answers rate_limited', async () => {
+    mockSignIn.mockResolvedValue({
+      error: { message: 'Too many attempts. Try again later.', code: 'rate_limited' },
+    });
     renderAuth();
     fillLogin();
     fireEvent.click(screen.getByTestId('turnstile-issue'));
     fireEvent.click(loginButton());
 
-    expect(await screen.findByRole('heading', { name: 'Cek email kamu' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kirim ulang link verifikasi' })).toBeInTheDocument();
+    expect(await screen.findByText(LIMITED)).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(LIMITED);
+  });
+
+  it('shows the Indonesian rate-limit message when signup is limited', async () => {
+    mockSignUp.mockResolvedValue({ error: { message: 'Too many attempts. Try again later.', code: 'rate_limited', retryAfter: 600 } });
+    renderAuth();
+    fillSignUp();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign Up' }));
+
+    const inTenMinutes = 'Terlalu banyak percobaan. Coba lagi dalam 10 menit.';
+    expect(await screen.findByText(inTenMinutes)).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith(inTenMinutes);
+  });
+
+  it('keeps other login errors unchanged', async () => {
+    mockSignIn.mockResolvedValue({ error: { message: 'Invalid credentials', code: 'invalid_credentials' } });
+    renderAuth();
+    fillLogin();
+    fireEvent.click(screen.getByTestId('turnstile-issue'));
+    fireEvent.click(loginButton());
+
+    expect(await screen.findByText('Invalid credentials')).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith('Invalid credentials');
   });
 });

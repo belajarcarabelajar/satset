@@ -1,10 +1,9 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ArrowLeft, Plus, MessageSquare, TrendingUp, Home } from 'lucide-react';
-import { api } from '@/api/client';
 import { useAuth } from '@/hooks/useAuth';
 import ThreadCard from '@/components/forum/ThreadCard';
 import ForumBreadcrumb from '@/components/forum/ForumBreadcrumb';
@@ -19,8 +18,6 @@ const ForumHome = () => {
   const [categories, setCategories] = useState<ForumCategory[]>([]);
   const [latestThreads, setLatestThreads] = useState<ForumThread[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -50,43 +47,6 @@ const ForumHome = () => {
   useEffect(() => {
     fetchData();
   }, [fetchData]);
-
-  // Setup realtime subscription for new threads
-  useEffect(() => {
-    const channel = api.channel('forum-threads-home')
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'forum_threads',
-        },
-        async (payload) => {
-          try {
-            const newThread = await forumService.getThreadById(payload.new.id);
-
-            if (newThread) {
-              setLatestThreads(prev => [newThread, ...prev].slice(0, 10));
-            }
-          } catch (error) {
-            if (import.meta.env.DEV) {
-               
-              console.log("[ERROR]", "Error fetching new thread details", error);
-            }
-          }
-        }
-      )
-      .subscribe();
-
-    realtimeChannelRef.current = channel;
-
-    return () => {
-      if (realtimeChannelRef.current) {
-        api.removeChannel(realtimeChannelRef.current);
-        realtimeChannelRef.current = null;
-      }
-    };
-  }, []);
 
   const handleCategoryClick = (category: ForumCategory) => {
     navigate(`/app/community/forum/c/${category.slug}`);

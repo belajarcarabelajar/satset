@@ -2,7 +2,7 @@
  * @file ApiKeysManager.tsx
  * @description API key management UI for the integrations page. Allows
  * authenticated users to generate, copy, revoke, delete, and regenerate
- * API keys used for external integrations (primarily Obsidian Sync).
+ * API keys used by the agent API (the satset CLI and MCP server).
  *
  * - Maximum 3 active keys per user.
  * - Keys expire after 90 days; expiry badges warn when < 30 / < 7 days remain.
@@ -80,13 +80,13 @@ export function ApiKeysManager() {
 
     const [newToken, setNewToken] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
-    const [keyName, setKeyName] = useState('Obsidian Sync');
+    const [keyName, setKeyName] = useState('Agen AI');
 
     const handleGenerate = async () => {
-        const token = await generateApiKey(keyName.trim() || 'Obsidian Sync');
+        const token = await generateApiKey(keyName.trim() || 'Agen AI');
         if (token) {
             setNewToken(token);
-            setKeyName('Obsidian Sync');
+            setKeyName('Agen AI');
         }
     };
 
@@ -141,7 +141,7 @@ export function ApiKeysManager() {
                                     id="key_name"
                                     value={keyName}
                                     onChange={(e) => setKeyName(e.target.value)}
-                                    placeholder="e.g. Obsidian Sync"
+                                    placeholder="mis. Agen AI di laptop"
                                     maxLength={50}
                                 />
                             </div>
@@ -286,7 +286,7 @@ export function ApiKeysManager() {
                             Key Kedaluwarsa
                         </CardTitle>
                         <CardDescription>
-                            Key ini sudah kedaluwarsa dan tidak bisa digunakan untuk sync. Regenerate untuk membuat key baru.
+                            Key ini sudah kedaluwarsa dan tidak bisa digunakan lagi. Regenerate untuk membuat key baru.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -325,7 +325,7 @@ export function ApiKeysManager() {
                                                     <AlertDialogTitle>Regenerate API Key?</AlertDialogTitle>
                                                     <AlertDialogDescription>
                                                         Ini akan merevoke key lama dan membuat key baru dengan nama "{key.name}".
-                                                        Key baru berlaku selama 90 hari. Anda harus memperbarui key di plugin Obsidian.
+                                                        Key baru berlaku selama 90 hari. Perbarui key di klien yang memakainya, yaitu satset CLI atau server MCP.
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>

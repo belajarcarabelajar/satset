@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useActiveNote, getInitialActiveNoteId } from '../useActiveNote';
-import type { Note } from '@/hooks/useNotes';
+import type { Note } from '@/lib/notes';
 
 const makeNote = (overrides: Partial<Note> = {}): Note => ({
   id: 'note-1',

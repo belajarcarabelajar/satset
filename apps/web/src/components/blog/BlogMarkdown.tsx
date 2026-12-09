@@ -1,208 +1,61 @@
 /**
  * @file BlogMarkdown.tsx
- * @description Blog content renderer that handles both WYSIWYG HTML output and
- * plain Markdown.  HTML content (from the admin editor) is passed through as-is
- * after sanitisation.  Markdown content is converted to HTML via a structured
- * multi-pass renderer before sanitisation.
+ * @description Blog content renderer: Markdown (GFM) is converted to HTML with
+ * `marked`, then sanitised with `sanitizeHtml`. Raw HTML inside the content goes
+ * through the same sanitiser.
  *
  * Key exports:
- * - `BlogMarkdown` — article renderer with `prose` typography styles
- * - `renderContent` — internal helper that converts Markdown to HTML
+ * - `BlogMarkdown`: article renderer with `prose` typography styles
+ * - `renderContent`: converts Markdown to unsanitised HTML
  *
  * Related modules:
- * - `@/lib/sanitize` — `sanitizeHtml` DOMPurify wrapper (allows `<iframe>`)
- * - `BlogWysiwygEditor` — produces the HTML content consumed by this component
+ * - `@/lib/sanitize`: `sanitizeHtml` DOMPurify wrapper (allows YouTube `<iframe>`)
  */
 
 /* eslint-disable react-refresh/only-export-components */
+import { marked } from 'marked';
 import { sanitizeHtml } from '@/lib/sanitize';
 
 /** Props for {@link BlogMarkdown}. */
 interface BlogMarkdownProps {
-  /** Raw blog post content — either WYSIWYG HTML or plain Markdown. */
+  /** Raw blog post content in Markdown (GFM); embedded HTML is allowed. */
   content: string;
 }
 
-/**
- * Converts inline Markdown syntax (bold, italic, code, links, images) within
- * a single line of text — does NOT process block-level elements.
- */
-function renderInline(text: string): string {
-  let out = text;
-  // Bold + italic
-  out = out.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
-  // Bold
-  out = out.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-  // Italic
-  out = out.replace(/\*(.+?)\*/g, '<em>$1</em>');
-  // Inline code
-  out = out.replace(/`(.+?)`/g, '<code>$1</code>');
-  // Images (must come before links)
-  out = out.replace(
-    /!\[([^\]]*)\]\(([^)]+)\)/g,
-    '<img src="$2" alt="$1" loading="lazy" />',
-  );
-  // Links
-  out = out.replace(
-    /\[([^\]]+)\]\(([^)]+)\)/g,
-    '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>',
-  );
-  return out;
+/** Converts Markdown (GFM) to HTML. The result is NOT sanitised. */
+export function renderContent(content: string): string {
+  return marked.parse(content, { async: false, gfm: true });
 }
 
+const EXTERNAL_HREF = /^https?:\/\//i;
+
 /**
- * Structured Markdown-to-HTML renderer.
- *
- * Processes content line-by-line in a single pass so block-level elements
- * (headings, lists, blockquotes, code blocks, horizontal rules) are emitted
- * before the fallback paragraph wrapper runs — preventing the double-wrapping
- * bug where `<li>` content was also wrapped in `<p>` tags.
- *
- * If the content looks like HTML (from the WYSIWYG editor) it is returned
- * as-is so the existing editor output is unaffected.
+ * Adds `target` and `rel` to http(s) links. This runs after sanitising because
+ * the shared sanitiser allow-list drops both attributes, and widening it would
+ * change every other caller.
  */
-export function renderContent(content: string): string {
-  const trimmed = content.trim();
-
-  // Detect WYSIWYG HTML: starts with a tag, or first non-empty line is a tag.
-  if (/^<[a-zA-Z]/.test(trimmed)) {
-    return content;
+function openExternalLinksInNewTab(html: string): string {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  for (const link of template.content.querySelectorAll('a[href]')) {
+    if (EXTERNAL_HREF.test(link.getAttribute('href') ?? '')) {
+      link.setAttribute('target', '_blank');
+      link.setAttribute('rel', 'noopener noreferrer');
+    }
   }
-
-  const lines = content.split('\n');
-  const output: string[] = [];
-
-  let inCodeBlock = false;
-  let inUnorderedList = false;
-  let inOrderedList = false;
-  let inBlockquote = false;
-  let codeLines: string[] = [];
-
-  const closeOpenBlocks = () => {
-    if (inUnorderedList) {
-      output.push('</ul>');
-      inUnorderedList = false;
-    }
-    if (inOrderedList) {
-      output.push('</ol>');
-      inOrderedList = false;
-    }
-    if (inBlockquote) {
-      output.push('</blockquote>');
-      inBlockquote = false;
-    }
-  };
-
-  for (const rawLine of lines) {
-    const line = rawLine.trimEnd();
-
-    // --- Fenced code block ---
-    if (line.startsWith('```')) {
-      if (inCodeBlock) {
-        // Close code block
-        output.push('<pre><code>' + codeLines.join('\n') + '</code></pre>');
-        codeLines = [];
-        inCodeBlock = false;
-      } else {
-        closeOpenBlocks();
-        inCodeBlock = true;
-      }
-      continue;
-    }
-    if (inCodeBlock) {
-      codeLines.push(line);
-      continue;
-    }
-
-    // --- Horizontal rule ---
-    if (/^---+$/.test(line)) {
-      closeOpenBlocks();
-      output.push('<hr />');
-      continue;
-    }
-
-    // --- Headings ---
-    const h4 = line.match(/^#### (.+)$/);
-    if (h4) { closeOpenBlocks(); output.push(`<h4>${renderInline(h4[1])}</h4>`); continue; }
-    const h3 = line.match(/^### (.+)$/);
-    if (h3) { closeOpenBlocks(); output.push(`<h3>${renderInline(h3[1])}</h3>`); continue; }
-    const h2 = line.match(/^## (.+)$/);
-    if (h2) { closeOpenBlocks(); output.push(`<h2>${renderInline(h2[1])}</h2>`); continue; }
-    const h1 = line.match(/^# (.+)$/);
-    if (h1) { closeOpenBlocks(); output.push(`<h1>${renderInline(h1[1])}</h1>`); continue; }
-
-    // --- Blockquote ---
-    const bq = line.match(/^> (.+)$/);
-    if (bq) {
-      if (inUnorderedList) { output.push('</ul>'); inUnorderedList = false; }
-      if (inOrderedList) { output.push('</ol>'); inOrderedList = false; }
-      if (!inBlockquote) {
-        output.push('<blockquote>');
-        inBlockquote = true;
-      }
-      output.push(`<p>${renderInline(bq[1])}</p>`);
-      continue;
-    }
-    if (inBlockquote) { output.push('</blockquote>'); inBlockquote = false; }
-
-    // --- Unordered list item ---
-    const ul = line.match(/^[-*] (.+)$/);
-    if (ul) {
-      if (inOrderedList) { output.push('</ol>'); inOrderedList = false; }
-      if (!inUnorderedList) {
-        output.push('<ul>');
-        inUnorderedList = true;
-      }
-      output.push(`<li>${renderInline(ul[1])}</li>`);
-      continue;
-    }
-
-    // --- Ordered list item ---
-    const ol = line.match(/^\d+\. (.+)$/);
-    if (ol) {
-      if (inUnorderedList) { output.push('</ul>'); inUnorderedList = false; }
-      if (!inOrderedList) {
-        output.push('<ol>');
-        inOrderedList = true;
-      }
-      output.push(`<li>${renderInline(ol[1])}</li>`);
-      continue;
-    }
-
-    // --- Empty line: close open blocks, emit a spacer ---
-    if (line.trim() === '') {
-      closeOpenBlocks();
-      output.push('');
-      continue;
-    }
-
-    // --- Paragraph fallback ---
-    closeOpenBlocks();
-    output.push(`<p>${renderInline(line)}</p>`);
-  }
-
-  // Close any remaining open blocks at end of content
-  closeOpenBlocks();
-  if (inCodeBlock && codeLines.length > 0) {
-    output.push('<pre><code>' + codeLines.join('\n') + '</code></pre>');
-  }
-
-  return output.join('\n');
+  return template.innerHTML;
 }
 
 /**
  * Renders blog post content as a styled `<article>` with Tailwind Typography
  * (`prose`) classes.
  *
- * Content is sanitised via `sanitizeHtml` (DOMPurify) before being injected via
- * `dangerouslySetInnerHTML`.  Both HTML (from the WYSIWYG editor) and plain
- * Markdown (converted by `renderContent`) are supported.
- *
  * @param props - See {@link BlogMarkdownProps}.
  */
 export function BlogMarkdown({ content }: BlogMarkdownProps) {
-  const renderedHTML = renderContent(content);
-  const sanitizedHTML = sanitizeHtml(renderedHTML, { allowIframe: true });
+  const sanitizedHTML = openExternalLinksInNewTab(
+    sanitizeHtml(renderContent(content), { allowIframe: true }),
+  );
 
   return (
     <article

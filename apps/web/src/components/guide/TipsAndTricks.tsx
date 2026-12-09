@@ -83,7 +83,7 @@ export const TipsAndTricks = () => {
           <li className="flex items-start gap-2">
             <span className="text-primary font-bold">🚀</span>
             <span>
-              <strong>Immediacy</strong> - Instant search dan real-time sync
+              <strong>Immediacy</strong> - Instant search dan sinkronisasi cloud
             </span>
           </li>
           <li className="flex items-start gap-2">

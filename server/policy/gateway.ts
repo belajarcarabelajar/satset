@@ -12,6 +12,7 @@ import {
   compileOrder,
   formatRow,
   quoteIdent,
+  splitTopLevel,
   toColumnValue,
   whereClause,
   type Fragment,
@@ -32,8 +33,6 @@ interface Call {
   req: DbRequest;
   db: DbPort;
   now: string;
-  /** Column set for this read when it differs from the policy default (see `authedRead`). */
-  readable?: string[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -143,33 +142,12 @@ function scopeConditions(call: Call, qualifier = ""): Fragment[] {
 }
 
 function readableColumns(call: Call): string[] {
-  if (call.readable) return call.readable;
   return call.actor ? call.policy.read : (call.policy.publicRead ?? call.policy.read);
-}
-
-/**
- * True when a select or count names only `allowed` columns: an explicit
- * field list (no `*`, no embeds), plain filters and order columns.
- */
-function usesOnly(req: DbRequest, action: DbOp, allowed: readonly string[]): boolean {
-  const set = new Set(allowed);
-  if (action === "select") {
-    if (typeof req.fields !== "string") return false;
-    const items = req.fields.split(",").map((s) => s.trim());
-    if (!items.every((item) => set.has(item))) return false;
-  }
-  const filters = req.filters ?? [];
-  if (!Array.isArray(filters)) return false;
-  for (const f of filters) {
-    if (!isRecord(f) || typeof f.col !== "string" || f.op === "or" || !set.has(f.col)) return false;
-  }
-  const order = req.orderBy === null || req.orderBy === undefined ? [] : Array.isArray(req.orderBy) ? req.orderBy : [req.orderBy];
-  return order.every((o) => isRecord(o) && typeof o.column === "string" && set.has(o.column));
 }
 
 /** Columns the server sets or that identify the row; client values for them are dropped, never rejected. */
 function serverColumns(call: Call): Set<string> {
-  const cols = new Set([...call.policy.pk, ...Object.keys(call.policy.forced ?? {})]);
+  const cols = new Set([...call.policy.pk, ...Object.keys(call.policy.forced ?? {}), ...Object.keys(call.policy.stamped ?? {})]);
   if (call.scope.kind === "rows") for (const c of call.scope.ownerCols) cols.add(c);
   return cols;
 }
@@ -193,9 +171,110 @@ function readWhere(call: Call): Fragment {
   return whereClause([...scopeConditions(call), ...compileFilters(call.req.filters, readable, false, call.policy.embedFilters)]);
 }
 
+// Cannot collide with a policy column: none starts with two underscores.
+const MINE_OWNER = "__mine_owner";
+
+/**
+ * Select or RETURNING list. On a table with `mine` the owner column comes
+ * back only under an alias that `outputRow` turns into `is_mine`, and an
+ * `is_mine` item in the client's field list is skipped instead of refused.
+ */
+function outputColumns(call: Call, readable: readonly string[]): string {
+  const mine = call.policy.mine;
+  if (!mine) return compileFields(call.req.fields, readable);
+  const { fields } = call.req;
+  const kept = typeof fields === "string" ? fields.split(",").filter((item) => item.trim() !== "is_mine").join(",") : fields;
+  return `${compileFields(kept, readable)}, ${quoteIdent(mine.col)} AS ${quoteIdent(MINE_OWNER)}`;
+}
+
+function outputRow(call: Call, row: Record<string, unknown>): Record<string, unknown> {
+  const out = formatRow(row);
+  if (!call.policy.mine) return out;
+  out.is_mine = call.actor !== null && out[MINE_OWNER] === call.actor.id;
+  delete out[MINE_OWNER];
+  return out;
+}
+
+// Internal aliases carrying each card's lookup key; removed before the row leaves the server.
+const AUTHOR_OWNER = "__author_owner";
+const CATEGORY_REF = "__category_ref";
+const LOOKUP_ID = "__lookup_id";
+/** D1 binds at most 100 parameters per statement. */
+const CARD_BATCH = 90;
+
+/** Output key `key` gets `cols` of the `table` row whose id the select row holds in `col`. */
+type Card = { key: string; alias: string; col: string; table: string; cols: readonly string[] };
+
+/** Inner column list of a top-level `<table>(...)` or `<table>!hint(...)` item, or null. */
+function embedColumns(call: Call, table: string): string[] | null {
+  const { fields } = call.req;
+  if (typeof fields !== "string") return null;
+  const embed = new RegExp(`^${table}(?:![A-Za-z0-9_]+)?\\s*\\((.*)$`, "s");
+  for (const item of splitTopLevel(fields)) {
+    const match = embed.exec(item);
+    if (match) return splitTopLevel(match[1].replace(/\)\s*$/, ""));
+  }
+  return null;
+}
+
+/** The author card ignores the embed's column list; the category card keeps its readable columns. */
+function requestedCards(call: Call): Card[] {
+  const { author, category } = call.policy;
+  const cards: Card[] = [];
+  if (author && embedColumns(call, "profiles")) {
+    cards.push({ key: "profiles", alias: AUTHOR_OWNER, col: author.col, table: "profiles", cols: ["display_name", "avatar_url"] });
+  }
+  const asked = category ? embedColumns(call, category.table) : null;
+  if (category && asked) {
+    const readable = POLICY[category.table]?.read ?? [];
+    const cols = asked.includes("*") ? readable : readable.filter((c) => asked.includes(c));
+    cards.push({ key: category.table, alias: CATEGORY_REF, col: category.col, table: category.table, cols });
+  }
+  return cards;
+}
+
+/** The card for each id, read here so the ids stay on the server. */
+async function cardsById(db: DbPort, card: Card, ids: string[]): Promise<Map<string, Record<string, unknown>>> {
+  const found = new Map<string, Record<string, unknown>>();
+  const cols = card.cols.map((c) => `, ${quoteIdent(c)}`).join("");
+  for (let i = 0; i < ids.length; i += CARD_BATCH) {
+    const batch = ids.slice(i, i + CARD_BATCH);
+    const { results } = await db
+      .prepare(`SELECT "id" AS ${quoteIdent(LOOKUP_ID)}${cols} FROM ${quoteIdent(card.table)} WHERE "id" IN (${batch.map(() => "?").join(", ")})`)
+      .bind(...batch)
+      .all<Record<string, unknown>>();
+    for (const { [LOOKUP_ID]: id, ...rest } of results) found.set(String(id), formatRow(rest));
+  }
+  return found;
+}
+
+/** Output rows with each card set, or null when its row does not exist. */
+async function withCards(call: Call, results: Record<string, unknown>[], cards: Card[]): Promise<Record<string, unknown>[]> {
+  const keys = cards.map((card) =>
+    results.map((row) => {
+      const key = row[card.alias];
+      delete row[card.alias];
+      return typeof key === "string" ? key : null;
+    }),
+  );
+  const found: Map<string, Record<string, unknown>>[] = [];
+  for (const [n, card] of cards.entries()) {
+    found.push(await cardsById(call.db, card, [...new Set(keys[n].filter((k): k is string => k !== null))]));
+  }
+  return results.map((row, i) => {
+    const out = outputRow(call, row);
+    for (const [n, card] of cards.entries()) {
+      const key = keys[n][i];
+      out[card.key] = (key !== null ? found[n].get(key) : undefined) ?? null;
+    }
+    return out;
+  });
+}
+
 async function runSelect(call: Call): Promise<DbResult> {
   const readable = readableColumns(call);
-  const columns = compileFields(call.req.fields, readable);
+  const cards = requestedCards(call);
+  const columns = outputColumns(call, readable) + cards.map((c) => `, ${quoteIdent(c.col)} AS ${quoteIdent(c.alias)}`).join("");
   const where = readWhere(call);
   const order = compileOrder(call.req.orderBy, new Set(readable));
   const limit = compileLimit(call.req.range, call.req.limit, call.policy.maxLimit);
@@ -203,7 +282,7 @@ async function runSelect(call: Call): Promise<DbResult> {
     .prepare(`SELECT ${columns} FROM ${quoteIdent(call.table)}${where.sql}${order}${limit.sql}`)
     .bind(...where.params, ...limit.params)
     .all<Record<string, unknown>>();
-  const body = results.map(formatRow);
+  const body = cards.length > 0 ? await withCards(call, results, cards) : results.map((row) => outputRow(call, row));
   if (call.req.count !== "exact") return { status: 200, body };
   return { status: 200, body, count: await countRows(call, where) };
 }
@@ -222,12 +301,12 @@ function returningColumns(call: Call): string | null {
   if ((call.req as DbRequest & { returning?: unknown }).returning !== true) return null;
   const readable = readableColumns(call);
   if (!call.policy.ops.select || readable.length === 0) throw new PolicyError(403, "forbidden", "Not allowed");
-  return compileFields(call.req.fields, readable);
+  return outputColumns(call, readable);
 }
 
-async function allRows(db: DbPort, sql: string, params: unknown[]): Promise<Record<string, unknown>[]> {
-  const { results } = await db.prepare(sql).bind(...params).all<Record<string, unknown>>();
-  return results.map(formatRow);
+async function allRows(call: Call, sql: string, params: unknown[]): Promise<Record<string, unknown>[]> {
+  const { results } = await call.db.prepare(sql).bind(...params).all<Record<string, unknown>>();
+  return results.map((row) => outputRow(call, row));
 }
 
 /** Each row costs at least one query, so one request writes at most this many. */
@@ -275,6 +354,7 @@ function insertRow(call: Call, row: Record<string, unknown>): { values: Record<s
   for (const [col, kind] of Object.entries(call.policy.forced ?? {})) {
     values[col] = kind === "uid" ? actor.id : call.now;
   }
+  for (const col of Object.keys(call.policy.stamped ?? {})) values[col] = actor.id;
   for (const [col, value] of Object.entries(defaults)) values[col] = value;
   if (call.scope.kind === "rows") for (const col of call.scope.ownerCols) values[col] = actor.id;
   return { values, sent };
@@ -306,6 +386,17 @@ function insertSql(table: string, values: Record<string, unknown>): Fragment {
   };
 }
 
+/**
+ * Row a write without RETURNING answers with. On a table with `mine` the
+ * stored row would carry the owner column, so only readable columns are kept;
+ * the caller just wrote it under its own owner scope, hence `is_mine: true`.
+ */
+function echoRow(call: Call, values: Record<string, unknown>): Record<string, unknown> {
+  if (!call.policy.mine) return values;
+  const readable = readableColumns(call);
+  return { ...Object.fromEntries(Object.entries(values).filter(([col]) => readable.includes(col))), is_mine: true };
+}
+
 async function runInsert(call: Call): Promise<DbResult> {
   const returning = returningColumns(call);
   const written: Record<string, unknown>[] = [];
@@ -314,11 +405,11 @@ async function runInsert(call: Call): Promise<DbResult> {
     await assertInsertAllowed(call, values);
     const insert = insertSql(call.table, values);
     if (returning) {
-      written.push(...(await allRows(call.db, `${insert.sql} RETURNING ${returning}`, insert.params)));
+      written.push(...(await allRows(call, `${insert.sql} RETURNING ${returning}`, insert.params)));
       continue;
     }
     await call.db.prepare(insert.sql).bind(...insert.params).run();
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }
@@ -337,7 +428,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
     const { values, sent } = insertRow(call, row);
     await assertInsertAllowed(call, values);
     const insert = insertSql(call.table, values);
-    const refresh = call.policy.forced?.updated_at === "now" ? ["updated_at"] : [];
+    const refresh = [...(call.policy.forced?.updated_at === "now" ? ["updated_at"] : []), ...Object.keys(call.policy.stamped ?? {})];
     // With nothing to update, re-assigning the pk keeps the guard (and its 403) in force.
     const setCols = sent.length + refresh.length > 0 ? [...sent, ...refresh] : [call.policy.pk[0]];
     const set = setCols.map((c) => `${quoteIdent(c)} = excluded.${quoteIdent(c)}`).join(", ");
@@ -345,7 +436,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
     const sql = `${insert.sql} ON CONFLICT(${call.policy.pk.map(quoteIdent).join(", ")}) DO UPDATE SET ${set}${guardSql}`;
     if (returning) {
       // The guard skipping the update returns no row, which is the same 403 as `changes === 0`.
-      const rows = await allRows(call.db, `${sql} RETURNING ${returning}`, [...insert.params, ...guard.flatMap((g) => g.params)]);
+      const rows = await allRows(call, `${sql} RETURNING ${returning}`, [...insert.params, ...guard.flatMap((g) => g.params)]);
       if (rows.length === 0) throw new PolicyError(403, "row_forbidden", "Row not writable");
       written.push(...rows);
       continue;
@@ -355,7 +446,7 @@ async function runUpsert(call: Call): Promise<DbResult> {
       .bind(...insert.params, ...guard.flatMap((g) => g.params))
       .run();
     if (res.meta.changes === 0) throw new PolicyError(403, "row_forbidden", "Row not writable");
-    written.push(values);
+    written.push(echoRow(call, values));
   }
   return { status: 201, body: written };
 }
@@ -389,9 +480,12 @@ async function runUpdate(call: Call): Promise<DbResult> {
   }
   if (sets.length === 0) return { status: 200, body: returning ? [] : { success: true, count: 0 } };
   if (call.policy.forced?.updated_at === "now") sets.push({ sql: `${quoteIdent("updated_at")} = ?`, params: [call.now] });
+  for (const col of Object.keys(call.policy.stamped ?? {})) {
+    sets.push({ sql: `${quoteIdent(col)} = ?`, params: [requireActor(call.actor).id] });
+  }
   const sql = `UPDATE ${quoteIdent(call.table)} SET ${sets.map((s) => s.sql).join(", ")}${where.sql}`;
   const params = [...sets.flatMap((s) => s.params), ...where.params];
-  if (returning) return { status: 200, body: await allRows(call.db, `${sql} RETURNING ${returning}`, params) };
+  if (returning) return { status: 200, body: await allRows(call, `${sql} RETURNING ${returning}`, params) };
   const res = await call.db
     .prepare(sql)
     .bind(...params)
@@ -403,7 +497,7 @@ async function runDelete(call: Call): Promise<DbResult> {
   const returning = returningColumns(call);
   const where = writeWhere(call);
   if (returning) {
-    return { status: 200, body: await allRows(call.db, `DELETE FROM ${quoteIdent(call.table)}${where.sql} RETURNING ${returning}`, where.params) };
+    return { status: 200, body: await allRows(call, `DELETE FROM ${quoteIdent(call.table)}${where.sql} RETURNING ${returning}`, where.params) };
   }
   const res = await call.db
     .prepare(`DELETE FROM ${quoteIdent(call.table)}${where.sql}`)
@@ -459,9 +553,6 @@ async function dispatch(req: DbRequest, actor: Actor | null, db: DbPort): Promis
     throw new PolicyError(401, "unauthorized", "Unauthorized");
   }
   const now = new Date().toISOString();
-  if (actor && policy.authedRead && (action === "select" || action === "count") && usesOnly(req, action, policy.authedRead)) {
-    return RUNNERS[action]({ table, policy, scope: { kind: "all" }, actor, req, db, now, readable: policy.authedRead });
-  }
   const scope = await resolveScope(atoms, actor, db, policy);
   if (actor && (action === "insert" || action === "upsert" || action === "update")) {
     // Before the guards below, which also run queries per row.

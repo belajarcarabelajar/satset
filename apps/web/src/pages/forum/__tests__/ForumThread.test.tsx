@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { MemoryRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
 import * as matchers from '@testing-library/jest-dom/matchers';
@@ -46,10 +46,6 @@ vi.mock('@/api/forumApi', () => ({
 }));
 
 // ─── API client ───────────────────────────────────────────────────────────────
-const mockRemoveChannel = vi.fn();
-const mockSubscribe = vi.fn().mockReturnValue({});
-const mockOn = vi.fn();
-const mockChannel = vi.fn();
 
 // Fluent builder for api.from()
 const buildFrom = (resolvedValue: unknown) => ({
@@ -64,8 +60,6 @@ const mockFromFn = vi.fn();
 
 vi.mock('@/api/client', () => ({
   api: {
-    channel: (...args: unknown[]) => mockChannel(...args),
-    removeChannel: (...args: unknown[]) => mockRemoveChannel(...args),
     from: (...args: unknown[]) => mockFromFn(...args),
   },
 }));
@@ -82,19 +76,26 @@ vi.mock('@/components/forum/ForumSkeleton', () => ({
 vi.mock('@/components/forum/ForumCategoryBadge', () => ({
   default: ({ name }: { name: string }) => <span data-testid="category-badge">{name}</span>,
 }));
-vi.mock('@/components/forum/ReplyItem', () => ({
-  default: ({ reply, onEdit, onDelete }: {
-    reply: { id: string; content: string };
-    onEdit: (id: string, content: string) => void;
-    onDelete: (id: string) => void;
-  }) => (
-    <div data-testid={`reply-item-${reply.id}`}>
-      <span>{reply.content}</span>
-      <button onClick={() => onEdit(reply.id, 'edited content')}>Edit</button>
-      <button onClick={() => onDelete(reply.id)}>Delete</button>
-    </div>
-  ),
-}));
+// Ownership tests flip this to render the real ReplyItem, so the page and the row decide together.
+let mockUseRealReplyItem = false;
+vi.mock('@/components/forum/ReplyItem', async () => {
+  const actual = await vi.importActual<typeof import('@/components/forum/ReplyItem')>('@/components/forum/ReplyItem');
+  const RealReplyItem = actual.default;
+  type Props = Parameters<typeof RealReplyItem>[0];
+  return {
+    default: (props: Props) => {
+      if (mockUseRealReplyItem) return <RealReplyItem {...props} />;
+      const { reply, onEdit, onDelete } = props;
+      return (
+        <div data-testid={`reply-item-${reply.id}`}>
+          <span>{reply.content}</span>
+          <button onClick={() => onEdit(reply.id, 'edited content')}>Edit</button>
+          <button onClick={() => onDelete(reply.id)}>Delete</button>
+        </div>
+      );
+    },
+  };
+});
 vi.mock('@/components/forum/ReplyEditor', () => ({
   default: ({ onReplySubmitted }: { onReplySubmitted: (content: string) => Promise<void> }) => (
     <div data-testid="reply-editor">
@@ -116,7 +117,7 @@ const THREAD = {
   view_count: 42,
   reply_count: 3,
   created_at: new Date(Date.now() - 3600000).toISOString(),
-  user_id: 'user-1',
+  is_mine: false,
   category_id: 'cat-1',
   attachments: [],
   profiles: { display_name: 'Ahmad Budi', avatar_url: null },
@@ -129,7 +130,7 @@ const REPLIES = [
     content: 'Balasan pertama sangat membantu!',
     created_at: new Date(Date.now() - 1800000).toISOString(),
     updated_at: new Date(Date.now() - 1800000).toISOString(),
-    user_id: 'user-2',
+    is_mine: false,
     attachments: [],
     profiles: { display_name: 'Sari Dewi', avatar_url: null },
   },
@@ -157,14 +158,6 @@ describe('ForumThread', () => {
 
     // Default: regular member
     mockUseAuth.mockReturnValue({ user: USER_MEMBER });
-
-    // Channel mock: returns fluent chain
-    mockOn.mockReturnThis();
-    mockSubscribe.mockReturnValue({});
-    mockChannel.mockReturnValue({
-      on: mockOn,
-      subscribe: mockSubscribe,
-    });
 
     // Default api.from chains
     mockFromFn.mockImplementation((table: string) => {
@@ -194,6 +187,53 @@ describe('ForumThread', () => {
         };
       }
       return buildFrom({ data: null, error: null });
+    });
+  });
+
+  describe('reply ownership', () => {
+    const serveReplies = (replies: typeof REPLIES) => {
+      const base = mockFromFn.getMockImplementation();
+      mockFromFn.mockImplementation((table: string) => {
+        if (table === 'forum_replies') {
+          return {
+            select: vi.fn().mockReturnThis(),
+            eq: vi.fn().mockReturnThis(),
+            order: vi.fn().mockResolvedValue({ data: replies, error: null }),
+            update: vi.fn().mockReturnThis(),
+            delete: vi.fn().mockReturnThis(),
+          };
+        }
+        return base?.(table);
+      });
+    };
+
+    beforeEach(() => {
+      mockUseRealReplyItem = true;
+    });
+    afterEach(() => {
+      mockUseRealReplyItem = false;
+    });
+
+    it('renders owner controls on a reply the server marks is_mine', async () => {
+      serveReplies([{ ...REPLIES[0], is_mine: true }]);
+      renderPage();
+
+      await waitFor(() => {
+        expect(screen.getByText('Balasan pertama sangat membantu!')).toBeInTheDocument();
+      });
+      expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Hapus' })).toBeInTheDocument();
+    });
+
+    it('renders no owner controls for a member on a reply that is not mine', async () => {
+      serveReplies([{ ...REPLIES[0], is_mine: false }]);
+      renderPage();
+
+      await waitFor(() => {
+        expect(screen.getByText('Balasan pertama sangat membantu!')).toBeInTheDocument();
+      });
+      expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Hapus' })).not.toBeInTheDocument();
     });
   });
 
@@ -431,7 +471,6 @@ describe('ForumThread', () => {
     await waitFor(() => {
       expect(mockInsertReply).toHaveBeenCalledWith(
         'thread-1',
-        USER_MEMBER.id,
         'Test reply content',
         []
       );
@@ -542,19 +581,6 @@ describe('ForumThread', () => {
         expect(screen.queryByText('Hapus Thread?')).not.toBeInTheDocument();
       });
     });
-  });
-
-  // ── Realtime subscription lifecycle ──────────────────────────────────────
-  it('subscribes to realtime channel on mount and removes on unmount', async () => {
-    const { unmount } = renderPage();
-
-    await waitFor(() => {
-      expect(mockChannel).toHaveBeenCalledWith('thread-thread-1');
-    });
-    expect(mockSubscribe).toHaveBeenCalled();
-
-    unmount();
-    expect(mockRemoveChannel).toHaveBeenCalled();
   });
 
   // ── SEO ──────────────────────────────────────────────────────────────────

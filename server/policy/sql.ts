@@ -240,7 +240,7 @@ export function compileOrder(orderBy: unknown, readable: ReadonlySet<string>): s
 }
 
 /** Split a PostgREST select list on top-level commas only, so `rel(a, b)` stays one item. */
-function splitTopLevel(list: string): string[] {
+export function splitTopLevel(list: string): string[] {
   const items: string[] = [];
   let depth = 0;
   let current = "";
@@ -317,6 +317,16 @@ const BOOLEAN_COLUMNS = new Set([
   "processed",
   "onboarding_completed",
   "tour_completed",
+  "is_restricted",
+  "is_pinned",
+  "is_locked",
+  "is_banned",
+  "is_read",
+  "is_active",
+  "is_enabled",
+  "cancel_at_period_end",
+  "skipped",
+  "photo_ocr_consent",
 ]);
 
 /** Same post-processing the old handler applied: 0/1 flags to booleans and `labels` JSON to an array. */

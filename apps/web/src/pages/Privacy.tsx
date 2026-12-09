@@ -99,7 +99,7 @@ const Privacy = () => {
                   Kebijakan Privasi
                 </h1>
                 <p className="text-gray-600 dark:text-gray-400">
-                  Terakhir diperbarui: 10 November 2026
+                  Terakhir diperbarui: 28 November 2026
                 </p>
               </div>
             </div>

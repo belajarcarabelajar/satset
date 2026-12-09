@@ -1,6 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-
-vi.mock('@/hooks/useNotes', () => ({}));
+import { describe, it, expect, beforeEach } from 'vitest';
 
 import { notesSearchCache } from '@/lib/searchCache';
 

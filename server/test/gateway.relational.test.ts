@@ -371,7 +371,7 @@ describe("blog", () => {
     });
   });
 
-  // The request BlogService.listByTag sends: an embedded filter on the tag link table.
+  // Posts by tag: an embedded filter on the tag link table.
   describe("posts by tag", () => {
     const byTag = (tagId: unknown, op = "eq") =>
       req("blog_posts", "select", {
@@ -506,14 +506,14 @@ describe("user_stats leaderboard", () => {
 });
 
 describe("profiles", () => {
-  test("B reads A's display_name and avatar_url", async () => {
+  test("B cannot read A's id, display_name or avatar_url", async () => {
     const res = await handleDb(
       req("profiles", "select", { fields: "id, display_name, avatar_url", filters: [{ col: "id", op: "in", val: [A] }] }),
       as(B),
       db,
     );
     expect(res.status).toBe(200);
-    expect(res.body).toEqual([{ id: A, display_name: `name-${A}`, avatar_url: `https://img/${A}.png` }]);
+    expect(res.body).toEqual([]);
   });
 
   for (const col of ["email", "phone_number", "encryption_salt", "role"]) {

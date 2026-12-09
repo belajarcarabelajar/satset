@@ -26,26 +26,30 @@
     "changelog:preview": "bun scripts/generate-changelog.ts --dry-run",
     "changelog:tsx": "bun scripts/generate-changelog.ts --format tsx --dry-run",
     "changelog:save": "bun scripts/generate-changelog.ts --format md --output release-notes/NEXT.md",
-    "build:packages": "bun run --cwd packages/cli build && bun run --cwd packages/mcp build"
+    "build:packages": "bun run --cwd packages/cli build && bun run --cwd packages/mcp build",
+    "leaks:range": "gitleaks git --redact --no-banner --log-opts=origin/main..HEAD ."
   },
   "devDependencies": {
     "@lhci/cli": "^0.16.1",
-    "@playwright/test": "^1.65.1",
+    "@playwright/test": "^1.65.2",
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "jiti": "^2.7.0",
     "@typescript/native": "npm:typescript@^7.0.2",
     "typescript": "^6.0.2",
     "typescript-eslint": "^8.74.0",
-    "globals": "^17.14.0",
-    "knip": "^6.48.0",
-    "wrangler": "4.168.0"
+    "globals": "^17.15.0",
+    "knip": "^6.51.1",
+    "wrangler": "4.171.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.14.0"
+    "@anthropic-ai/sdk": "1.17.0"
   },
   "overrides": {
     "basic-ftp": "^6.2.6",
+    "chrome-launcher": "^1.2.3",
+    "glob": "^14.0.6",
+    "postcss-selector-parser": "6.1.6",
     "ws": "^8.23.0"
   }
 }

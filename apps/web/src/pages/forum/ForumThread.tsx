@@ -63,7 +63,7 @@ interface ForumThread {
   view_count: number;
   reply_count: number;
   created_at: string;
-  user_id: string;
+  is_mine: boolean;
   category_id: string;
   attachments: Attachment[];
   profiles: ThreadProfile | null;
@@ -80,7 +80,7 @@ interface ForumReply {
   content: string;
   created_at: string;
   updated_at: string;
-  user_id: string;
+  is_mine: boolean;
   attachments: Attachment[];
   profiles: ReplyProfile | null;
 }
@@ -104,7 +104,6 @@ const ForumThread = () => {
   const [threadNotFound, setThreadNotFound] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const realtimeChannelRef = useRef<ReturnType<typeof api.channel> | null>(null);
   // A response for a thread the user already navigated away from must not overwrite the current one.
   const currentThreadIdRef = useRef(threadId);
   currentThreadIdRef.current = threadId;
@@ -112,7 +111,7 @@ const ForumThread = () => {
   const isAdmin = userProfile?.forum_role === 'admin';
   const isModerator = userProfile?.forum_role === 'moderator';
   const canModerate = isAdmin || isModerator;
-  const _isThreadOwner = user?.id === thread?.user_id;
+  const _isThreadOwner = thread?.is_mine === true;
 
   const getInitials = (name: string) => {
     return name
@@ -210,50 +209,12 @@ const ForumThread = () => {
     fetchUserProfile();
   }, [fetchData, fetchUserProfile]);
 
-  // Realtime subscription for new replies
-  useEffect(() => {
-    if (!threadId) return;
-
-    const channel = api
-      .channel(`thread-${threadId}`)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table: 'forum_replies',
-          filter: `thread_id=eq.${threadId}`,
-        },
-        async (payload) => {
-          const { data: newReply } = await api
-            .from('forum_replies')
-            .select('*, profiles!forum_replies_user_id_profiles_fkey(display_name, avatar_url)')
-            .eq('id', payload.new.id)
-            .single();
-
-          if (newReply) {
-            setReplies((prev) => [...prev, newReply as ForumReply]);
-          }
-        }
-      )
-      .subscribe();
-
-    realtimeChannelRef.current = channel;
-
-    return () => {
-      if (realtimeChannelRef.current) {
-        api.removeChannel(realtimeChannelRef.current);
-        realtimeChannelRef.current = null;
-      }
-    };
-  }, [threadId]);
-
   // Handle reply submission
   const handleReplySubmit = async (content: string, attachments: Attachment[] = []) => {
     if (!user || !threadId) return;
 
     try {
-      const { error } = await forumApi.insertReply(threadId, user.id, content, attachments);
+      const { error } = await forumApi.insertReply(threadId, content, attachments);
 
       if (error) throw error;
 
@@ -681,7 +642,6 @@ const ForumThread = () => {
                 <ReplyItem
                   key={reply.id}
                   reply={reply}
-                  currentUserId={user?.id || null}
                   userForumRole={userProfile?.forum_role || 'member'}
                   onEdit={handleReplyEdit}
                   onDelete={handleReplyDelete}
@@ -715,7 +675,6 @@ const ForumThread = () => {
               <h3 className="text-base sm:text-lg font-semibold mb-4">Tulis Balasan</h3>
               <ReplyEditor
                 threadId={threadId!}
-                userId={user.id}
                 userAvatarUrl={userProfile.avatar_url}
                 userDisplayName={userProfile.display_name}
                 onReplySubmitted={handleReplySubmit}
@@ -738,7 +697,6 @@ const ForumThread = () => {
               <h3 className="text-base sm:text-lg font-semibold mb-4">Tulis Balasan</h3>
               <ReplyEditor
                 threadId={threadId!}
-                userId={user.id}
                 userAvatarUrl={userProfile?.avatar_url ?? null}
                 userDisplayName={userProfile?.display_name ?? user.email?.split('@')[0] ?? 'Anda'}
                 onReplySubmitted={handleReplySubmit}

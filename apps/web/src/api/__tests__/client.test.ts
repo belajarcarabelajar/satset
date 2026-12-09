@@ -3,8 +3,8 @@
  *
  * Tests for the Cloudflare D1 shim at `../client.ts`.
  *
- * These tests cover the methods BlogService depends on (the public
- * blog page broke silently because the shim was missing them), and
+ * These tests cover the query builder methods callers chain (a page
+ * once broke silently because the shim was missing them), and
  * the request body the shim now sends to /api/db so the server-side
  * handler can parse it.
  *
@@ -117,7 +117,7 @@ describe('shim filter clauses', () => {
     ]);
   });
 
-  it('encodes the full BlogService.listPublished filter chain in order', async () => {
+  it('encodes a full filter, order and range chain in order', async () => {
     await flush(
       api
         .from('blog_posts')
@@ -202,7 +202,7 @@ describe('shim error handling', () => {
     responseFactory = () =>
       new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     // The shim returns { data: null, error: {...} } rather than throwing
-    // (this is the contract BlogService uses for `if (error) throw error`).
+    // (callers rely on this contract for `if (error) throw error`).
     const result = (await flush(api.from('notes').select('*'))) as Record<string, unknown>;
     expect(result.error).toEqual({ message: 'Unauthorized' });
     expect(result.data).toBeNull();
@@ -246,6 +246,18 @@ describe('shim auth', () => {
     expect(result.error?.code).toBe('rate_limited');
   });
 
+  it('passes the rate limit code and retry_after through on login, signup and update-user', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Too many attempts. Try again later.', code: 'rate_limited', retry_after: 600 }), { status: 429 });
+    const login = await api.auth.signInWithPassword({ email: 'a@example.com', password: 'rahasia-123' });
+    expect(login.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+    const signup = await api.auth.signUp({ email: 'a@example.com', password: 'rahasia-123' });
+    expect(signup.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+    storage.setItem('satset-session', JSON.stringify({ access_token: 'tok-1' }));
+    const update = await api.auth.updateUser({ password: 'baru-12345', currentPassword: 'lama-12345' });
+    expect(update.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+  });
+
   it('posts the token to the verify endpoint and reports an invalid link', async () => {
     responseFactory = () => new Response(JSON.stringify({ verified: true }), { status: 200 });
     expect((await api.auth.verifyEmail('ev1.abc.def', 'rahasia-123')).error).toBeNull();
@@ -281,15 +293,132 @@ describe('shim auth', () => {
     originalLocalStorage.removeItem('satset-session');
   });
 
-  it('reports an error for reset password instead of a fake success', async () => {
+  it('posts the email and captcha token to the reset request endpoint without a session', async () => {
+    responseFactory = () => new Response(JSON.stringify({ ok: true }), { status: 200 });
+    const result = await api.auth.resetPasswordForEmail('a@example.com', { captchaToken: 'tok-reset' });
+    expect(result.error).toBeNull();
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('/api/auth/request-password-reset');
+    expect(calls[0].init.method).toBe('POST');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'a@example.com', captchaToken: 'tok-reset' });
+    expect(new Headers(calls[0].init.headers).has('Authorization')).toBe(false);
+  });
+
+  it('sends the stored session as a Bearer header on the reset request', async () => {
+    storeSession();
+    responseFactory = () => new Response(JSON.stringify({ ok: true }), { status: 200 });
     const result = await api.auth.resetPasswordForEmail('a@example.com');
+    expect(result.error).toBeNull();
+    expect(new Headers(calls[0].init.headers).get('Authorization')).toBe('Bearer old-token');
+  });
+
+  it('reports the error code from the reset request endpoint', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Captcha failed', code: 'captcha_failed' }), { status: 400 });
+    const result = await api.auth.resetPasswordForEmail('a@example.com', { captchaToken: 'bad' });
+    expect(result.error?.code).toBe('captcha_failed');
+  });
+
+  it('posts the token and password to the confirm email change endpoint', async () => {
+    responseFactory = () => new Response(JSON.stringify({ changed: true }), { status: 200 });
+    expect((await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123')).error).toBeNull();
+    expect(calls[0].url).toBe('/api/auth/confirm-email-change');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ token: 'ec1.abc.def', password: 'rahasia-123' });
+
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Email taken', code: 'email_taken' }), { status: 409 });
+    expect((await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123')).error?.code).toBe('email_taken');
+  });
+
+  it('passes the rate limit code and retry_after through on confirm email change', async () => {
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Too many attempts. Try again later.', code: 'rate_limited', retry_after: 600 }), { status: 429 });
+    const result = await api.auth.confirmEmailChange('ec1.abc.def', 'rahasia-123');
+    expect(result.error).toMatchObject({ code: 'rate_limited', retryAfter: 600 });
+  });
+
+  it('posts the token and new password to the reset password endpoint', async () => {
+    responseFactory = () => new Response(JSON.stringify({ reset: true }), { status: 200 });
+    expect((await api.auth.resetPassword('pr1.abc.def', 'baru-rahasia-456')).error).toBeNull();
+    expect(calls[0].url).toBe('/api/auth/reset-password');
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ token: 'pr1.abc.def', password: 'baru-rahasia-456' });
+
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Invalid or expired link', code: 'invalid_token' }), { status: 400 });
+    expect((await api.auth.resetPassword('pr1.bad', 'baru-rahasia-456')).error?.code).toBe('invalid_token');
+  });
+
+  it('has no magic link sign-in', () => {
+    expect('signInWithOtp' in api.auth).toBe(false);
+  });
+});
+
+describe('shim auth updateUser', () => {
+  const USER_ID = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa';
+
+  it('changes the password with a Bearer header, stores the new session and notifies listeners', async () => {
+    storeSession();
+    const newSession = { access_token: 'new-token', user: { id: USER_ID, email: 'a@example.com' } };
+    responseFactory = () => new Response(JSON.stringify({ session: newSession }), { status: 200 });
+    const listener = vi.fn();
+    const { data: sub } = api.auth.onAuthStateChange(listener);
+    try {
+      const result = await api.auth.updateUser({ password: 'baru-rahasia-456', currentPassword: 'rahasia-123' });
+      expect(result.error).toBeNull();
+      expect(result.data?.session).toEqual(newSession);
+      expect(calls).toHaveLength(1);
+      expect(calls[0].url).toBe('/api/auth/update-user');
+      expect(calls[0].init.method).toBe('POST');
+      expect(new Headers(calls[0].init.headers).get('Authorization')).toBe('Bearer old-token');
+      expect(JSON.parse(String(calls[0].init.body))).toEqual({ password: 'baru-rahasia-456', currentPassword: 'rahasia-123' });
+      expect(JSON.parse(originalLocalStorage.getItem('satset-session') ?? 'null')).toEqual(newSession);
+      expect(listener).toHaveBeenCalledWith('SIGNED_IN', newSession);
+    } finally {
+      sub.subscription.unsubscribe();
+    }
+  });
+
+  it('starts an email change and leaves the stored session as it was', async () => {
+    const before = storeSession();
+    responseFactory = () =>
+      new Response(JSON.stringify({ email_change_pending: true }), { status: 200 });
+    const result = await api.auth.updateUser({ email: 'b@example.com', currentPassword: 'rahasia-123' });
+    expect(result.error).toBeNull();
+    expect(result.data).toEqual({ email_change_pending: true });
+    expect(JSON.parse(String(calls[0].init.body))).toEqual({ email: 'b@example.com', currentPassword: 'rahasia-123' });
+    expect(originalLocalStorage.getItem('satset-session')).toBe(before);
+  });
+
+  it('passes the error code through when the current password is wrong', async () => {
+    const before = storeSession();
+    responseFactory = () =>
+      new Response(JSON.stringify({ error: 'Wrong password', code: 'wrong_password' }), { status: 400 });
+    const result = await api.auth.updateUser({ password: 'baru-rahasia-456', currentPassword: 'salah' });
+    expect(result.data).toBeNull();
+    expect(result.error?.code).toBe('wrong_password');
+    expect(result.error?.message).toBe('Wrong password');
+    expect(originalLocalStorage.getItem('satset-session')).toBe(before);
+  });
+
+  it('reports an error without fetching when no session is stored', async () => {
+    const result = await api.auth.updateUser({ email: 'b@example.com', currentPassword: 'rahasia-123' });
     expect(result.error?.message).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 
-  it('reports an error for a magic link instead of a fake success', async () => {
-    const result = await api.auth.signInWithOtp({ email: 'a@example.com', options: { captchaToken: 'tok' } });
-    expect(result.error?.message).toBeTruthy();
-    expect(calls).toHaveLength(0);
+  it('reports a network failure as an error instead of throwing', async () => {
+    storeSession();
+    globalThis.fetch = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    }) as typeof fetch;
+    const result = await api.auth.updateUser({ password: 'baru-rahasia-456', currentPassword: 'rahasia-123' });
+    expect(result.data).toBeNull();
+    expect(result.error?.message).toBe('Failed to fetch');
   });
 });
+
+function storeSession(): string {
+  const value = JSON.stringify({ access_token: 'old-token', user: { id: '00000000-0000-0000-0000-000000000001', email: 'a@example.com' } });
+  originalLocalStorage.setItem('satset-session', value);
+  return value;
+}

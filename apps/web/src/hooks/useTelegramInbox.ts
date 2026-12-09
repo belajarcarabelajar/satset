@@ -3,7 +3,6 @@ import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/api/client";
 import { toast } from "sonner";
 import { telegramApi, TELEGRAM_IMPORT_LOCKED_MESSAGE, type TelegramImportKeys } from "@/api/telegramApi";
-import { createUserRealtimeChannel } from "@/utils/realtimeUtils";
 
 /**
  * Parse a Telegram message into title and content.
@@ -100,26 +99,6 @@ export function useTelegramInbox(keys: TelegramImportKeys = NO_KEYS) {
     useEffect(() => {
         fetchInbox();
     }, [fetchInbox]);
-
-    // Real-time subscription: auto-refresh inbox when the Telegram bot inserts new items
-    // (or when items are deleted after processing)
-    useEffect(() => {
-        if (!user) return;
-
-        const channel = createUserRealtimeChannel({
-            userId: user.id,
-            channelName: 'telegram-inbox',
-            table: 'telegram_inbox',
-            events: {
-                onInsert: () => { void fetchInbox(); },
-                onDelete: (old) => {
-                    setInboxItems(prev => prev.filter(item => item.id !== old.id));
-                },
-            },
-        });
-
-        return () => { void channel.unsubscribe(); };
-    }, [user, fetchInbox]);
 
     /**
      * Import one parsed inbox item as a v3 note. The inbox row is deleted only after

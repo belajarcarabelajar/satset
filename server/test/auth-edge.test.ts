@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, spyOn } from "bun:test";
 import { onRequest } from "../../functions/api/auth/[[path]]";
 import type { DbPort } from "../db/port";
-import { prodWithPendingDb as freshDb } from "./d1Sqlite";
+import { d1FromSqlite, migratedSqlite, prodWithPendingDb as freshDb } from "./d1Sqlite";
 
 async function postRaw(
   db: DbPort,
@@ -67,10 +67,13 @@ async function loginAs(db: DbPort, email: string, password: string): Promise<Res
   return await postRaw(db, "login", JSON.stringify({ email, password }));
 }
 
+// Such twins predate migration 0010, which refuses them, so these databases stop before it.
+const legacyTwinDb = (): DbPort => d1FromSqlite(migratedSqlite("0010"));
+
 describe("POST /api/auth/login with profiles that differ only in email case", () => {
   for (const googleHash of ["", null]) {
     it(`signs in to the password profile when the email is typed in the case of a Google-only profile (hash ${JSON.stringify(googleHash)})`, async () => {
-      const db = freshDb();
+      const db = legacyTwinDb();
       // Inserted first so neither the exact-case order nor the row order can pick the password row.
       await insertProfile(db, "google-only-id", "Kembar@Example.com", googleHash);
       await insertProfile(db, "password-id", "kembar@example.com", await storedHash("rahasia-123", "kembar@example.com"));
@@ -84,7 +87,7 @@ describe("POST /api/auth/login with profiles that differ only in email case", ()
   }
 
   it("still prefers the exact-case match when both profiles have a password", async () => {
-    const db = freshDb();
+    const db = legacyTwinDb();
     // The other-case row goes first so only the exact-case order can pick the typed one.
     await insertProfile(db, "lower-id", "dua@example.com", await storedHash("sandi-lain", "dua@example.com"));
     await insertProfile(db, "exact-id", "Dua@Example.com", await storedHash("sandi-tepat", "Dua@Example.com"));

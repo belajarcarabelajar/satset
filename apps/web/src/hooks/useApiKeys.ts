@@ -46,7 +46,7 @@ export function useApiKeys() {
     }, [fetchApiKeys]);
 
     const generateApiKey = useCallback(
-        async (name: string = "Obsidian Sync"): Promise<string | null> => {
+        async (name: string = "Agen AI"): Promise<string | null> => {
             if (!user) return null;
 
             setGenerating(true);

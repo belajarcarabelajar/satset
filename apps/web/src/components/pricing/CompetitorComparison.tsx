@@ -172,13 +172,6 @@ const COMPETITORS: CompetitorSection[] = [
         category: "Fits the Way You Work",
         features: [
             {
-                feature: "Bridge web & desktop with Obsidian Sync",
-                satset: true,
-                notion: false,
-                obsidian: true,
-                googleKeep: false,
-            },
-            {
                 feature: "Capture voice notes on the go",
                 satset: "Beta",
                 notion: false,

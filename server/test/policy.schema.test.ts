@@ -16,12 +16,12 @@ function tablesIn(sql: string): string[] {
 }
 
 describe("policy table", () => {
-  test("the snapshot has the 44 production tables", () => {
-    expect(tablesIn(snapshotSql())).toHaveLength(44);
+  test("the snapshot has the 45 production tables", () => {
+    expect(tablesIn(snapshotSql())).toHaveLength(45);
   });
 
-  test("the snapshot plus the pending migrations has 44 tables", () => {
-    expect(tablesIn(schemaSql())).toHaveLength(44);
+  test("the snapshot plus the pending migrations has 45 tables", () => {
+    expect(tablesIn(schemaSql())).toHaveLength(45);
   });
 
   test("POLICY keys equal the tables of the production snapshot plus the pending migrations", () => {

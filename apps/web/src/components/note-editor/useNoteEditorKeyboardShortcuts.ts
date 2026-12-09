@@ -23,7 +23,7 @@
  */
 
 import { useEffect } from 'react';
-import { Note } from '@/hooks/useNotes';
+import { Note } from '@/lib/notes';
 
 /** Props accepted by the {@link useNoteEditorKeyboardShortcuts} hook. */
 interface UseNoteEditorKeyboardShortcutsProps {

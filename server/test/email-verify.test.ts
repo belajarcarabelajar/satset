@@ -115,16 +115,16 @@ describe("signup with email verification", () => {
 });
 
 describe("password login before and after verification", () => {
-  it("refuses an unverified profile with the right password, with code email_unverified", async () => {
+  it("refuses an unverified profile with the right password exactly like a wrong password", async () => {
     const sqlite = prodWithPendingSqlite();
     stubResend();
     await post(sqlite, "signup", { email: EMAIL, password: PASSWORD });
 
     const res = await post(sqlite, "login", { email: EMAIL, password: PASSWORD });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(400);
     const text = await res.text();
-    expect(JSON.parse(text).code).toBe("email_unverified");
+    expect(JSON.parse(text)).toEqual({ error: "Invalid credentials" });
     expect(text).not.toContain("access_token");
   });
 
@@ -225,7 +225,7 @@ describe("POST /api/auth/verify-email", () => {
 });
 
 describe("POST /api/auth/resend-verification", () => {
-  it("mails a new link to an unverified profile, then refuses a second request within the cooldown", async () => {
+  it("mails a new link to an unverified profile, then sends nothing within the cooldown but answers the same 200", async () => {
     const sqlite = prodWithPendingSqlite();
     const sent = stubResend();
     await post(sqlite, "signup", { email: EMAIL, password: PASSWORD });
@@ -238,8 +238,8 @@ describe("POST /api/auth/resend-verification", () => {
     expect(sent[1].to).toEqual([EMAIL]);
 
     const second = await post(sqlite, "resend-verification", { email: EMAIL });
-    expect(second.status).toBe(429);
-    expect(((await second.json()) as { code: string }).code).toBe("rate_limited");
+    expect(second.status).toBe(200);
+    expect(await second.json()).toEqual({ ok: true });
     expect(sent).toHaveLength(2);
   });
 
@@ -351,27 +351,32 @@ describe("signup over an unverified profile with the same email", () => {
 
     const res = await post(sqlite, "signup", { email: EMAIL, password: VICTIM_PASSWORD });
 
+    // email_sent stays true: reporting the cooldown would tell this profile apart from a new address.
     expect(res.status).toBe(201);
-    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: false });
+    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: true });
     expect(sent).toHaveLength(1);
     expect((await post(sqlite, "verify-email", { token: linkToken(sent[0]), password: VICTIM_PASSWORD })).status).toBe(200);
     expect((await post(sqlite, "login", { email: EMAIL, password: VICTIM_PASSWORD })).status).toBe(200);
     expect((await post(sqlite, "login", { email: EMAIL, password: ATTACKER_PASSWORD })).status).toBe(400);
   });
 
-  it("still answers User already exists for a verified profile and changes nothing", async () => {
+  it("answers a verified profile like a new signup, mails the owner a notice without a link, and changes nothing", async () => {
     const sqlite = prodWithPendingSqlite();
     const sent = stubResend();
     await post(sqlite, "signup", { email: EMAIL, password: PASSWORD });
     await post(sqlite, "verify-email", { token: linkToken(sent[0]), password: PASSWORD });
+    sqlite.query("UPDATE profiles SET verification_sent_at = '2000-01-01T00:00:00.000Z'").run();
     const before = profileRow(sqlite, EMAIL);
 
     const res = await post(sqlite, "signup", { email: EMAIL, password: "lain-sama-sekali" });
 
-    expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: "User already exists" });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ verification_required: true, email: EMAIL, email_sent: true });
     expect(profileRow(sqlite, EMAIL)).toEqual(before);
-    expect(sent).toHaveLength(1);
+    expect(sent).toHaveLength(2);
+    expect(sent[1].to).toEqual([EMAIL]);
+    expect(sent[1].text).not.toContain("token=");
+    expect((await post(sqlite, "login", { email: EMAIL, password: PASSWORD })).status).toBe(200);
   });
 });
 

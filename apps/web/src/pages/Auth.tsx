@@ -3,7 +3,7 @@
  *
  * @route /auth
  * @access Public — redirects authenticated users to the app.
- * @exports Auth — Default page component handling sign-in, sign-up, magic link, and password reset flows.
+ * @exports Auth, the default page component handling sign-in, sign-up, and password reset flows.
  * @see src/hooks/useAuth.ts for the underlying auth state and actions.
  * @see AuthConfirm.tsx for the post-confirmation redirect handler.
  */
@@ -29,11 +29,12 @@ import {
 import { PasswordStrengthIndicator } from "@/components/ui/password-strength-indicator";
 import { FormFieldError } from "@/components/ui/form-field-error";
 import { CharacterCount } from "@/components/ui/character-count";
+import { rateLimitMessage } from "@/lib/rateLimitMessage";
 
 /**
  * Authentication page component.
  *
- * Manages sign-in, sign-up, magic-link, and password-reset tabs. Validates
+ * Manages sign-in, sign-up, and password-reset tabs. Validates
  * all form inputs with Zod schemas and integrates Cloudflare Turnstile for
  * bot protection. Redirects authenticated users to `/app`.
  *
@@ -41,7 +42,7 @@ import { CharacterCount } from "@/components/ui/character-count";
  * @returns The Auth page UI.
  */
 const Auth = () => {
-  const { user, isLoading, signIn, signUp, resetPassword, sendMagicLink } = useAuth();
+  const { user, isLoading, signIn, signUp, resetPassword } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -51,9 +52,8 @@ const Auth = () => {
   const description = "Masuk atau daftar akun Satset Note-taking untuk mulai mencatat dengan cepat, dengan judul dan isi catatan terenkripsi di perangkat.";
   const imageUrl = "https://storage.googleapis.com/gpt-engineer-file-uploads/a0sdQp4s3gMMZYU4tiVFgibKXcv2/social-images/social-1763461850091-1f4dd.png";
 
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(searchParams.get("mode") === "signup");
   const [isForgotPassword, setIsForgotPassword] = useState(false);
-  const [isMagicLink, setIsMagicLink] = useState(false);
 
   const [form, setForm] = useState({
     email: "",
@@ -68,8 +68,12 @@ const Auth = () => {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY || "0x4AAAAAAEBDHm_F3WkNRSpN";
   const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
-  // Set after signup, or when login is refused because the email is not verified yet.
+  // Set after signup, or when the user asks for the link from the login form.
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  // False when the user opened the check-your-email screen from the login form, where no link
+  // has been sent yet.
+  const [pendingLinkSent, setPendingLinkSent] = useState(false);
+  const [loginFailed, setLoginFailed] = useState(false);
   const [isResending, setIsResending] = useState(false);
 
   // Turnstile tokens are single-use and the server verifies them, so every
@@ -184,6 +188,7 @@ const Auth = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setLoginFailed(false);
 
     // Mark all fields as touched
     setTouched({
@@ -199,7 +204,7 @@ const Auth = () => {
     }
 
     if (isSignUp) {
-      let error: { message: string } | null;
+      let error: { message: string; code?: string; retryAfter?: number } | null;
       try {
         ({ error } = await signUp(form.email.trim(), form.password, {
           display_name: form.displayName.trim(),
@@ -210,24 +215,26 @@ const Auth = () => {
       }
 
       if (error) {
-        setError(error.message);
-        toast.error(error.message);
+        const message = rateLimitMessage(error) ?? error.message;
+        setError(message);
+        toast.error(message);
       } else {
+        setPendingLinkSent(true);
         setPendingEmail(form.email.trim().toLowerCase());
       }
     } else {
-      let error: { message: string; code?: string } | null;
+      let error: { message: string; code?: string; retryAfter?: number } | null;
       try {
         ({ error } = await signIn(form.email.trim(), form.password, captchaToken || undefined));
       } finally {
         consumeCaptchaToken();
       }
 
-      if (error?.code === "email_unverified") {
-        setPendingEmail(form.email.trim().toLowerCase());
-      } else if (error) {
-        setError(error.message);
-        toast.error(error.message);
+      if (error) {
+        const message = rateLimitMessage(error) ?? error.message;
+        setError(message);
+        setLoginFailed(true);
+        toast.error(message);
       } else {
         toast.success("Login successful!");
         navigate("/app", { replace: true });
@@ -246,12 +253,18 @@ const Auth = () => {
       setIsResending(false);
     }
     if (!result.error) {
-      toast.success("Link verifikasi baru sudah dikirim. Cek inbox dan folder spam.");
-    } else if (result.error.code === "rate_limited") {
-      toast.error("Tunggu sebentar sebelum minta link baru.");
+      setPendingLinkSent(true);
+      toast.success("Kalau email ini menunggu verifikasi, link baru sudah dikirim. Cek inbox dan folder spam.");
     } else {
       toast.error("Gagal mengirim ulang link verifikasi. Coba lagi nanti.");
     }
+  };
+
+  const openVerification = () => {
+    setPendingLinkSent(false);
+    setPendingEmail(form.email.trim().toLowerCase());
+    setError(null);
+    setLoginFailed(false);
   };
 
   const leaveVerification = () => {
@@ -263,6 +276,7 @@ const Auth = () => {
 
   const handleGoogleAuth = async () => {
     setError(null);
+    setLoginFailed(false);
 
     try {
       const { error } = await api.auth.signInWithOAuth({
@@ -286,7 +300,6 @@ const Auth = () => {
   const switchMode = () => {
     setIsSignUp(!isSignUp);
     setIsForgotPassword(false);
-    setIsMagicLink(false);
     setFieldErrors({});
     setTouched({});
     setError(null);
@@ -307,7 +320,12 @@ const Auth = () => {
       return;
     }
 
-    const { error } = await resetPassword(trimmedEmail);
+    let error: { message: string; code?: string } | null;
+    try {
+      ({ error } = await resetPassword(trimmedEmail, captchaToken || undefined));
+    } finally {
+      consumeCaptchaToken();
+    }
 
     if (error) {
       setError(error.message);
@@ -328,49 +346,15 @@ const Auth = () => {
     setIsSignUp(false);
     setError(null);
     setResetEmail(form.email); // Pre-fill with login email if available
+    consumeCaptchaToken();
   };
 
   const backToLogin = () => {
     setIsForgotPassword(false);
-    setIsMagicLink(false);
     setError(null);
     setResetEmail("");
+    consumeCaptchaToken();
   };
-
-  const handleMagicLinkSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    const trimmedEmail = resetEmail.trim();
-    const emailError = validateField(emailSchema, trimmedEmail);
-
-    if (emailError) {
-      setError(emailError);
-      toast.error(emailError);
-      return;
-    }
-
-    const { error } = await sendMagicLink(trimmedEmail, captchaToken || undefined);
-
-    if (error) {
-      setError(error.message);
-      toast.error(error.message);
-    } else {
-      toast.success('Magic link telah dikirim ke email Anda. Silakan cek inbox.');
-      setError(null);
-      setResetEmail("");
-      setCaptchaToken(null);
-    }
-  };
-
-  const goToMagicLink = () => {
-    setIsMagicLink(true);
-    setIsForgotPassword(false);
-    setIsSignUp(false);
-    setError(null);
-    setResetEmail(form.email);
-  };
-
 
 
   return (
@@ -401,10 +385,18 @@ const Auth = () => {
         {pendingEmail ? (
           <div className="w-full max-w-sm rounded-xl bg-white dark:bg-black p-6 sm:p-8 shadow-lg flex flex-col gap-4 text-center">
             <h2 className="text-2xl font-bold">Cek email kamu</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
-              Kami mengirim link verifikasi ke <strong>{pendingEmail}</strong>. Buka link itu untuk mengaktifkan akun, lalu login.
-            </p>
-            <p className="text-sm text-gray-600 dark:text-gray-400">Tidak ada email? Cek folder spam, atau kirim ulang.</p>
+            {pendingLinkSent ? (
+              <>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Kami mengirim link verifikasi ke <strong>{pendingEmail}</strong>. Buka link itu untuk mengaktifkan akun, lalu login.
+                </p>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Tidak ada email? Cek folder spam, atau kirim ulang.</p>
+              </>
+            ) : (
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Kirim link verifikasi baru ke <strong>{pendingEmail}</strong>, lalu buka link itu untuk mengaktifkan akun.
+              </p>
+            )}
             <div className="flex justify-center my-2">
               <Turnstile
                 ref={turnstileRef}
@@ -433,16 +425,14 @@ const Auth = () => {
           {(
             <>
               <h2 className="text-2xl font-bold mb-2 text-center">
-                {isForgotPassword ? "Lupa Password" : isMagicLink ? "Magic Link" : isSignUp ? "Sign Up" : "Login"}
+                {isForgotPassword ? "Lupa Password" : isSignUp ? "Sign Up" : "Login"}
               </h2>
 
-              {isForgotPassword || isMagicLink ? (
-                // Forgot Password / Magic Link Form
+              {isForgotPassword ? (
+                // Forgot Password Form
                 <>
                   <p className="text-sm text-gray-600 dark:text-gray-400 text-center -mt-2 mb-2">
-                    {isMagicLink
-                      ? "Masukkan email Anda dan kami akan mengirimkan link login tanpa password"
-                      : "Masukkan email Anda dan kami akan mengirimkan link untuk reset password"}
+                    Masukkan email Anda dan kami akan mengirimkan link untuk reset password
                   </p>
 
                   <div className="space-y-1">
@@ -466,13 +456,23 @@ const Auth = () => {
                     </div>
                   )}
 
+                  <div className="flex justify-center my-2">
+                    <Turnstile
+                      ref={turnstileRef}
+                      siteKey={turnstileSiteKey}
+                      onSuccess={(token) => setCaptchaToken(token)}
+                      onExpire={() => setCaptchaToken(null)}
+                      onError={() => setCaptchaToken(null)}
+                    />
+                  </div>
+
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={isLoading}
-                    onClick={isMagicLink ? handleMagicLinkSubmit : handleForgotPasswordSubmit}
+                    disabled={isLoading || !captchaToken}
+                    onClick={handleForgotPasswordSubmit}
                   >
-                    {isLoading ? "Mengirim..." : isMagicLink ? "Kirim Magic Link" : "Kirim Link Reset"}
+                    {isLoading ? "Mengirim..." : "Kirim Link Reset"}
                   </Button>
 
                   <div className="text-center text-sm">
@@ -613,6 +613,15 @@ const Auth = () => {
                       {error}
                     </div>
                   )}
+                  {error && loginFailed && !isSignUp && (
+                    <button
+                      type="button"
+                      className="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 underline py-2 px-1 min-h-[44px]"
+                      onClick={openVerification}
+                    >
+                      Belum verifikasi email? Kirim ulang link
+                    </button>
+                  )}
 
                   <div className="flex justify-center my-2">
                     <Turnstile
@@ -627,32 +636,6 @@ const Auth = () => {
                   <Button type="submit" className="w-full" disabled={isLoading || !captchaToken}>
                     {isLoading ? (isSignUp ? "Signing up..." : "Logging in...") : isSignUp ? "Sign Up" : "Login"}
                   </Button>
-
-                  {!isSignUp && (
-                    <div className="relative">
-                      <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t" />
-                      </div>
-                      <div className="relative flex justify-center text-xs uppercase">
-                        <span className="bg-white dark:bg-black px-2 text-muted-foreground">
-                          atau
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {!isSignUp && (
-                    <button
-                      type="button"
-                      className="w-full text-sm py-2 px-4 rounded-md border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors flex items-center justify-center gap-2 min-h-[44px]"
-                      onClick={goToMagicLink}
-                    >
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                      Login dengan Magic Link
-                    </button>
-                  )}
 
                   <div className="text-center text-sm">
                     {isSignUp ? (

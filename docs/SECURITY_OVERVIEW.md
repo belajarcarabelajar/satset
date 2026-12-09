@@ -18,6 +18,9 @@ menggambarkan kebijakan database dan Edge Function dari backend lama yang sudah 
 | Storage | Login wajib untuk menulis | Maksimal 5 MB. Hanya png, jpeg, webp, dan gif, dicek dari magic bytes. Pengguna hanya menulis ke prefix miliknya; `blog-images/` hanya untuk penulis blog. Semua respons memakai `X-Content-Type-Options: nosniff`. |
 | Login Google | Hanya email terverifikasi, bukan akun berpassword | Akun yang sudah ada ditautkan hanya bila Google mengirim `email_verified: true` dan profilnya tidak punya password. Pendaftaran tidak memverifikasi email, jadi profil berpassword bisa saja dibuat orang lain; pemiliknya masuk memakai password. Email dicocokkan tanpa membedakan huruf besar-kecil. JSON sesi di `<script>` callback di-escape. |
 | Pesan error | Generik | Endpoint auth, `notes`, dan `functions` menjawab 500 dengan `{error: "Internal error", code: "internal"}`, tanpa teks D1 atau exception. |
+| Enumerasi email | Jawaban sama untuk semua email | Pendaftaran, kirim ulang verifikasi, dan login tidak membedakan email yang belum terdaftar, yang menunggu verifikasi, dan yang sudah punya akun. Login dengan password yang benar untuk profil yang belum terverifikasi dijawab 400 `Invalid credentials`, sama seperti password salah; form login menawarkan kirim ulang link verifikasi. Undangan tim (`409 already_registered`) masih membedakannya, karena butuh login terverifikasi dan memakai kuota undangan harian. |
+| Batas laju auth | 15 menit per bucket (migrasi `0009`) | Login: 10 percobaan per email dan 30 per IP. Pendaftaran: 10 per IP. Ganti password, ganti email, dan konfirmasi ganti email: 10 per akun. Lewat batas dijawab 429 `rate_limited` dengan `Retry-After`, sama untuk email yang terdaftar dan yang tidak. Bucket disimpan sebagai hash SHA-256 di `auth_rate`. Bila tabel itu belum ada atau gagal dibaca, request diteruskan dan nama error dicatat. Batas per email ikut menahan pemiliknya: orang yang terus mengirim 11 percobaan tiap 15 menit dengan email itu bisa menahan login password akun tersebut selama ia terus melakukannya. Login Google tidak ikut dibatasi. |
+| Email unik | Indeks unik `lower(trim(email))` (migrasi `0010`) | Pendaftaran yang kalah balapan dijawab sama seperti email yang sudah terdaftar. Login Google menautkan profil pemenang. Konfirmasi ganti email yang bentrok dijawab 409 `email_taken`. |
 | Pendaftaran | Kolom peran diisi server | `role`, `forum_role`, dan `blog_role` diisi nilai bawaan (`user`, `member`, `reader`) oleh server, tidak pernah dari request. |
 | Logout | Kirim dulu, lalu hapus data lokal | Perubahan yang tertunda dicoba dikirim. Bila masih ada yang belum terkirim, pengguna diminta konfirmasi sebelum data lokal dihapus. |
 | Enkripsi catatan | E2EE berbasis passphrase | Setiap pengguna punya kunci data (DEK) AES-GCM 256 acak. Server hanya menyimpan dua salinan terbungkus di `user_keys`: dengan passphrase (PBKDF2-SHA256, 600.000 iterasi) dan dengan kunci pemulihan (HKDF). Passphrase, kunci pemulihan, dan DEK tidak pernah dikirim. Di perangkat, DEK disimpan di IndexedDB sebagai kunci yang tidak bisa diekspor. Judul dan isi catatan, draf, dan antrean offline ditulis sebagai `v3|keyId|iv|ct`. Tanpa passphrase dan kunci pemulihan, catatan tidak bisa dipulihkan oleh siapa pun. |
@@ -28,21 +31,16 @@ menggambarkan kebijakan database dan Edge Function dari backend lama yang sudah 
 | Fitur AI | Izin per perangkat, label tetap | Teks catatan dikirim ke fitur AI hanya setelah pengguna menyetujui dialog izin di perangkat itu, dan aksi AI diberi label permanen. Teks yang dikirim ke AI keluar dari perlindungan E2EE. |
 | Telegram | Teks polos sampai diimpor | Pesan bot masuk ke `telegram_inbox` sebagai teks polos (Telegram juga melihatnya). Perangkat mengenkripsinya ke v3 saat impor, lalu menghapus baris inbox. |
 | Inbox agen AI | Tersegel di mesin agen | Agen (MCP server atau CLI) mengenkripsi catatan di mesinnya ke kunci publik inbox milik pengguna (ECDH P-256, HKDF-SHA256, AES-256-GCM) dan mengirim amplop ke `POST /api/agent/inbox` dengan API key yang hanya bisa menulis. Server tidak pernah melihat teks catatan dari agen. Yang dilihat server: ukuran dan waktu tiap item, API key mana yang menulis, kunci publik inbox dan id kuncinya, serta label setelah catatan diimpor (label catatan tidak dienkripsi). Kunci privat inbox disimpan terbungkus DEK; perangkat yang terbuka mengimpor item jadi catatan v3 lalu menghapus barisnya. Rincian: [AGENT_API.md](AGENT_API.md). |
-| Obsidian Sync | Teks polos di vault, server sync tidak aktif | Plugin (`satset-obsidian-sync`) menyimpan catatan sebagai file `.md` polos dan memanggil `api.belajarcarabelajar.com/functions/v1/sync-notes`, host yang sudah tidak ter-resolve; D1 tidak punya handler `sync-notes`. Gunakan enkripsi disk (BitLocker, FileVault, LUKS). |
+| Obsidian Sync | Diarsipkan | Plugin (`satset-obsidian-sync`) diarsipkan sejak Desember 2026 dan halaman Obsidian Sync di aplikasi sudah dihapus. Plugin itu memanggil `api.belajarcarabelajar.com/functions/v1/sync-notes`, host yang sudah tidak ter-resolve; D1 tidak punya handler `sync-notes`. Catatan dipindah ke Obsidian lewat ekspor, yang menghasilkan file teks polos. Gunakan enkripsi disk (BitLocker, FileVault, LUKS). |
 
 ## Belum ditangani
 
 Rinciannya ada di bagian Follow-ups kedua plan.
 
-- Plugin Obsidian belum mendukung enkripsi passphrase.
 - Selama aplikasi terbuka dan kunci aktif, catatan terdekripsi ada di cache `sessionStorage`. Cache itu dikosongkan saat logout dan saat perangkat tidak punya kunci.
 
-- `telegram-setup-webhook`, `creem-checkout`, `creem-manage`, dan `invite-user` di `functions/api/functions/[[path]].ts` masih jawaban tiruan (mock).
-- Panel admin (`creem-admin`) belum ada, dan `is_banned` belum ditegakkan.
-- Login dan pendaftaran belum dibatasi lajunya (rate limit).
-- Hapus akun baru menghapus baris `profiles` dan `notes`.
-- `profiles.email` belum punya indeks unik, jadi dua pendaftaran bersamaan masih bisa membuat profil ganda.
-
+- `is_banned` belum ditegakkan.
+- Hapus akun belum menghapus `subscriptions` (catatan billing) serta `forum_threads`, `forum_replies`, dan `team_members` (konten bersama, menunggu keputusan pemilik). Tabel data user lainnya dan baris `profiles` sudah dihapus.
 ## Tes
 
 - `bun test server/test`: D1 diganti SQLite yang dibuat dari skema produksi (`server/test/prod-schema.sql`), ditambah migrasi yang belum dijalankan di produksi (`PENDING_IN_PROD` di `server/test/d1Sqlite.ts`) bila tes membutuhkannya. Isinya tes serangan ke gateway, tes kontrak yang menjalankan setiap panggilan tabel dari `apps/web/src` sebagai pemilik barisnya, serta tes storage, JWT, dan login Google.

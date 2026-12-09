@@ -30,8 +30,6 @@ export interface Attachment {
 
 /** Props for the {@link AttachmentUploader} component. */
 interface AttachmentUploaderProps {
-  /** User ID used to namespace the storage path. */
-  userId: string;
   /** Currently attached files, managed by the parent. */
   attachments: Attachment[];
   /** Called with the updated attachment array after every add/remove. */
@@ -68,7 +66,6 @@ const storagePathFromUrl = (url: string): string | null => {
  * @param props - {@link AttachmentUploaderProps}
  */
 const AttachmentUploader = ({
-  userId,
   attachments,
   onAttachmentsChange,
   maxFiles = 3,
@@ -118,7 +115,7 @@ const AttachmentUploader = ({
 
       const timestamp = Date.now();
       let fileToUpload = file;
-      let path = `${userId}/${timestamp}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+      let path = `${timestamp}_${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
 
       // Compress images before upload
       if (file.type.startsWith('image/')) {
@@ -134,7 +131,7 @@ const AttachmentUploader = ({
           fileToUpload = new File([compressedFile], file.name.replace(/\.[^/.]+$/, "") + ".webp", {
             type: "image/webp",
           });
-          path = `${userId}/${timestamp}_${fileToUpload.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
+          path = `${timestamp}_${fileToUpload.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
         } catch (error) {
           if (import.meta.env.DEV) console.log("Compression error", error);
           // The original still carries EXIF (GPS) and the bucket is public, so never fall back to it.
@@ -150,7 +147,7 @@ const AttachmentUploader = ({
       const arrayBuffer = await fileToUpload.arrayBuffer();
 
       try {
-        const { error: uploadError } = await api.storage
+        const { data: uploaded, error: uploadError } = await api.storage
           .from('forum-attachments')
           .upload(path, arrayBuffer, {
             contentType: fileToUpload.type || 'application/octet-stream',
@@ -158,10 +155,11 @@ const AttachmentUploader = ({
           });
 
         if (uploadError) throw uploadError;
+        if (!uploaded?.path) throw new Error('Upload response has no path');
 
         const { data: urlData } = api.storage
           .from('forum-attachments')
-          .getPublicUrl(path);
+          .getPublicUrl(uploaded.path);
 
         const publicUrl = toMediaUrl(urlData.publicUrl);
 
@@ -189,7 +187,7 @@ const AttachmentUploader = ({
       onAttachmentsChange([...attachmentsRef.current, ...newAttachments]);
     }
     setUploading(false);
-  }, [attachments, maxFiles, userId, onAttachmentsChange, toast]);
+  }, [attachments, maxFiles, onAttachmentsChange, toast]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
@@ -241,7 +239,7 @@ const AttachmentUploader = ({
     onAttachmentsChange(updated);
 
     const path = removed ? storagePathFromUrl(removed.url) : null;
-    if (path && path.startsWith(`${userId}/`)) {
+    if (path) {
       void api.storage
         .from(BUCKET)
         .remove([path])
