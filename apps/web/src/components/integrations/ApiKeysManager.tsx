@@ -16,6 +16,7 @@
 
 import { useState } from 'react';
 import { useApiKeys } from '@/hooks/useApiKeys';
+import type { ApiKeyScope } from '@/api/apiKeysApi';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -54,6 +55,9 @@ function getExpiryBadge(expiresAt: string | null): { text: string; variant: 'def
     return { text: `${days} hari lagi`, variant: 'secondary' };
 }
 
+/** A row without scope predates the column and is an inbox key. */
+const scopeLabel = (scope?: ApiKeyScope | null) => (scope === 'notes:read' ? 'Baca catatan' : 'Tulis ke inbox');
+
 /**
  * API key management panel for external integrations.
  *
@@ -81,21 +85,34 @@ export function ApiKeysManager() {
     const [newToken, setNewToken] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
     const [keyName, setKeyName] = useState('Agen AI');
+    const [newTokenScope, setNewTokenScope] = useState<ApiKeyScope>('inbox');
 
     const handleGenerate = async () => {
         const token = await generateApiKey(keyName.trim() || 'Agen AI');
         if (token) {
             setNewToken(token);
+            setNewTokenScope('inbox');
             setKeyName('Agen AI');
         }
     };
 
-    const handleRegenerate = async (oldKeyId: string, name: string) => {
-        // Revoke old key first, then generate new one
-        await revokeApiKey(oldKeyId);
-        const token = await generateApiKey(name);
+    const handleGenerateRead = async () => {
+        const token = await generateApiKey('Obsidian (baca)', 'notes:read');
         if (token) {
             setNewToken(token);
+            setNewTokenScope('notes:read');
+        }
+    };
+
+    const handleRegenerate = async (oldKeyId: string, name: string, scope?: ApiKeyScope | null) => {
+        // Revoke old key first, then generate new one
+        await revokeApiKey(oldKeyId);
+        const isRead = scope === 'notes:read';
+        // Inbox keys keep the one-argument call: the hook's default scope is inbox.
+        const token = await (isRead ? generateApiKey(name, 'notes:read') : generateApiKey(name));
+        if (token) {
+            setNewToken(token);
+            setNewTokenScope(isRead ? 'notes:read' : 'inbox');
             toast.success('API key berhasil di-regenerate!');
         }
     };
@@ -128,7 +145,7 @@ export function ApiKeysManager() {
                     <CardDescription>
                         Generate API key untuk mengautentikasi integrasi eksternal.
                         Jaga keamanan key Anda — mereka memberikan akses ke catatan Anda.
-                        Key baru berlaku selama 90 hari.
+                        Key baru berlaku selama 90 hari. Key baca hanya bisa membaca catatan terenkripsi, untuk sinkronisasi.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -157,6 +174,9 @@ export function ApiKeysManager() {
                                 ) : (
                                     'Generate Key'
                                 )}
+                            </Button>
+                            <Button variant="outline" onClick={handleGenerateRead} disabled={generating || activeKeys.length >= 3}>
+                                Buat Key Baca
                             </Button>
                         </div>
 
@@ -189,6 +209,11 @@ export function ApiKeysManager() {
                                         )}
                                     </Button>
                                 </div>
+                                {newTokenScope === 'notes:read' && (
+                                    <p className="text-sm text-amber-700 dark:text-amber-400">
+                                        Key ini bisa membaca semua catatan Anda (dalam bentuk terenkripsi). Simpan seperti password. Plugin Obsidian juga butuh passphrase enkripsi Anda untuk membuka isinya.
+                                    </p>
+                                )}
                                 <Button
                                     variant="ghost"
                                     size="sm"
@@ -222,6 +247,7 @@ export function ApiKeysManager() {
                                         <div className="space-y-1 flex-1 min-w-0">
                                             <div className="flex items-center gap-2 flex-wrap">
                                                 <p className="text-sm font-medium">{key.name}</p>
+                                                <Badge variant="outline" className="text-xs">{scopeLabel(key.scope)}</Badge>
                                                 {expiryBadge && (
                                                     <Badge variant={expiryBadge.variant} className="text-xs flex items-center gap-1">
                                                         <Timer className="h-3 w-3" />
@@ -299,6 +325,7 @@ export function ApiKeysManager() {
                                     <div className="space-y-1 flex-1 min-w-0">
                                         <div className="flex items-center gap-2">
                                             <p className="text-sm font-medium">{key.name}</p>
+                                            <Badge variant="outline" className="text-xs">{scopeLabel(key.scope)}</Badge>
                                             <Badge variant="destructive" className="text-xs">
                                                 Kedaluwarsa
                                             </Badge>
@@ -330,7 +357,7 @@ export function ApiKeysManager() {
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
                                                     <AlertDialogCancel>Batal</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => handleRegenerate(key.id, key.name)}>
+                                                    <AlertDialogAction onClick={() => handleRegenerate(key.id, key.name, key.scope)}>
                                                         Regenerate
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>
@@ -380,6 +407,7 @@ export function ApiKeysManager() {
                                 >
                                     <div className="space-y-1 flex-1 min-w-0">
                                         <p className="text-sm font-medium line-through text-gray-400">{key.name}</p>
+                                        <Badge variant="outline" className="text-xs">{scopeLabel(key.scope)}</Badge>
                                         <code className="text-xs text-gray-400 font-mono">
                                             {maskToken(key.token)}
                                         </code>

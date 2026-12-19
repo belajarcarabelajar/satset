@@ -1,5 +1,8 @@
 import { api } from "./client";
 
+/** What a key may do, fixed at insert: write to the agent inbox, or read note ciphertext for sync. */
+export type ApiKeyScope = "inbox" | "notes:read";
+
 export const apiKeysApi = {
   /** Fetch all API keys for a user. `token` is copied from `token_preview`
    *  (the first/last few chars) — the full token hash is never returned.
@@ -8,7 +11,7 @@ export const apiKeysApi = {
   async fetchApiKeys(userId: string) {
     const res = await api
       .from("api_keys")
-      .select("id, name, token_preview, created_at, last_used_at, expires_at, revoked")
+      .select("id, name, token_preview, created_at, last_used_at, expires_at, revoked, scope")
       .eq("user_id", userId)
       .order("created_at", { ascending: false });
     if (!Array.isArray(res.data)) return res;
@@ -24,6 +27,7 @@ export const apiKeysApi = {
     token_preview: string;
     name: string;
     expires_at: string;
+    scope?: ApiKeyScope;
   }) {
     return await api.from("api_keys").insert(data);
   },

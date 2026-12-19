@@ -14,6 +14,28 @@ vi.mock('@/hooks/useApiKeys', () => ({
   useApiKeys: vi.fn(),
 }));
 
+// The api module under the real hook, for tests that follow a click down to the stored row.
+const apiMock = vi.hoisted(() => ({
+  user: { id: 'user_1' },
+  fetchApiKeys: vi.fn(),
+  insertApiKey: vi.fn(),
+  revokeApiKey: vi.fn(),
+  deleteApiKey: vi.fn(),
+}));
+
+vi.mock('@/api/apiKeysApi', () => ({
+  apiKeysApi: {
+    fetchApiKeys: apiMock.fetchApiKeys,
+    insertApiKey: apiMock.insertApiKey,
+    revokeApiKey: apiMock.revokeApiKey,
+    deleteApiKey: apiMock.deleteApiKey,
+  },
+}));
+
+vi.mock('@/hooks/useAuth', () => ({
+  useAuth: () => ({ user: apiMock.user }),
+}));
+
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -65,6 +87,82 @@ describe('ApiKeysManager Component Tests', () => {
       ...overrides,
     });
   };
+
+  const useRealHook = async (rows: unknown[] = []) => {
+    const actual = await vi.importActual<typeof import('@/hooks/useApiKeys')>('@/hooks/useApiKeys');
+    vi.mocked(useApiKeys).mockImplementation(actual.useApiKeys);
+    apiMock.fetchApiKeys.mockResolvedValue({ data: rows, error: null });
+    apiMock.insertApiKey.mockResolvedValue({ error: null });
+  };
+
+  it('creates a read key named Obsidian (baca) with scope notes:read and warns that it reads every note', async () => {
+    await useRealHook();
+
+    render(<ApiKeysManager />);
+    fireEvent.click(screen.getByRole('button', { name: 'Buat Key Baca' }));
+
+    await waitFor(() => {
+      expect(apiMock.insertApiKey).toHaveBeenCalledWith(
+        expect.objectContaining({ user_id: 'user_1', name: 'Obsidian (baca)', scope: 'notes:read' }),
+      );
+    });
+    expect(await screen.findByText(/bisa membaca semua catatan Anda/)).toBeInTheDocument();
+    expect(screen.getByText(/simpan seperti password/i)).toBeInTheDocument();
+    expect(screen.getByText(/passphrase enkripsi/)).toBeInTheDocument();
+  });
+
+  it('stores a key from Generate Key with scope inbox and shows no read warning', async () => {
+    await useRealHook();
+
+    render(<ApiKeysManager />);
+    fireEvent.click(screen.getByRole('button', { name: 'Generate Key' }));
+
+    await waitFor(() => {
+      expect(apiMock.insertApiKey).toHaveBeenCalledWith(
+        expect.objectContaining({ name: 'Agen AI', scope: 'inbox' }),
+      );
+    });
+    expect(await screen.findByText(/API key baru Anda/i)).toBeInTheDocument();
+    expect(screen.queryByText(/bisa membaca semua catatan Anda/)).not.toBeInTheDocument();
+  });
+
+  it('labels each key with its scope, and a row without scope as an inbox key', () => {
+    setupMock({
+      activeKeys: [
+        { id: 'k_in', name: 'Agen laptop', token: 'tok_in', created_at: '2026-05-01', expires_at: null, scope: 'inbox' },
+        { id: 'k_rd', name: 'Sinkron vault', token: 'tok_rd', created_at: '2026-05-01', expires_at: null, scope: 'notes:read' },
+        { id: 'k_old', name: 'Key lama', token: 'tok_old', created_at: '2026-05-01', expires_at: null },
+      ],
+      expiredKeys: [
+        { id: 'k_exp', name: 'Sinkron lama', token: 'tok_exp', created_at: '2026-01-01', expires_at: '2026-04-01T00:00:00Z', scope: 'notes:read' },
+      ],
+    });
+
+    render(<ApiKeysManager />);
+
+    expect(screen.getAllByText('Tulis ke inbox')).toHaveLength(2);
+    expect(screen.getAllByText('Baca catatan')).toHaveLength(2);
+    expect(screen.getByText('Sinkron vault').parentElement!.textContent).toContain('Baca catatan');
+    expect(screen.getByText('Key lama').parentElement!.textContent).toContain('Tulis ke inbox');
+  });
+
+  it('regenerates an expired read key as a read key and shows the read warning', async () => {
+    setupMock({
+      expiredKeys: [
+        { id: 'k_exp', name: 'Obsidian (baca)', token: 'tok_exp', created_at: '2026-01-01', expires_at: '2026-04-01T00:00:00Z', scope: 'notes:read' },
+      ],
+    });
+    mockGenerateApiKey.mockResolvedValue('satset_token_read_again');
+
+    render(<ApiKeysManager />);
+    fireEvent.click(screen.getByRole('button', { name: /Regenerate/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
+
+    await waitFor(() => {
+      expect(mockGenerateApiKey).toHaveBeenCalledWith('Obsidian (baca)', 'notes:read');
+    });
+    expect(await screen.findByText(/bisa membaca semua catatan Anda/)).toBeInTheDocument();
+  });
 
   it('renders loading state correctly', () => {
     setupMock({ loading: true });
@@ -152,6 +250,7 @@ describe('ApiKeysManager Component Tests', () => {
 
     const generateBtn = screen.getByRole('button', { name: 'Generate Key' });
     expect(generateBtn).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Buat Key Baca' })).toBeDisabled();
     expect(screen.getByText(/Maksimal 3 API key aktif diizinkan/i)).toBeInTheDocument();
   });
 
