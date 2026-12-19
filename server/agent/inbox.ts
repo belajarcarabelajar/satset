@@ -19,7 +19,9 @@ export const LAST_USED_THROTTLE_MS = 10 * 60_000;
 const MAX_BODY_BYTES = MAX_ENVELOPE_BYTES + 1024;
 const PAID = new Set(["pro", "team"]);
 
-const fail = (status: number, code: string) => Response.json({ error: code, code }, { status });
+// dup-defs: allow gateway.ts fail builds a DbResult for the policy gateway, this one an HTTP Response
+export const fail = (status: number, code: string, headers?: Record<string, string>) =>
+  Response.json({ error: code, code }, { status, headers });
 
 // Shared with the sync API: one minute window per key, whatever the route.
 export const RATE_SQL =

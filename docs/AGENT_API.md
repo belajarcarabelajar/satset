@@ -210,7 +210,7 @@ Authorization: Bearer satset_sk_...
 ```
 
 - `/key`: `{"email", "wrapped_dek_pass", "pass_salt", "kdf", "kdf_iterations", "key_id"}`. The recovery-key wrapping is never returned. `404 no_user_key` when the user has not set an encryption passphrase.
-- `/notes`: `{"notes": [...], "next": "<updated_at>|<id>" or null}`, 100 notes per page in `(updated_at, id)` order, archived notes included. Each note has `id`, `title`, `content` (v3 ciphertext), `labels` (array), `pinned`, `archived`, `encrypted`, `created_at`, `updated_at`, `timestamp`. A malformed `after` is `400 bad_cursor`.
+- `/notes`: `{"notes": [...], "next": "<updated_at>|<id>" or null}`, 100 notes per page in `(updated_at, id)` order, archived notes included. Each note has `id`, `title`, `content` (returned as stored: v3 ciphertext when `encrypted` is true; the plugin skips anything else), `labels` (array), `pinned`, `archived`, `encrypted`, `created_at`, `updated_at`, `timestamp`. A malformed `after` is `400 bad_cursor`.
 - `/ids`: `{"ids": [...]}`, every note id of the owner, so the plugin can remove files of notes deleted on the web.
 
 Checks run in this order: `405 method_not_allowed` for anything but GET (header `Allow: GET`), `404 not_found` for an unknown path, then the same `invalid_key`, `key_revoked`, `key_expired` as the inbox, `403 scope_forbidden` for an inbox key, `403 plan_required` below Pro or Team, `429 rate_limited` above 30 requests per minute per key (the same window as the inbox, so the three routes together get 30). A malformed cursor is checked after the rate limit.

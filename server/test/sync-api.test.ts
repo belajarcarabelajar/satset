@@ -101,12 +101,23 @@ async function callDb(db: DbPort, r: Request, now = NOW) {
   const res = await handleSync(r, { DB: db, CREATOR_USER_ID: CREATOR, now: () => now });
   const text = await res.text();
   const corsHeaders = [...res.headers.keys()].filter((name) => name.toLowerCase().startsWith("access-control-"));
-  return { status: res.status, type: res.headers.get("content-type"), allow: res.headers.get("allow"), corsHeaders, text, body: JSON.parse(text) as Record<string, unknown> };
+  return { status: res.status, type: res.headers.get("content-type"), allow: res.headers.get("allow"), cache: res.headers.get("cache-control"), corsHeaders, text, body: JSON.parse(text) as Record<string, unknown> };
 }
 
 const call = (sqlite: Database, r: Request, now = NOW) => callDb(d1FromSqlite(sqlite), r, now);
 const count = (sqlite: Database, table: string) => (sqlite.query("SELECT COUNT(*) AS n FROM " + table).get() as { n: number }).n;
 const refusal = (code: string) => ({ error: expect.any(String), code });
+
+describe("GET /api/sync: caching", () => {
+  it("marks every answer, success or refusal, Cache-Control: no-store", async () => {
+    const s = await proDb();
+    seedNote(s, { id: "n1" });
+    for (const path of ["key", "notes", "ids", "nope"]) {
+      expect((await call(s, req(path))).cache).toBe("no-store");
+    }
+    expect((await call(s, req("key", null))).cache).toBe("no-store");
+  });
+});
 
 describe("GET /api/sync: key gates", () => {
   it("answers 401 invalid_key for a missing, malformed or unknown bearer on every route", async () => {

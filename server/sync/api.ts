@@ -3,7 +3,7 @@
 // inbox, and a refused key never reaches the rate table.
 import { getPlanTier } from "../billing/plan";
 import type { DbPort } from "../db/port";
-import { LAST_USED_THROTTLE_MS, RATE_LIMIT_PER_MINUTE, RATE_SQL } from "../agent/inbox";
+import { fail, LAST_USED_THROTTLE_MS, RATE_LIMIT_PER_MINUTE, RATE_SQL } from "../agent/inbox";
 import { hashApiKey, lookupApiKey, parseBearerKey, SCOPE_NOTES_READ } from "../auth/apiKey";
 
 export interface SyncEnv {
@@ -17,7 +17,6 @@ const PREFIX = "/api/sync/";
 const ROUTES = new Set(["key", "notes", "ids"]);
 const PAID = new Set(["pro", "team"]);
 
-const fail = (status: number, code: string, headers?: Record<string, string>) => Response.json({ error: code, code }, { status, headers });
 
 // The recovery-wrapped key is never selected, so no code path can return it.
 const KEY_SQL =
@@ -136,7 +135,7 @@ async function serve(request: Request, env: SyncEnv): Promise<Response> {
   return idsRoute(db, key.user_id);
 }
 
-export async function handleSync(request: Request, env: SyncEnv): Promise<Response> {
+async function serveOrInternal(request: Request, env: SyncEnv): Promise<Response> {
   try {
     return await serve(request, env);
   } catch (error: unknown) {
@@ -144,4 +143,11 @@ export async function handleSync(request: Request, env: SyncEnv): Promise<Respon
     console.log("[api/sync] request failed:", error instanceof Error ? error.name : typeof error);
     return Response.json({ error: "Internal error", code: "internal" }, { status: 500 });
   }
+}
+
+// Answers carry ciphertext and the wrapped data key, so no cache between the plugin and the server may keep them.
+export async function handleSync(request: Request, env: SyncEnv): Promise<Response> {
+  const res = await serveOrInternal(request, env);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
 }
