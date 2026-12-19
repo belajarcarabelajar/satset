@@ -16,9 +16,17 @@ export async function hashApiKey(token: string): Promise<string> {
   return out;
 }
 
+/** A key that only writes sealed notes to POST /api/agent/inbox; every key created before scopes has it. */
+export const SCOPE_INBOX = "inbox";
+/** A key that only reads the owner's note ciphertext and passphrase-wrapped data key. */
+export const SCOPE_NOTES_READ = "notes:read";
+
+export type ApiKeyScope = typeof SCOPE_INBOX | typeof SCOPE_NOTES_READ;
+
 export interface ApiKeyRow {
   id: string;
   user_id: string;
+  scope: ApiKeyScope;
   revoked: number;
   expires_at: string | null;
   last_used_at: string | null;
@@ -30,7 +38,7 @@ export interface ApiKeyRow {
 
 // One read for the request path: the key, the user's inbox key id and the inbox count.
 const KEY_SQL =
-  "SELECT k.id, k.user_id, k.revoked, k.expires_at, k.last_used_at, uk.inbox_key_id AS current_inbox_key_id, " +
+  "SELECT k.id, k.user_id, k.scope, k.revoked, k.expires_at, k.last_used_at, uk.inbox_key_id AS current_inbox_key_id, " +
   "(SELECT COUNT(*) FROM agent_inbox a WHERE a.user_id = k.user_id) AS inbox_count " +
   "FROM api_keys k LEFT JOIN user_keys uk ON uk.user_id = k.user_id WHERE k.token_hash = ? LIMIT 1";
 

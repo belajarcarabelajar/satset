@@ -4,7 +4,7 @@
 import { checkEnvelopeShape, MAX_ENVELOPE_BYTES } from "@satset/core";
 import { getPlanTier } from "../billing/plan";
 import type { DbPort } from "../db/port";
-import { hashApiKey, lookupApiKey, parseBearerKey } from "../auth/apiKey";
+import { hashApiKey, lookupApiKey, parseBearerKey, SCOPE_INBOX } from "../auth/apiKey";
 
 export interface AgentInboxEnv {
   DB: DbPort;
@@ -38,6 +38,7 @@ async function accept(request: Request, env: AgentInboxEnv): Promise<Response> {
   if (key.revoked) return fail(401, "key_revoked");
   // Same rule as the web app's isExpired: a null expiry never expires.
   if (key.expires_at && Date.parse(key.expires_at) < now) return fail(401, "key_expired");
+  if (key.scope !== SCOPE_INBOX) return fail(403, "scope_forbidden");
   if (!PAID.has(await getPlanTier(db, key.user_id, env.CREATOR_USER_ID))) return fail(403, "plan_required");
 
   // Fixed one-minute window, one upsert per request.

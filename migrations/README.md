@@ -17,6 +17,7 @@ migrations/
 ├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes, two triggers; in production since 2026-11-28
 ├── 0009_auth_rate.sql       ← auth_rate table and its window index for the login, signup and account-update rate limit; in production since 2026-12-08
 ├── 0010_profiles_email_unique.sql ← unique index on lower(trim(email)) in profiles; in production since 2026-12-08
+├── 0011_api_key_scope.sql     ← api_keys.scope (inbox or notes:read, default inbox) for the read-key sync API; pending in production
 └── ...                      ← append-only, never edit a shipped file
 ```
 

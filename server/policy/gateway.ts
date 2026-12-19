@@ -558,6 +558,11 @@ async function dispatch(req: DbRequest, actor: Actor | null, db: DbPort): Promis
     // Before the guards below, which also run queries per row.
     assertRowCap(req.data);
     const rows = (Array.isArray(req.data) ? req.data : [req.data]).filter(isRecord);
+    // An upsert that hits an existing row would rewrite these columns, so only a plain insert sets them.
+    if (action !== "insert") {
+      const fixed = policy.insertOnly?.find((col) => rows.some((row) => row[col] !== undefined));
+      if (fixed) throw new PolicyError(403, "column_forbidden", `Column not writable: ${fixed}`);
+    }
     if (policy.v3Columns) await guardV3Write(db, actor.id, rows, policy.v3Columns);
     if (policy.refGuards) await assertRefsAllowed(db, actor, rows, policy.refGuards);
     for (const [col, values] of Object.entries(policy.forbiddenValues ?? {})) {

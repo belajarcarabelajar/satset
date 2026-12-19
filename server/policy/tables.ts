@@ -1,3 +1,4 @@
+import { SCOPE_INBOX, SCOPE_NOTES_READ } from "../auth/apiKey";
 import { DEFAULT_PROFILE_ROLES } from "../auth/googleLink";
 import { NOTE_V3_COLUMNS } from "./e2ee";
 import type { Atom, EmbedFilters, TablePolicy } from "./types";
@@ -30,6 +31,8 @@ export interface TableRules extends TablePolicy {
   v3Columns?: readonly string[];
   /** Checks on columns an insert, upsert or update sets; see `RefGuard`. */
   refGuards?: RefGuard[];
+  /** Columns only an insert may set; an update or upsert that sets one, even to its current value, is refused with 403. */
+  insertOnly?: readonly string[];
   /** Values an insert, upsert or update may not write into a column; such a write is refused with 403. */
   forbiddenValues?: Record<string, readonly string[]>;
   /** Embedded-resource filters a select or count applies; any other embedded column is ignored on reads. */
@@ -72,6 +75,11 @@ const API_KEY_MAX_DAYS = 90;
 const DAY_MS = 24 * 60 * 60 * 1000;
 // The web app computes now + 90 days on the device, whose clock may run a little ahead.
 const CLOCK_SKEW_MS = 10 * 60 * 1000;
+
+// An omitted scope takes the column default, inbox (migrations/0011_api_key_scope.sql).
+const API_KEY_SCOPES: readonly unknown[] = [SCOPE_INBOX, SCOPE_NOTES_READ];
+const apiKeyScope: ValueCheck = (value) =>
+  value === undefined || API_KEY_SCOPES.includes(value) ? null : `scope must be ${SCOPE_INBOX} or ${SCOPE_NOTES_READ}`;
 
 const apiKeyExpiry: ValueCheck = (value, now) => {
   // Null means a key that never expires.
@@ -229,13 +237,15 @@ export const POLICY: Record<string, TableRules> = {
   api_keys: {
     pk: ["id"],
     // token_hash is written once by the client and never read back.
-    read: ["id", "user_id", "name", "created_at", "last_used_at", "revoked", "token_preview", "expires_at"],
-    write: ["name", "token_hash", "token_preview", "expires_at", "revoked"],
+    read: ["id", "user_id", "name", "created_at", "last_used_at", "revoked", "token_preview", "expires_at", "scope"],
+    write: ["name", "token_hash", "token_preview", "expires_at", "revoked", "scope"],
+    // A key's scope is what the user agreed to when it was shown once; widening it later would not be.
+    insertOnly: ["scope"],
     forced: { created_at: "now" },
     insertDefaults: { revoked: 0 },
     maxLimit: DEFAULT_MAX_LIMIT,
     ops: ownRows("user_id", ["select", "count", "insert", "update", "delete"]),
-    valueChecks: { expires_at: apiKeyExpiry },
+    valueChecks: { expires_at: apiKeyExpiry, scope: apiKeyScope },
   },
   telegram_integrations: {
     pk: ["id"],
