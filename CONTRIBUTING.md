@@ -8,7 +8,7 @@ Please report security problems privately, as described in [SECURITY.md](./SECUR
 
 You do not need access to the hosted service's Cloudflare account. Everything below runs on your machine against a local D1 database.
 
-Prerequisites: [Bun](https://bun.sh) (CI uses 1.4.5) and Git.
+Prerequisites: [Bun](https://bun.sh) (CI uses 1.5.0) and Git.
 
 ```bash
 git clone https://github.com/belajarcarabelajar/satset.git
