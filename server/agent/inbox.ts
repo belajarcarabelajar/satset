@@ -21,7 +21,8 @@ const PAID = new Set(["pro", "team"]);
 
 const fail = (status: number, code: string) => Response.json({ error: code, code }, { status });
 
-const RATE_SQL =
+// Shared with the sync API: one minute window per key, whatever the route.
+export const RATE_SQL =
   "INSERT INTO api_key_rate (api_key_id, window_start, count) VALUES (?, ?, 1) ON CONFLICT(api_key_id) DO UPDATE SET " +
   "count = CASE WHEN window_start = excluded.window_start THEN count + 1 ELSE 1 END, window_start = excluded.window_start RETURNING count";
 
