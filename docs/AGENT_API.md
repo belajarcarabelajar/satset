@@ -2,7 +2,7 @@
 
 AI agents (Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, VS Code Copilot and anything else that speaks MCP or runs a shell) can save notes into a user's Satset account through the **agent inbox**. The inbox is sealed: the agent encrypts each note on its own machine to a public key that only the user's unlocked devices can open, and the server stores only ciphertext until the web app imports it.
 
-The agent side is write-only. An agent key (scope `inbox`) cannot read, search or list notes, and nothing in the inbox API returns note content. Reading is a different key, the read key (scope `notes:read`), used only by the Obsidian plugin: see [Read keys and the sync API](#read-keys-and-the-sync-api).
+The agent side is write-only. An agent key (scope `inbox`) cannot read, search or list notes, and nothing in the inbox API returns note content. The Obsidian plugin uses a separate key that agents are never given; it is described in [SYNC_API.md](SYNC_API.md), not here.
 
 Pieces:
 
@@ -190,30 +190,6 @@ It does see:
 - once an item is imported, its labels, because Satset stores note labels unencrypted.
 
 The web app itself is served by the operator, as for all browser end-to-end encryption: an operator who changes the web app could change what it does with the keys. See [SECURITY_OVERVIEW.md](SECURITY_OVERVIEW.md).
-
-## Read keys and the sync API
-
-Every API key has a scope, chosen when it is created on the Integrations page and never changed afterwards:
-
-| Scope | Created by | Can do |
-|---|---|---|
-| `inbox` | agent pairing and **Generate Key** (every key made before scopes existed has it) | `POST /api/agent/inbox` only |
-| `notes:read` | **Buat Key Baca** (named "Obsidian (baca)") | the three `GET /api/sync/*` routes only |
-
-The read key lets the Obsidian plugin download note ciphertext and the passphrase-wrapped data key, which it unwraps on the user's device with the encryption passphrase. The server never sees the passphrase. A leaked read key gives an attacker ciphertext and a target for offline passphrase guessing (PBKDF2-SHA256, 600,000 iterations), so the web app shows it once with that warning, and revoking it stops access at once.
-
-```http
-GET /api/sync/key
-GET /api/sync/notes?after=<updated_at>|<id>
-GET /api/sync/ids
-Authorization: Bearer satset_sk_...
-```
-
-- `/key`: `{"email", "wrapped_dek_pass", "pass_salt", "kdf", "kdf_iterations", "key_id"}`. The recovery-key wrapping is never returned. `404 no_user_key` when the user has not set an encryption passphrase.
-- `/notes`: `{"notes": [...], "next": "<updated_at>|<id>" or null}`, 100 notes per page in `(updated_at, id)` order, archived notes included. Each note has `id`, `title`, `content` (returned as stored: v3 ciphertext when `encrypted` is true; the plugin skips anything else), `labels` (array), `pinned`, `archived`, `encrypted`, `created_at`, `updated_at`, `timestamp`. A malformed `after` is `400 bad_cursor`.
-- `/ids`: `{"ids": [...]}`, every note id of the owner, so the plugin can remove files of notes deleted on the web.
-
-Checks run in this order: `405 method_not_allowed` for anything but GET (header `Allow: GET`), `404 not_found` for an unknown path, then the same `invalid_key`, `key_revoked`, `key_expired` as the inbox, `403 scope_forbidden` for an inbox key, `403 plan_required` below Pro or Team, `429 rate_limited` above 30 requests per minute per key (the same window as the inbox, so the three routes together get 30). A malformed cursor is checked after the rate limit.
 
 ## Connecting a harness
 

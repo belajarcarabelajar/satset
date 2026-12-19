@@ -41,7 +41,7 @@ The hosted service runs on Cloudflare Pages: the web app is static, the API is C
 - **Policy gateway:** every database request goes through `/api/db`, which checks it against a per-table policy (`server/policy/`) before building SQL. Tables without a policy are denied.
 - **Session authentication:** the Pages Functions issue and verify HMAC-signed JWTs (`JWT_SECRET`); there is no fallback secret.
 - **API key hashing:** user API keys are hashed with SHA-256 before they are stored; the plaintext is shown once and never kept.
-- **API key scopes:** each key is either an agent key (scope `inbox`, write-only to the sealed agent inbox) or a read key (scope `notes:read`, for the Obsidian plugin), fixed at creation. A read key returns only note ciphertext and the passphrase-wrapped data key, never the recovery-key wrapping; see [docs/AGENT_API.md](docs/AGENT_API.md#read-keys-and-the-sync-api).
+- **API key scopes:** each key is either an agent key (scope `inbox`, write-only to the sealed agent inbox) or a read key (scope `notes:read`, for the Obsidian plugin), fixed at creation. A read key returns only note ciphertext and the passphrase-wrapped data key, never the recovery-key wrapping; see [docs/SYNC_API.md](docs/SYNC_API.md).
 
 Known limits (labels, pin state, and timestamps are not encrypted; AI features send note content to the AI provider) are listed on the [Security page](https://satset.belajarcarabelajar.com/security) and in the README.
 
