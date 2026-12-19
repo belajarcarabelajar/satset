@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 /**
  * Writes server/test/fixtures/sync-vector.json, the golden vector the Obsidian plugin pins its crypto to.
- * Run once: bun scripts/make-sync-vector.ts. Every value is throwaway; rerunning changes the DEK, salt and ids,
+ * Run once: bun scripts/make-sync-vector.ts. Every value is throwaway; rerunning changes the DEK, salt and ciphertext,
  * so commit the new fixture to both repos together.
  */
 import { writeFileSync } from "node:fs";
@@ -27,14 +27,15 @@ const PLAIN_NOTES = [
 const toBase64 = (bytes: Uint8Array): string => btoa(String.fromCharCode(...bytes));
 
 const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-const keyId = crypto.randomUUID();
+// Zero-prefixed ids: scripts/leak-scan.ts treats random UUIDs in tracked files as possible personal data.
+const keyId = "00000000-0000-4000-8000-0000000000c0";
 const dek = await generateDek();
 const wrapped = await wrapDek(dek, await kekFromPassphrase(PASSPHRASE, salt));
 
 const notes = [];
-for (const plain of PLAIN_NOTES) {
+for (const [i, plain] of PLAIN_NOTES.entries()) {
   notes.push({
-    id: crypto.randomUUID(),
+    id: `00000000-0000-4000-8000-0000000000c${i + 1}`,
     title: await encryptV3(plain.title, dek, keyId),
     content: await encryptV3(plain.content, dek, keyId),
     plain_title: plain.title,
