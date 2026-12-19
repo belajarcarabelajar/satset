@@ -34,3 +34,6 @@ Istilah proyek satset. Hanya arti, tanpa detail implementasi.
 - **Batas bertipe (typed boundary):** satu tempat jawaban server di-parse menjadi hasil bertipe.
 - **Token tautan (link token):** token bertanda tangan dan berbatas waktu di tautan email, terikat pada satu tujuan serta email dan password akun saat ini.
 - **Ciphertext lama (legacy ciphertext):** nilai catatan yang dienkripsi dengan kunci sebelum v3 (`v1|` atau `v2|`), hanya terbuka dengan keyring dari email akun.
+- **Kunci baca (read key):** API key dengan scope `notes:read` yang hanya bisa membaca ciphertext catatan dan bungkusan DEK passphrase milik pemiliknya, dipakai plugin Obsidian.
+- **Scope kunci (key scope):** hak satu API key yang ditetapkan saat dibuat dan tidak bisa diubah: `inbox` (hanya menulis ke kotak masuk agen) atau `notes:read`.
+- **Rekonsiliasi hapus (delete reconcile):** plugin membandingkan daftar id catatan di server dengan file di vault dan menghapus file yang catatannya sudah tidak ada.
