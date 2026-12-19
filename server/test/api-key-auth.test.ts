@@ -104,6 +104,7 @@ describe("lookupApiKey", () => {
       last_used_at: null,
       current_inbox_key_id: "ik-a",
       inbox_count: 3,
+      scope: "inbox",
     });
     expect(await lookupApiKey(db, await hashToken(tokens[2]))).toEqual({
       id: "key-2",
@@ -113,6 +114,7 @@ describe("lookupApiKey", () => {
       last_used_at: NOW,
       current_inbox_key_id: "ik-a",
       inbox_count: 3,
+      scope: "inbox",
     });
     expect(await lookupApiKey(db, await hashToken(tokens[5]))).toMatchObject({ id: "key-5", user_id: "user-b", current_inbox_key_id: "ik-b", inbox_count: 0 });
   });

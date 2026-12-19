@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { apiKeysApi } from "@/api/apiKeysApi";
+import { apiKeysApi, type ApiKeyScope } from "@/api/apiKeysApi";
 import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 import { generateToken, hashToken, getTokenPreview, createExpiryDate, isExpired } from "@/utils/apiKeyUtils";
@@ -15,6 +15,8 @@ interface ApiKey {
     last_used_at: string | null;
     expires_at: string | null;
     revoked: boolean;
+    /** Missing on rows read before the scope column existed; those are inbox keys. */
+    scope?: ApiKeyScope | null;
 }
 
 export function useApiKeys() {
@@ -46,7 +48,7 @@ export function useApiKeys() {
     }, [fetchApiKeys]);
 
     const generateApiKey = useCallback(
-        async (name: string = "Agen AI"): Promise<string | null> => {
+        async (name: string = "Agen AI", scope: ApiKeyScope = "inbox"): Promise<string | null> => {
             if (!user) return null;
 
             setGenerating(true);
@@ -63,6 +65,7 @@ export function useApiKeys() {
                     token_preview: tokenPreview,
                     name,
                     expires_at: expiresAt,
+                    scope,
                 });
 
                 if (error) throw error;

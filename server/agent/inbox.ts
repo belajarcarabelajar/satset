@@ -4,7 +4,7 @@
 import { checkEnvelopeShape, MAX_ENVELOPE_BYTES } from "@satset/core";
 import { getPlanTier } from "../billing/plan";
 import type { DbPort } from "../db/port";
-import { hashApiKey, lookupApiKey, parseBearerKey } from "../auth/apiKey";
+import { hashApiKey, lookupApiKey, parseBearerKey, SCOPE_INBOX } from "../auth/apiKey";
 
 export interface AgentInboxEnv {
   DB: DbPort;
@@ -19,9 +19,12 @@ export const LAST_USED_THROTTLE_MS = 10 * 60_000;
 const MAX_BODY_BYTES = MAX_ENVELOPE_BYTES + 1024;
 const PAID = new Set(["pro", "team"]);
 
-const fail = (status: number, code: string) => Response.json({ error: code, code }, { status });
+// dup-defs: allow gateway.ts fail builds a DbResult for the policy gateway, this one an HTTP Response
+export const fail = (status: number, code: string, headers?: Record<string, string>) =>
+  Response.json({ error: code, code }, { status, headers });
 
-const RATE_SQL =
+// Shared with the sync API: one minute window per key, whatever the route.
+export const RATE_SQL =
   "INSERT INTO api_key_rate (api_key_id, window_start, count) VALUES (?, ?, 1) ON CONFLICT(api_key_id) DO UPDATE SET " +
   "count = CASE WHEN window_start = excluded.window_start THEN count + 1 ELSE 1 END, window_start = excluded.window_start RETURNING count";
 
@@ -38,6 +41,7 @@ async function accept(request: Request, env: AgentInboxEnv): Promise<Response> {
   if (key.revoked) return fail(401, "key_revoked");
   // Same rule as the web app's isExpired: a null expiry never expires.
   if (key.expires_at && Date.parse(key.expires_at) < now) return fail(401, "key_expired");
+  if (key.scope !== SCOPE_INBOX) return fail(403, "scope_forbidden");
   if (!PAID.has(await getPlanTier(db, key.user_id, env.CREATOR_USER_ID))) return fail(403, "plan_required");
 
   // Fixed one-minute window, one upsert per request.

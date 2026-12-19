@@ -2,7 +2,7 @@
 
 AI agents (Claude Code, Codex, OpenCode, Cursor, Antigravity, Gemini CLI, VS Code Copilot and anything else that speaks MCP or runs a shell) can save notes into a user's Satset account through the **agent inbox**. The inbox is sealed: the agent encrypts each note on its own machine to a public key that only the user's unlocked devices can open, and the server stores only ciphertext until the web app imports it.
 
-The agent side is write-only. An agent cannot read, search or list notes, and nothing in this API returns note content.
+The agent side is write-only. An agent key (scope `inbox`) cannot read, search or list notes, and nothing in the inbox API returns note content. The Obsidian plugin uses a separate key that agents are never given; it is described in [SYNC_API.md](SYNC_API.md), not here.
 
 Pieces:
 
@@ -149,6 +149,7 @@ Errors have the body `{"error": "<code>", "code": "<code>"}`. The server checks 
 | 413 | `too_large` | `Content-Length` over 257 KB (checked before the key lookup) |
 | 401 | `key_revoked` | The key was revoked in the web app |
 | 401 | `key_expired` | The key is past its expiry date |
+| 403 | `scope_forbidden` | The key is a read key (scope `notes:read`), not an inbox key |
 | 403 | `plan_required` | The key's owner is not on a Pro or Team plan |
 | 429 | `rate_limited` | More than 30 requests in the current minute for this key |
 | 413 | `too_large` | Body over 257 KB, or envelope over 256 KB |
