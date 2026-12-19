@@ -561,9 +561,15 @@ Setiap request database lewat `/api/db` diperiksa terhadap kebijakan per tabel (
 
 ### **Memindahkan Catatan ke Obsidian**
 
-Plugin `satset-obsidian-sync` diarsipkan sejak Desember 2026 dan tidak lagi menyinkronkan catatan, karena server sync lama yang dipanggilnya sudah dimatikan. Halaman Obsidian Sync di aplikasi juga sudah dihapus.
+Plugin `satset-obsidian-sync` versi 2.0.0 menyinkronkan catatan satu arah, dari Satset ke vault Obsidian, lewat [API sync dengan key baca](./docs/SYNC_API.md). Plugin ini butuh paket Pro atau Team; versi 1.3.0 ke bawah tidak berfungsi. Halaman Obsidian Sync lama di aplikasi sudah dihapus, jadi pengaturannya hanya lewat halaman **Integrations**:
 
-Untuk memindahkan catatan ke vault Obsidian, ekspor catatan dengan **Export Note** (`Ctrl+E`) lalu simpan filenya sebagai `.md` di vault Anda. File hasil ekspor adalah teks polos, jadi gunakan enkripsi disk (BitLocker, FileVault, LUKS) bila Anda membutuhkan proteksi di perangkat lokal.
+1. Di web app buka **Integrations**, klik **Buat Key Baca**, lalu salin key baca (scope `notes:read`, tampil sekali).
+2. Pasang plugin dari [rilis 2.0.0 di GitHub](https://github.com/belajarcarabelajar/satset-obsidian-sync/releases) (`main.js`, `manifest.json`, `styles.css`).
+3. Di pengaturan plugin, tempel key baca dan passphrase enkripsi Anda, lalu klik **Connect**.
+
+Plugin mendekripsi catatan di perangkat Anda. Hanya key baca yang dikirim ke server. Passphrase tidak pernah dikirim, dan tersimpan sebagai teks polos di `data.json` plugin.
+
+Tanpa plugin, Anda bisa memindahkan catatan dengan mengekspornya lewat **Export Note** (`Ctrl+E`) lalu menyimpan filenya sebagai `.md` di vault Anda. File hasil ekspor adalah teks polos, jadi gunakan enkripsi disk (BitLocker, FileVault, LUKS) bila Anda membutuhkan proteksi di perangkat lokal.
 
 ---
 
@@ -630,8 +636,9 @@ Nama "Satset Notetaking" dicadangkan untuk layanan hosted di satset.belajarcarab
 - **[SECURITY.md](./SECURITY.md)**: kebijakan keamanan dan pelaporan kerentanan
 - **[SECURITY_OVERVIEW.md](./docs/SECURITY_OVERVIEW.md)** — Detail implementasi keamanan
 - **[AGENT_API.md](./docs/AGENT_API.md)**: API agen AI (pairing, amplop tersegel, endpoint, harness)
+- **[SYNC_API.md](./docs/SYNC_API.md)**: API sync dengan key baca untuk plugin Obsidian
 - **[migrations/README.md](./migrations/README.md)**: migrasi D1
-- **[satset-obsidian-sync](https://github.com/belajarcarabelajar/satset-obsidian-sync)**: plugin Obsidian (repo terpisah, MIT, diarsipkan)
+- **[satset-obsidian-sync](https://github.com/belajarcarabelajar/satset-obsidian-sync)**: plugin Obsidian untuk sinkron satu arah dari Satset (repo terpisah, MIT)
 
 ---
 
@@ -661,7 +668,7 @@ Silakan buat issue atau pull request untuk:
 
 Kode di repositori ini berlisensi **GNU Affero General Public License v3.0 only** (AGPL-3.0-only). Lihat [LICENSE](./LICENSE). Bila Anda menjalankan versi yang dimodifikasi sebagai layanan jaringan, AGPL mewajibkan kode sumbernya tersedia bagi pengguna layanan itu.
 
-Paket klien berlisensi **MIT**: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync) yang sudah diarsipkan di repositorinya sendiri, serta CLI (`packages/cli`) dan MCP server (`packages/mcp`) di repositori ini, masing-masing dengan berkas LICENSE sendiri.
+Paket klien berlisensi **MIT**: [plugin Obsidian](https://github.com/belajarcarabelajar/satset-obsidian-sync) di repositorinya sendiri, serta CLI (`packages/cli`) dan MCP server (`packages/mcp`) di repositori ini, masing-masing dengan berkas LICENSE sendiri.
 
 Atribusi pihak ketiga ada di [NOTICE](./NOTICE). Nama "Satset Notetaking" tidak termasuk lisensi kode; lihat [TRADEMARKS.md](./TRADEMARKS.md).
 
