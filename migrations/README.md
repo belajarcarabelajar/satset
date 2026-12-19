@@ -17,7 +17,7 @@ migrations/
 ├── 0008_agent_inbox.sql     ← agent inbox: user_keys inbox key columns, agent_inbox and api_key_rate tables, three indexes, two triggers; in production since 2026-11-28
 ├── 0009_auth_rate.sql       ← auth_rate table and its window index for the login, signup and account-update rate limit; in production since 2026-12-08
 ├── 0010_profiles_email_unique.sql ← unique index on lower(trim(email)) in profiles; in production since 2026-12-08
-├── 0011_api_key_scope.sql     ← api_keys.scope (inbox or notes:read, default inbox) for the read-key sync API; pending in production
+├── 0011_api_key_scope.sql     ← api_keys.scope (inbox or notes:read, default inbox) for the read-key sync API; in production since 2026-12-19
 └── ...                      ← append-only, never edit a shipped file
 ```
 
@@ -57,6 +57,13 @@ Phase B, because the client reads and writes `user_keys` as soon as it loads.
 afterwards found its two tables, three indexes and two triggers. It starts with
 a statement rather than a comment, so it also runs when comment lines are
 stripped and the SQL is passed as a single `--command` value.
+
+`0011_api_key_scope.sql` was applied to production on 2026-12-19 with
+`cf d1 query --remote --sql=` (its single `ALTER TABLE` statement), before the
+deploy that reads `api_keys.scope`; `pragma_table_info('api_keys')` afterwards
+showed `scope` with default `'inbox'`, and every existing key read `inbox`.
+`prod-schema.sql` was refreshed in the same pull request; only `api_keys`
+changed.
 
 `0009_auth_rate.sql` and `0010_profiles_email_unique.sql` were applied to
 production on 2026-12-08 with `wrangler d1 execute --remote --file`, before the

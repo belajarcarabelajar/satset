@@ -75,7 +75,7 @@ CREATE TABLE api_keys (
     token_hash TEXT NOT NULL,
     token_preview TEXT NOT NULL,
     expires_at TEXT
-);
+, scope TEXT NOT NULL DEFAULT 'inbox' CHECK (scope IN ('inbox', 'notes:read')));
 
 -- table audit_logs
 CREATE TABLE audit_logs (
