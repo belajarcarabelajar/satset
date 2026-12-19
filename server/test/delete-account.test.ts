@@ -45,11 +45,16 @@ function columns(sqlite: Database, table: string): Column[] {
   return sqlite.query(`PRAGMA table_info(${table})`).all() as Column[];
 }
 
+// Columns with a CHECK list take a value from that list; any other text would fail the insert.
+const CHECKED_COLUMNS: Record<string, SQLQueryBindings> = { "api_keys.scope": "inbox" };
+
 /** One row for `userId` with every column filled, unique per user so keys never collide. */
 function seedRow(sqlite: Database, table: string, userId: string): void {
   const cols = columns(sqlite, table);
   const values: SQLQueryBindings[] = cols.map((column) => {
     if (column.name === "user_id") return userId;
+    const fixed = CHECKED_COLUMNS[`${table}.${column.name}`];
+    if (fixed !== undefined) return fixed;
     const type = column.type.toUpperCase();
     if (type === "INTEGER" || type === "REAL") return 1;
     return `${column.name}-${userId}`;
