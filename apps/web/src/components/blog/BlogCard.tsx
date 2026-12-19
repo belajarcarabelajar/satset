@@ -33,6 +33,7 @@ export function BlogCard({ post }: BlogCardProps) {
           cover={post.cover}
           alt={post.title}
           className="aspect-video"
+          keepFrameOnError
           imgClassName="h-full w-full object-cover transition-transform group-hover:scale-105"
         />
         <CardContent className="p-4 space-y-3">

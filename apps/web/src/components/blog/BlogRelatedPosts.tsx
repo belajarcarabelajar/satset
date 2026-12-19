@@ -34,6 +34,7 @@ export function BlogRelatedPosts({ posts }: BlogRelatedPostsProps) {
                 cover={post.cover}
                 alt={post.title}
                 className="aspect-video rounded-t-lg"
+                keepFrameOnError
                 imgClassName="h-full w-full object-cover transition-transform group-hover:scale-105"
               />
               <CardContent className="p-3 space-y-2">
