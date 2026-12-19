@@ -116,10 +116,10 @@ describe.each(workflowFiles)("workflow %s", (name) => {
     expect(text).not.toMatch(/secrets\./);
   });
 
-  test("every setup-bun step uses Bun 1.4.5", () => {
+  test("every setup-bun step uses Bun 1.5.0", () => {
     for (const job of Object.values(wf.jobs ?? {})) {
       for (const step of job.steps ?? []) {
-        if (step.uses?.startsWith("oven-sh/setup-bun@")) expect(String(step.with?.["bun-version"])).toBe("1.4.5");
+        if (step.uses?.startsWith("oven-sh/setup-bun@")) expect(String(step.with?.["bun-version"])).toBe("1.5.0");
       }
     }
   });
