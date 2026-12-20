@@ -22,7 +22,6 @@ const CONNECT_SRC = [
   "https://challenges.cloudflare.com",
   "https://cdn.belajarcarabelajar.com",
   "https://media.belajarcarabelajar.com",
-  "https://*.sentry.io",
   "https://api.exchangerate-api.com",
 ].join(" ");
 
