@@ -21,10 +21,15 @@ function directive(csp: string, name: string): string[] {
 }
 
 describe("CSP middleware", () => {
-  it("allows no wildcard host except Sentry in connect-src and img-src", async () => {
+  it("allows no wildcard host in connect-src and img-src", async () => {
     const { csp } = await cspFor();
     const wildcards = [...directive(csp, "connect-src"), ...directive(csp, "img-src")].filter((s) => s.includes("*."));
-    expect(wildcards).toEqual(["https://*.sentry.io"]);
+    expect(wildcards).toEqual([]);
+  });
+
+  it("allows no sentry.io host in any directive", async () => {
+    const { csp } = await cspFor();
+    expect(csp.toLowerCase()).not.toContain("sentry");
   });
 
   it("keeps every other directive and source unchanged", async () => {
@@ -36,7 +41,7 @@ describe("CSP middleware", () => {
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "img-src 'self' data: blob: https://storage.googleapis.com https://lh3.googleusercontent.com https://api.belajarcarabelajar.com https://cdn.belajarcarabelajar.com https://media.belajarcarabelajar.com",
       "font-src 'self' data: https://fonts.gstatic.com",
-      "connect-src 'self' https://api.belajarcarabelajar.com wss://api.belajarcarabelajar.com https://api.telegram.org https://lh3.googleusercontent.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://cdn.belajarcarabelajar.com https://media.belajarcarabelajar.com https://*.sentry.io https://api.exchangerate-api.com",
+      "connect-src 'self' https://api.belajarcarabelajar.com wss://api.belajarcarabelajar.com https://api.telegram.org https://lh3.googleusercontent.com https://static.cloudflareinsights.com https://challenges.cloudflare.com https://cdn.belajarcarabelajar.com https://media.belajarcarabelajar.com https://api.exchangerate-api.com",
       "media-src 'self' blob:",
       "worker-src 'self'",
       "frame-src 'self' https://www.youtube.com https://youtube.com https://www.youtube-nocookie.com https://challenges.cloudflare.com",
