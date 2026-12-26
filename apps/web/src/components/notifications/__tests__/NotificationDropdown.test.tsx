@@ -136,6 +136,12 @@ describe('NotificationDropdown agent inbox', () => {
   });
 });
 
+/** The bell is disabled while notifications load, and a click on a disabled button does nothing. */
+const openBell = async (bell: HTMLElement) => {
+  await waitFor(() => expect(bell).toBeEnabled());
+  fireEvent.click(bell);
+};
+
 describe('NotificationBell badge', () => {
   it('counts waiting agent items next to the unread Telegram notification', async () => {
     render(withKeys({ dek: null, keyId: null }, <NotificationBell />));
@@ -147,7 +153,7 @@ describe('NotificationBell badge', () => {
     render(withKeys({ dek: null, keyId: null }, <NotificationBell />));
     const bell = await screen.findByRole('button', { name: 'Notifikasi (3 belum dibaca)' });
 
-    fireEvent.click(bell);
+    await openBell(bell);
     const section = await screen.findByRole('region', { name: 'Inbox agen' });
     const [first] = await within(section).findAllByRole('button', { name: DISCARD });
     fireEvent.click(first);
@@ -160,7 +166,7 @@ describe('NotificationBell badge', () => {
     const bell = await screen.findByRole('button', { name: 'Notifikasi (3 belum dibaca)' });
     agentInbox.set('agent-3', agentRow('agent-3', 3));
 
-    fireEvent.click(bell);
+    await openBell(bell);
 
     await screen.findByRole('button', { name: 'Notifikasi (4 belum dibaca)' });
     const section = await screen.findByRole('region', { name: 'Inbox agen' });
