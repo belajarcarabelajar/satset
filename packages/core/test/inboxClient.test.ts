@@ -99,6 +99,19 @@ describe("saveNote", () => {
     expect(calls).toEqual(["https://satset.example/api/agent/inbox"]);
     expect(seen.length).toBe(0);
   });
+
+  test("a base_url with a very long run of slashes inside it does not stall the client", async () => {
+    const calls: string[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      calls.push(String(input));
+      return Response.json({ id: "fake-2" }, { status: 201 });
+    }) as typeof fetch;
+    const base = "https://satset.example" + "/".repeat(100_000) + "x";
+    const start = performance.now();
+    await saveNote({ ...pairing(), base_url: base + "//" }, note, source, fake);
+    expect(performance.now() - start).toBeLessThan(500);
+    expect(calls).toEqual([base + "/api/agent/inbox"]);
+  }, 60_000);
 });
 
 describe("note payload", () => {

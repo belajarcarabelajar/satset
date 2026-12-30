@@ -43,3 +43,31 @@ describe('processFile zip based imports', () => {
     await expect(processFile(file)).resolves.toEqual({ content: 'hello slide', filename: 'ok.pptx' });
   });
 });
+
+describe('processFile .eml import', () => {
+  const emlFile = (html: string): File =>
+    new File(
+      [['Subject: Hi', 'MIME-Version: 1.0', 'Content-Type: text/html; charset=utf-8', '', html].join('\r\n')],
+      'mail.eml',
+    );
+
+  it('keeps only the readable text of an HTML-only mail', async () => {
+    const { content } = await processFile(
+      emlFile(
+        '<html><head><title>T</title><style>p{color:red}</style></head>' +
+          '<body><script>alert(1)</script><p>Tom &amp; Jerry</p><scr<script>ipt>alert(2)</script></body></html>',
+      ),
+    );
+    expect(content).toContain('Tom & Jerry');
+    expect(content).not.toMatch(/color:red|alert\(1\)|<script/i);
+  });
+
+  it('does not run handlers of the mail while reading it', async () => {
+    const flags = window as unknown as Record<string, unknown>;
+    delete flags.emlPwned;
+    const { content } = await processFile(emlFile('<p>halo</p><img src="x" onerror="window.emlPwned = 1">'));
+    await new Promise((done) => setTimeout(done, 50));
+    expect(content).toContain('halo');
+    expect(flags.emlPwned).toBeUndefined();
+  });
+});
