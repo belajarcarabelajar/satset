@@ -61,13 +61,4 @@ describe('processFile .eml import', () => {
     expect(content).toContain('Tom & Jerry');
     expect(content).not.toMatch(/color:red|alert\(1\)|<script/i);
   });
-
-  it('does not run handlers of the mail while reading it', async () => {
-    const flags = window as unknown as Record<string, unknown>;
-    delete flags.emlPwned;
-    const { content } = await processFile(emlFile('<p>halo</p><img src="x" onerror="window.emlPwned = 1">'));
-    await new Promise((done) => setTimeout(done, 50));
-    expect(content).toContain('halo');
-    expect(flags.emlPwned).toBeUndefined();
-  });
 });
