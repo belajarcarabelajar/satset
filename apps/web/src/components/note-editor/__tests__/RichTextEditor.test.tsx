@@ -15,6 +15,8 @@ vi.mock('@/hooks/use-mobile', () => ({
 // Mock markdown converter
 const mockMarkdownToHtml = vi.fn();
 const mockHtmlToMarkdown = vi.fn();
+const textOf = (html: string): string =>
+  new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '';
 vi.mock('@/utils/markdownConverter', () => ({
   markdownToHtml: (md: string) => mockMarkdownToHtml(md),
   htmlToMarkdown: (html: string) => mockHtmlToMarkdown(html),
@@ -46,14 +48,14 @@ describe('RichTextEditor Component - Comprehensive Integration & Security Tests'
 
     mockHtmlToMarkdown.mockImplementation((html) => {
       if (html.includes('<strong>')) {
-        return `**${html.replace(/<[^>]*>/g, '')}**`;
+        return `**${textOf(html)}**`;
       }
       const hrefMatch = html.match(/href="([^"]+)"/);
       if (hrefMatch) {
-        const text = html.replace(/<[^>]*>/g, '');
+        const text = textOf(html);
         return `[${text}](${hrefMatch[1]})`;
       }
-      return html.replace(/<[^>]*>/g, '');
+      return textOf(html);
     });
 
     // Mock Selection and Range API

@@ -19,19 +19,11 @@ import { createHash } from 'crypto';
 const ROOT = resolve(__dirname, '../../..');
 
 function extractInlineScriptContent(html: string): string {
-  // Match the first <script>...</script> that is NOT type="application/ld+json" or type="module"
-  const scriptRegex = /<script(?:\s[^>]*)?>([^]*?)<\/script>/g;
-  let match: RegExpExecArray | null;
-
-  while ((match = scriptRegex.exec(html)) !== null) {
-    const fullTag = match[0];
-    // Skip typed scripts (JSON-LD, modules)
-    if (fullTag.includes('type="application/ld+json"') || fullTag.includes('type="module"')) {
-      continue;
-    }
-    return match[1];
-  }
-  throw new Error('No inline script found in index.html');
+  // The first script without a type: JSON-LD and module scripts carry one.
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const script = doc.querySelector('script:not([type])');
+  if (!script) throw new Error('No inline script found in index.html');
+  return script.textContent ?? '';
 }
 
 function computeSha256Base64(content: string): string {

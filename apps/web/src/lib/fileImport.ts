@@ -226,8 +226,10 @@ async function readEml(file: File): Promise<string> {
   if (email.text) {
     result += email.text;
   } else if (email.html) {
-    // Basic fallback to strip HTML tags if only HTML is available
-    result += email.html.replace(/<[^>]*>?/gm, '');
+    // Only HTML is available. DOMParser builds an inert document: no script runs and no image loads.
+    const doc = new DOMParser().parseFromString(email.html, 'text/html');
+    doc.querySelectorAll('script, style').forEach((el) => el.remove());
+    result += doc.body.textContent ?? '';
   }
   
   return result.trim();
