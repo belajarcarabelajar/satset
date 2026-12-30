@@ -59,6 +59,13 @@ export function parsePayload(text: string): NotePayload {
   };
 }
 
+/** Drops trailing slashes. A loop, because /\/+$/ takes quadratic time on a long run of slashes inside the URL. */
+function trimTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === "/") end--;
+  return url.slice(0, end);
+}
+
 /** Seals the note to the pairing's inbox public key and posts it. This is the only request it makes. */
 export async function saveNote(
   pairing: Pairing,
@@ -67,7 +74,7 @@ export async function saveNote(
   fetchImpl: typeof fetch = fetch,
 ): Promise<InboxResult> {
   const envelope = await seal(JSON.stringify(buildPayload(note, source)), unb64u(pairing.inbox_pub));
-  const res = await fetchImpl(pairing.base_url.replace(/\/+$/, "") + "/api/agent/inbox", {
+  const res = await fetchImpl(trimTrailingSlashes(pairing.base_url) + "/api/agent/inbox", {
     method: "POST",
     headers: { authorization: "Bearer " + pairing.api_key, "content-type": "application/json" },
     body: JSON.stringify({ envelope, inbox_key_id: pairing.inbox_key_id }),

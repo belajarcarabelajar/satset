@@ -38,7 +38,15 @@ export const resetChallengeCharactersMemo = (): void => {
 /** Characters of the note text without HTML tags; unreadable or still encrypted text counts as 0. */
 const countPlainCharacters = (content: string | null | undefined): number => {
   if (!content || content === UNREADABLE_MARKER || isV3(content) || isEncrypted(content)) return 0;
-  return content.replace(/<[^>]*>/g, '').length;
+  let chars = content.length;
+  let open = content.indexOf('<');
+  while (open !== -1) {
+    const close = content.indexOf('>', open);
+    if (close === -1) break; // An unclosed '<' is text.
+    chars -= close - open + 1;
+    open = content.indexOf('<', close + 1);
+  }
+  return chars;
 };
 
 interface ProbeRow {

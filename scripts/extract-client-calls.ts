@@ -309,7 +309,7 @@ function continuations(s: Source, name: string, start: number): Method[] {
     if (t[i] === '{') depth++;
     else if (t[i] === '}') { if (depth === 0) { end = i; break; } depth--; }
   }
-  const escaped = name.replace(/\$/g, '\\$');
+  const escaped = name.replace(/[\\$]/g, '\\$&');
   const re = new RegExp(`(?<![\\w$.])${escaped}(?=\\s*[!?]?\\.\\s*[A-Za-z_$])`, 'g');
   re.lastIndex = start;
   const methods: Method[] = [];
