@@ -346,7 +346,7 @@ const Home = () => {
                 </Link>
               </div>
               <p className="text-gray-400 text-sm">
-                © 2026 Satset Note-taking. All rights reserved.
+                © {new Date().getFullYear()} Satset Note-taking. All rights reserved.
               </p>
             </div>
           </div>
