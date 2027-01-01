@@ -403,7 +403,8 @@ describe("Pages route /api/sync/[[path]]", () => {
 
   it("passes a GET to the sync handler with the deployment's env, creator included", async () => {
     const s = prodWithPendingSqlite();
-    await seedKey(s, { userId: CREATOR });
+    // The route reads the real clock, so a key with a fixed expiry date would fail after that date.
+    await seedKey(s, { userId: CREATOR, expiresAt: null });
     const res = await onRequest(ctx(req("key"), s));
     expect(res.status).toBe(200);
     expect(((await res.json()) as { email: string }).email).toBe(CREATOR + "@example.com");

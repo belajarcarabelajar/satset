@@ -302,7 +302,8 @@ describe("Pages route /api/agent/inbox", () => {
 
   it("passes a POST to the inbox handler with the deployment's env", async () => {
     const s = prodWithPendingSqlite();
-    await seedKey(s, { userId: CREATOR });
+    // The route reads the real clock, so a key with a fixed expiry date would fail after that date.
+    await seedKey(s, { userId: CREATOR, expiresAt: null });
     for (const handler of [onRequest, onRequestPost]) {
       const res = await handler(ctx(good(), s));
       expect(res.status).toBe(201);
