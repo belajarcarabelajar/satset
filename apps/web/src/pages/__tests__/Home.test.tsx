@@ -1,5 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import Home from '../Home';
 import { BrowserRouter } from 'react-router';
 import { HelmetProvider } from 'react-helmet-async';
@@ -132,6 +132,18 @@ describe('Home Page - Robust Functional & Accessibility Audit Tests', () => {
     expect(scriptElement?.textContent).toContain('SoftwareApplication');
     expect(scriptElement?.textContent).toContain('Satset Note-taking');
     expect(scriptElement?.textContent).toContain('ProductivityApplication');
+  });
+
+  describe('footer copyright', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('shows the current year', () => {
+      vi.useFakeTimers({ toFake: ['Date'], now: new Date(2028, 5, 15) });
+      renderHome();
+      expect(screen.getByText('© 2028 Satset Note-taking. All rights reserved.')).toBeInTheDocument();
+    });
   });
 
   it('keeps the closing band pricing button transparent so its white label shows on the blue band', () => {
